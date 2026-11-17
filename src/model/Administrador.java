@@ -1,5 +1,7 @@
 package model;
 
+import java.util.ArrayList;
+
 /**
  * Administrador do sistema: cuida da estrutura academica, das contas e da enturmacao.
  * Nao gerencia o conteudo da materia (aulas, quiz e grupos de estudo), que e do professor (RN01J).
@@ -17,6 +19,32 @@ public class Administrador extends Usuario implements Moderador {
     @Override
     public String getCargo() {
         return "Administrador do Sistema";
+    }
+
+    @Override
+    public ArrayList<ItemMenu> getItensDeMenu() {
+        ArrayList<ItemMenu> itens = new ArrayList<>();
+        itens.add(ItemMenu.CURSOS_E_PERIODOS);
+        itens.add(ItemMenu.DISCIPLINAS);
+        itens.add(ItemMenu.USUARIOS);
+        itens.add(ItemMenu.SENHAS);
+        itens.add(ItemMenu.ABRIR_DISCIPLINA);
+        return itens;
+    }
+
+    /** RN01J: acompanha a disciplina e cuida dos monitores, mas nao cria aula, quiz nem grupo. */
+    @Override
+    public ArrayList<ItemMenu> getItensDaMateria() {
+        ArrayList<ItemMenu> itens = new ArrayList<>();
+        itens.add(ItemMenu.DASHBOARD);
+        itens.add(ItemMenu.MONITORES);
+        itens.add(ItemMenu.MONITORIA);
+        itens.add(ItemMenu.MATERIAIS);
+        itens.add(ItemMenu.QUIZ_RESULTADOS);
+        itens.add(ItemMenu.CHAT_GERAL);
+        itens.add(ItemMenu.CHAT_EQUIPE);
+        itens.add(ItemMenu.CHATS_POR_AULA);
+        return itens;
     }
 
     @Override

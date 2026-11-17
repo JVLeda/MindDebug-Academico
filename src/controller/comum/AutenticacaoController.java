@@ -4,6 +4,7 @@ import controller.ControllerBase;
 import dao.BancoDados;
 import dao.UsuarioDao;
 import excecao.AcessoNegadoException;
+import excecao.DadoInvalidoException;
 import excecao.RegraDeNegocioException;
 import model.Usuario;
 
@@ -25,6 +26,14 @@ public class AutenticacaoController extends ControllerBase {
             return usuario;
         }
         throw new AcessoNegadoException("Login ou senha invalidos.");
+    }
+
+    /** Troca com a senha digitada duas vezes, como na tela de troca de senha. */
+    public void alterarMinhaSenha(Usuario usuario, String novaSenha, String confirmacao) {
+        if (novaSenha == null || !novaSenha.equals(confirmacao)) {
+            throw new DadoInvalidoException("A confirmacao nao confere com a nova senha.");
+        }
+        alterarMinhaSenha(usuario, novaSenha);
     }
 
     public void alterarMinhaSenha(Usuario usuario, String novaSenha) {

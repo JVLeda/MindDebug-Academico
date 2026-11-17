@@ -22,6 +22,18 @@ public class Estudante extends Usuario {
     }
 
     @Override
+    public ArrayList<ItemMenu> getItensDaMateria() {
+        ArrayList<ItemMenu> itens = new ArrayList<>();
+        itens.add(ItemMenu.FEEDBACK);
+        itens.add(ItemMenu.QUIZ_RESPONDER);
+        itens.add(ItemMenu.MONITORIA);
+        itens.add(ItemMenu.MATERIAIS);
+        itens.add(ItemMenu.CHAT_GERAL);
+        itens.add(ItemMenu.CHATS_POR_AULA);
+        return itens;
+    }
+
+    @Override
     public Perfil getPerfil() {
         return Perfil.ALUNO;
     }

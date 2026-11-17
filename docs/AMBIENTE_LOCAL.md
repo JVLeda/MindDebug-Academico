@@ -35,8 +35,22 @@ Datas sao digitadas no formato `dd/mm/aaaa` e horas no formato `HH:mm`. No banco
 
 ## Aplicacao e testes
 
+A interface e feita em JavaFX 24.0.2, montada em codigo Java, com o estilo em `src/view/minddebug.css`. O JavaFX nao vem com o JDK: baixe o SDK 24.0.2 para Windows em https://gluonhq.com/products/javafx/ e descompacte numa pasta sua (por exemplo `C:\javafx-sdk-24.0.2`). O JavaFX 24 precisa do JDK 22 ou mais novo.
+
 No IntelliJ:
 
 1. Adicionar `src/lib/mysql-connector-j-9.3.0.jar` como biblioteca do modulo.
-2. Executar `app.Main` para abrir o sistema.
-3. Executar cada classe de teste da pasta `test` (cada uma tem um metodo `main`). Os testes nao precisam do MySQL ativo.
+2. Adicionar a pasta `lib` do JavaFX SDK como biblioteca (File > Project Structure > Libraries > + > Java).
+3. Na configuracao de execucao de `app.Main`, em VM options: `--module-path "C:\javafx-sdk-24.0.2\lib" --add-modules javafx.controls` (com a pasta onde o SDK foi descompactado).
+4. Executar `app.Main` para abrir o sistema. O IntelliJ copia o `minddebug.css` junto com as classes.
+5. Executar cada classe de teste da pasta `test` (cada uma tem um metodo `main`). Os testes nao precisam do MySQL ativo, exceto os de integracao.
+
+Pela linha de comando (Git Bash), com `JAVAFX` apontando para a pasta `lib` do SDK:
+
+```
+javac -encoding UTF-8 --module-path "$JAVAFX" --add-modules javafx.controls -cp src/lib/mysql-connector-j-9.3.0.jar -d out $(find src test -name "*.java")
+cp src/view/minddebug.css out/view/
+java --module-path "$JAVAFX" --add-modules javafx.controls -cp "out;src/lib/mysql-connector-j-9.3.0.jar" app.Main
+```
+
+O `cp` e necessario porque o `javac` so gera os `.class`; sem o `.css` a janela abre sem o tema.

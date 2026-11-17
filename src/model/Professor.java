@@ -24,6 +24,22 @@ public class Professor extends Usuario implements Moderador {
     }
 
     @Override
+    public ArrayList<ItemMenu> getItensDaMateria() {
+        ArrayList<ItemMenu> itens = new ArrayList<>();
+        itens.add(ItemMenu.DASHBOARD);
+        itens.add(ItemMenu.AULAS);
+        itens.add(ItemMenu.MONITORES);
+        itens.add(ItemMenu.GRUPOS);
+        itens.add(ItemMenu.QUIZ_GERENCIAR);
+        itens.add(ItemMenu.MONITORIA);
+        itens.add(ItemMenu.MATERIAIS);
+        itens.add(ItemMenu.CHAT_GERAL);
+        itens.add(ItemMenu.CHAT_EQUIPE);
+        itens.add(ItemMenu.CHATS_POR_AULA);
+        return itens;
+    }
+
+    @Override
     public Perfil getPerfil() {
         return Perfil.PROFESSOR;
     }
