@@ -5,6 +5,7 @@ import controller.administrador.UsuarioController;
 import controller.comum.AutenticacaoController;
 import excecao.AcessoNegadoException;
 import excecao.RegraDeNegocioException;
+import model.Administrador;
 import model.Curso;
 import model.Materia;
 import model.Monitor;
@@ -20,13 +21,15 @@ import model.Usuario;
  */
 public class AceiteFase1IntegracaoTest {
     private static final String SIGLA = "TESTE13";
-    private static final String[] LOGINS = {"TESTE13_prof1", "TESTE13_prof2", "TESTE13_monitor"};
+    private static final String[] LOGINS = {"TESTE13_prof1", "TESTE13_prof2", "TESTE13_monitor", "TESTE13_admin"};
 
     public static void main(String[] args) {
         limpar();
         try {
+            new UsuarioDao().inserir(new Administrador("Administrador de Teste", "TESTE13_admin",
+                    "teste13_admin@teste.local", "1234"));
             BancoDados banco = new BancoDao().carregar();
-            Usuario admin = banco.buscarUsuarioPorLogin("admin");
+            Usuario admin = banco.buscarUsuarioPorLogin("TESTE13_admin");
             UsuarioController usuarios = new UsuarioController(banco);
             EstruturaAcademicaController estrutura = new EstruturaAcademicaController(banco);
             AutenticacaoController autenticacao = new AutenticacaoController(banco);
@@ -151,6 +154,7 @@ public class AceiteFase1IntegracaoTest {
         for (String login : LOGINS) {
             Usuario usuario = usuarioDao.buscarPorLogin(login);
             if (usuario != null) {
+                new LogAuditoriaDao().removerDoUsuario(usuario);
                 usuarioDao.remover(usuario);
             }
         }

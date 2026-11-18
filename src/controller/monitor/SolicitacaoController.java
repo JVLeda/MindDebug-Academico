@@ -10,6 +10,7 @@ import model.Aula;
 import model.Materia;
 import model.Monitor;
 import model.PedidoMonitoria;
+import model.Permissao;
 import model.Usuario;
 
 /**
@@ -24,7 +25,8 @@ public class SolicitacaoController extends ControllerBase {
     }
 
     public PedidoMonitoria solicitarMonitoria(Usuario usuarioLogado, Materia materia, Aula aula, Monitor monitor, String duvida, String data, String horario) {
-        if (usuarioLogado == null || !usuarioLogado.podeSolicitarMonitoria()) {
+        if (usuarioLogado == null || !usuarioLogado.podeSolicitarMonitoria()
+                || !matrizPermite(usuarioLogado, Permissao.SOLICITAR_MONITORIA)) {
             throw new AcessoNegadoException("Somente aluno solicita monitoria.");
         }
         if (materia == null) {
@@ -84,7 +86,8 @@ public class SolicitacaoController extends ControllerBase {
     }
 
     private void exigirAtendimentoDeMonitoria(Usuario usuario, String acao) {
-        if (usuario == null || !usuario.podeAtenderMonitoria()) {
+        if (usuario == null || !usuario.podeAtenderMonitoria()
+                || !matrizPermite(usuario, Permissao.ATENDER_MONITORIA)) {
             negarAcesso(acao);
         }
     }

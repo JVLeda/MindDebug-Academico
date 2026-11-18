@@ -24,10 +24,13 @@ public class Administrador extends Usuario implements Moderador {
     @Override
     public ArrayList<ItemMenu> getItensDeMenu() {
         ArrayList<ItemMenu> itens = new ArrayList<>();
-        itens.add(ItemMenu.CURSOS_E_PERIODOS);
+        itens.add(ItemMenu.PAINEL_ADMINISTRADOR);
+        itens.add(ItemMenu.CURSOS);
+        itens.add(ItemMenu.PERIODOS);
         itens.add(ItemMenu.DISCIPLINAS);
         itens.add(ItemMenu.USUARIOS);
-        itens.add(ItemMenu.SENHAS);
+        itens.add(ItemMenu.PERMISSOES);
+        itens.add(ItemMenu.ENTURMACAO);
         itens.add(ItemMenu.ABRIR_DISCIPLINA);
         return itens;
     }

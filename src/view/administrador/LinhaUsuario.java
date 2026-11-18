@@ -2,7 +2,7 @@ package view.administrador;
 
 import model.Usuario;
 
-/** Uma linha das tabelas de usuarios. A busca usa o toString: nome, login e perfil. */
+/** Uma linha das tabelas de usuarios. A busca usa o toString: nome, login, e-mail e perfil. */
 public class LinhaUsuario {
     private Usuario usuario;
 
@@ -22,6 +22,10 @@ public class LinhaUsuario {
         return usuario.getLogin();
     }
 
+    public String getEmail() {
+        return usuario.getEmail();
+    }
+
     public String getPerfil() {
         return usuario.getCargo();
     }
@@ -38,6 +42,6 @@ public class LinhaUsuario {
 
     @Override
     public String toString() {
-        return getNome() + " " + getLogin() + " " + getPerfil();
+        return getNome() + " " + getLogin() + " " + getEmail() + " " + getPerfil();
     }
 }

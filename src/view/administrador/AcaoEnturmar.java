@@ -3,15 +3,15 @@ package view.administrador;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 
-public class AcaoLimparPeriodo implements EventHandler<ActionEvent> {
-    private TelaCursosPeriodos tela;
+public class AcaoEnturmar implements EventHandler<ActionEvent> {
+    private TelaEnturmacao tela;
 
-    public AcaoLimparPeriodo(TelaCursosPeriodos tela) {
+    public AcaoEnturmar(TelaEnturmacao tela) {
         this.tela = tela;
     }
 
     @Override
     public void handle(ActionEvent evento) {
-        tela.limparPeriodo();
+        tela.enturmar();
     }
 }

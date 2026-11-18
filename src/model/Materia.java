@@ -20,6 +20,13 @@ public class Materia extends Entidade {
         setProfessor(professor);
     }
 
+    /** Recebe nome, codigo e carga horaria de outra materia ja gravada no banco (usado na edicao). */
+    public void copiarDadosDe(Materia outra) {
+        nome = outra.nome;
+        setCodigo(outra.getCodigo());
+        setCargaHoraria(outra.getCargaHoraria());
+    }
+
     public void adicionarParticipante(Usuario usuario) {
         if (usuario != null && !participantes.contains(usuario)) {
             participantes.add(usuario);

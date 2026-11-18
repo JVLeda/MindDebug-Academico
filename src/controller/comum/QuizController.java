@@ -10,6 +10,7 @@ import model.AlternativaQuiz;
 import model.Aula;
 import model.Materia;
 import model.PerguntaQuiz;
+import model.Permissao;
 import model.Quiz;
 import model.RespostaQuiz;
 import model.TentativaQuiz;
@@ -120,7 +121,8 @@ public class QuizController extends ControllerBase {
     }
 
     private void validarEstudanteDoQuiz(Usuario usuarioLogado, Materia materia, Quiz quiz) {
-        if (usuarioLogado == null || !usuarioLogado.podeResponderQuiz()) {
+        if (usuarioLogado == null || !usuarioLogado.podeResponderQuiz()
+                || !matrizPermite(usuarioLogado, Permissao.RESPONDER_QUIZ)) {
             throw new AcessoNegadoException("Somente estudante responde quiz.");
         }
         validarQuizDaMateria(materia, quiz);

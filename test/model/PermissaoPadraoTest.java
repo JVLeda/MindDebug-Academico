@@ -1,5 +1,7 @@
 package model;
 
+import excecao.RegraDeNegocioException;
+
 import java.util.ArrayList;
 
 public class PermissaoPadraoTest {
@@ -91,6 +93,24 @@ public class PermissaoPadraoTest {
 
         matriz.revogar(Perfil.ALUNO, Permissao.GERENCIAR_ESTRUTURA);
         verificar(matriz.listar(Perfil.ALUNO).size() == 3, "Revogar o que o perfil nao tem nao muda nada.");
+
+        boolean recusou = false;
+        try {
+            matriz.revogar(Perfil.ADMINISTRADOR, Permissao.GERENCIAR_ESTRUTURA);
+        } catch (RegraDeNegocioException esperado) {
+            recusou = true;
+        }
+        verificar(recusou && matriz.permite(Perfil.ADMINISTRADOR, Permissao.GERENCIAR_ESTRUTURA),
+                "O administrador nao perde a gestao da estrutura.");
+
+        MatrizPermissoes vazia = new MatrizPermissoes();
+        vazia.esvaziar();
+        int total = 0;
+        for (Perfil perfil : Perfil.values()) {
+            total += vazia.listar(perfil).size();
+        }
+        verificar(total == 1 && vazia.permite(Perfil.ADMINISTRADOR, Permissao.GERENCIAR_ESTRUTURA),
+                "Esvaziar deixa so a gestao da estrutura do administrador.");
     }
 
     private static void testarRestaurarPadrao() {

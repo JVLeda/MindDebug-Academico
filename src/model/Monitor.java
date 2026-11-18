@@ -39,6 +39,11 @@ public class Monitor extends Usuario implements Moderador {
     }
 
     @Override
+    public boolean podeSerEnturmado() {
+        return true;
+    }
+
+    @Override
     public Perfil getPerfil() {
         return Perfil.MONITOR;
     }

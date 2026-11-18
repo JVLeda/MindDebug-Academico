@@ -235,6 +235,8 @@
 
 /* ---------- Status das aulas: cor fixa, sempre com o nome do status ---------- */
 
+.chart-bar.default-color0 { -fx-bar-fill: #21c7b7; }
+
 .chart-bar.status-critico { -fx-bar-fill: #d64545; }
 .chart-bar.status-regular { -fx-bar-fill: #e0a31f; }
 .chart-bar.status-satisfatorio { -fx-bar-fill: #2f9e6b; }

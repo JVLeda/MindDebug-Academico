@@ -2,6 +2,7 @@ package dao;
 
 import controller.SistemaMindDebug;
 import excecao.RegraDeNegocioException;
+import model.Administrador;
 import model.Aula;
 import model.Curso;
 import model.Estudante;
@@ -27,15 +28,16 @@ import java.util.ArrayList;
  */
 public class PersistenciaIntegracaoTest {
     private static final String SIGLA = "TESTE11";
-    private static final String[] LOGINS = {"TESTE11_aluno", "TESTE11_monitor"};
+    private static final String[] LOGINS = {"TESTE11_aluno", "TESTE11_monitor", "TESTE11_admin", "TESTE11_prof"};
 
     public static void main(String[] args) {
         limpar();
         try {
+            criarAdministradorEProfessorDeTeste();
             BancoDados banco = new BancoDao().carregar();
             SistemaMindDebug sistema = new SistemaMindDebug(banco);
-            Usuario admin = banco.buscarUsuarioPorLogin("admin");
-            Professor professor = sistema.getUsuarios().listarProfessores().get(0);
+            Usuario admin = banco.buscarUsuarioPorLogin("TESTE11_admin");
+            Professor professor = professorDeTeste(sistema);
 
             Curso curso = sistema.getEstrutura().criarCurso(admin, "Curso de Persistencia", SIGLA, "Teste", 3000, "Coordenacao");
             Periodo periodo = sistema.getEstrutura().criarPeriodo(admin, curso, 1, "Periodo de teste");
@@ -156,6 +158,22 @@ public class PersistenciaIntegracaoTest {
                 "tentativa finalizada gravada");
     }
 
+    /** As acoes do teste vao para o log de auditoria em nome destas contas, apagadas no fim junto com o log. */
+    private static void criarAdministradorEProfessorDeTeste() {
+        UsuarioDao usuarioDao = new UsuarioDao();
+        usuarioDao.inserir(new Administrador("Administrador de Teste", "TESTE11_admin", "teste11_admin@teste.local", "1234"));
+        usuarioDao.inserir(new Professor("Professor de Teste", "TESTE11_prof", "teste11_prof@teste.local", "1234"));
+    }
+
+    private static Professor professorDeTeste(SistemaMindDebug sistema) {
+        for (Professor professor : sistema.getUsuarios().listarProfessores()) {
+            if (professor.getLogin().equals("TESTE11_prof")) {
+                return professor;
+            }
+        }
+        throw new AssertionError("FALHOU: professor de teste nao foi carregado");
+    }
+
     private static void limpar() {
         CursoDao cursoDao = new CursoDao();
         UsuarioDao usuarioDao = new UsuarioDao();
@@ -170,6 +188,7 @@ public class PersistenciaIntegracaoTest {
         for (String login : LOGINS) {
             Usuario usuario = usuarioDao.buscarPorLogin(login);
             if (usuario != null) {
+                new LogAuditoriaDao().removerDoUsuario(usuario);
                 usuarioDao.remover(usuario);
             }
         }

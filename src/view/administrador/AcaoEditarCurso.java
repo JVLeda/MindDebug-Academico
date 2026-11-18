@@ -3,15 +3,15 @@ package view.administrador;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 
-public class AcaoCadastrarUsuario implements EventHandler<ActionEvent> {
-    private TelaUsuarios tela;
+public class AcaoEditarCurso implements EventHandler<ActionEvent> {
+    private TelaCursos tela;
 
-    public AcaoCadastrarUsuario(TelaUsuarios tela) {
+    public AcaoEditarCurso(TelaCursos tela) {
         this.tela = tela;
     }
 
     @Override
     public void handle(ActionEvent evento) {
-        tela.cadastrar();
+        tela.editarSelecionado();
     }
 }

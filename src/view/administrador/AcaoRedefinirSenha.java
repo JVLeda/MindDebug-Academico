@@ -4,14 +4,14 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 
 public class AcaoRedefinirSenha implements EventHandler<ActionEvent> {
-    private TelaSenhas tela;
+    private TelaUsuarios tela;
 
-    public AcaoRedefinirSenha(TelaSenhas tela) {
+    public AcaoRedefinirSenha(TelaUsuarios tela) {
         this.tela = tela;
     }
 
     @Override
     public void handle(ActionEvent evento) {
-        tela.redefinir();
+        tela.redefinirSenha();
     }
 }

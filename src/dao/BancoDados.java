@@ -1,6 +1,7 @@
 package dao;
 
 import model.Curso;
+import model.MatrizPermissoes;
 import model.Usuario;
 
 import java.io.Serializable;
@@ -10,6 +11,7 @@ public class BancoDados implements Serializable {
     private ArrayList<Usuario> usuarios = new ArrayList<>();
     private ArrayList<Curso> cursos = new ArrayList<>();
     private int proximoId = 1;
+    private MatrizPermissoes matriz = new MatrizPermissoes();
 
     /** Ids dos objetos montados em memoria antes de ir para o banco (so os dados iniciais). */
     public int gerarId() {
@@ -55,5 +57,14 @@ public class BancoDados implements Serializable {
 
     public ArrayList<Curso> getCursos() {
         return cursos;
+    }
+
+    /** Matriz de permissoes vigente, lida do banco ao abrir o sistema. */
+    public MatrizPermissoes getMatriz() {
+        return matriz;
+    }
+
+    public void setMatriz(MatrizPermissoes matriz) {
+        this.matriz = matriz;
     }
 }
