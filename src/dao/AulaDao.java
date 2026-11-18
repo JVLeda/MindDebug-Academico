@@ -134,13 +134,14 @@ public class AulaDao extends AcessoBanco {
         }
     }
 
-    /** Apaga a aula e o chat dela. Aula com feedbacks, mensagens, quiz ou outros registros nao e apagada. */
+    /** Apaga a aula, o chat e as ligacoes com a matriz ENADE. Aula com feedbacks, mensagens ou outros registros nao e apagada. */
     public void remover(Aula aula) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
         try {
             conexao.setAutoCommit(false);
-            String[] comandos = {"DELETE FROM chats WHERE aula_id = ?", "DELETE FROM aulas WHERE id = ?"};
+            String[] comandos = {"DELETE FROM aulas_objetos WHERE aula_id = ?", "DELETE FROM chats WHERE aula_id = ?",
+                "DELETE FROM aulas WHERE id = ?"};
             for (String sql : comandos) {
                 PreparedStatement comando = conexao.prepareStatement(sql);
                 comando.setInt(1, aula.getId());

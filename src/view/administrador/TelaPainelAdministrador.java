@@ -61,8 +61,20 @@ public class TelaPainelAdministrador extends TelaBase {
                 new CartaoIndicador("Disciplinas", String.valueOf(painel.contarDisciplinas())),
                 new CartaoIndicador("Disciplinas sem professor", String.valueOf(painel.contarDisciplinasSemProfessor())),
                 new CartaoIndicador("Contas desativadas", String.valueOf(painel.contarContasDesativadas())),
-                new CartaoIndicador("Trocas de senha pendentes", String.valueOf(painel.contarTrocasDeSenhaPendentes())));
+                new CartaoIndicador("Trocas de senha pendentes", String.valueOf(painel.contarTrocasDeSenhaPendentes())),
+                new CartaoIndicador("Simulados aplicados", String.valueOf(painel.contarSimuladosAplicados())),
+                new CartaoIndicador("Planos abertos", String.valueOf(painel.contarPlanos(false))),
+                new CartaoIndicador("Planos concluidos", String.valueOf(painel.contarPlanos(true))),
+                new CartaoIndicador("Ganho dos planos", ganhoMedio(painel)));
         return indicadores;
+    }
+
+    /** Antes x depois de todos os planos medidos, em pontos percentuais. */
+    private String ganhoMedio(PainelAdministradorController painel) {
+        if (painel.contarPlanosComGanhoMedido() == 0) {
+            return "Sem dados";
+        }
+        return String.format("%+.0f p.p.", painel.calcularGanhoMedioDosPlanos());
     }
 
     private BarChart<String, Number> montarGrafico(HashMap<Perfil, Integer> porPerfil) {

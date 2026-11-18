@@ -23,6 +23,8 @@ public class TabelaSimples<T> extends TableView<T> {
         TableColumn<T, Object> coluna = new TableColumn<>(titulo);
         coluna.setCellValueFactory(new PropertyValueFactory<T, Object>(propriedade));
         coluna.setSortable(false);
+        // Largura minima para o titulo caber: uma coluna de texto longo nao espreme as outras ate sumirem.
+        coluna.setMinWidth(Math.max(50, titulo.length() * 8));
         getColumns().add(coluna);
     }
 

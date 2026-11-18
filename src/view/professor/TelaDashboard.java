@@ -15,6 +15,7 @@ import model.Aula;
 import model.ItemMenu;
 import model.Materia;
 import model.Monitor;
+import model.PlanoReforco;
 import model.StatusAula;
 import view.CartaoIndicador;
 import view.JanelaPrincipal;
@@ -54,7 +55,8 @@ public class TelaDashboard extends TelaBase {
             conteudo.getChildren().add(atalhos);
         }
         HBox tabelaEMonitores = ladoALado(cartao("Aulas", montarTabela()), cartao("Monitores da disciplina", montarMonitores()));
-        conteudo.getChildren().addAll(montarIndicadores(), graficos, tabelaEMonitores);
+        conteudo.getChildren().addAll(montarIndicadores(), graficos, tabelaEMonitores,
+                cartao("Planos de reforco: antes x depois", montarPlanos()));
         return conteudo;
     }
 
@@ -113,6 +115,23 @@ public class TelaDashboard extends TelaBase {
         return lista;
     }
 
+    /** Nova funcionalidade: percentual de acertos da turma no objeto, no diagnostico e na reavaliacao. */
+    private TabelaSimples<LinhaPlanoReforco> montarPlanos() {
+        TabelaSimples<LinhaPlanoReforco> tabela = new TabelaSimples<>();
+        tabela.adicionarColuna("Objeto de conhecimento", "objeto");
+        tabela.adicionarColuna("Situacao", "situacao");
+        tabela.adicionarColuna("Antes", "antes");
+        tabela.adicionarColuna("Depois", "depois");
+        tabela.adicionarColuna("Ganho", "ganho");
+        tabela.setPrefHeight(160);
+        ArrayList<LinhaPlanoReforco> linhas = new ArrayList<>();
+        for (PlanoReforco plano : getMateriaAberta().getPlanos()) {
+            linhas.add(new LinhaPlanoReforco(plano));
+        }
+        tabela.setItens(linhas);
+        return tabela;
+    }
+
     public void abrirPlanejamento() {
         janela.abrir(ItemMenu.AULAS);
     }
@@ -127,18 +146,13 @@ public class TelaDashboard extends TelaBase {
         if (materia.temAulaComFeedback()) {
             mediaGeral = String.format("%.1f", materia.calcularMediaGeral());
         }
-        String mediaQuiz = "Sem dados";
-        if (materia.temTentativaDeQuiz()) {
-            mediaQuiz = String.format("%.1f%%", materia.calcularMediaDosQuizzes());
-        }
 
         FlowPane indicadores = new FlowPane(12, 12);
         indicadores.getChildren().addAll(
                 new CartaoIndicador("Aulas", String.valueOf(materia.getAulas().size())),
                 new CartaoIndicador("Alunos", String.valueOf(materia.getEstudantes().size())),
                 new CartaoIndicador("Media geral", mediaGeral),
-                new CartaoIndicador("Aulas com reforco", String.valueOf(materia.contarAulasComReforco())),
-                new CartaoIndicador("Media dos quizzes", mediaQuiz));
+                new CartaoIndicador("Aulas com reforco", String.valueOf(materia.contarAulasComReforco())));
         return indicadores;
     }
 
@@ -216,8 +230,6 @@ public class TelaDashboard extends TelaBase {
         tabela.adicionarColuna("Media", "media");
         tabela.adicionarColuna("Status", "status");
         tabela.adicionarColuna("Acao pedagogica", "acaoPedagogica");
-        tabela.adicionarColuna("Tentativas do quiz", "tentativasQuiz");
-        tabela.adicionarColuna("Media do quiz", "mediaQuiz");
 
         int alunos = getMateriaAberta().getEstudantes().size();
         ArrayList<LinhaAulaDashboard> linhas = new ArrayList<>();

@@ -24,7 +24,8 @@ public class MenuEIndicadoresTest {
         ArrayList<ItemMenu> daMateria = admin.getItensDaMateria();
         verificar(daMateria.contains(ItemMenu.MONITORES), "administrador vincula monitores (enturmacao)");
         verificar(!daMateria.contains(ItemMenu.AULAS) && !daMateria.contains(ItemMenu.GRUPOS)
-                && !daMateria.contains(ItemMenu.QUIZ_GERENCIAR), "RN01J: administrador nao ve aulas, grupos nem gestao do quiz");
+                && !daMateria.contains(ItemMenu.SIMULADOS) && !daMateria.contains(ItemMenu.BANCO_DE_QUESTOES),
+                "RN01J: administrador nao ve aulas, grupos, questoes nem simulados");
         verificar(!daMateria.contains(ItemMenu.FEEDBACK), "administrador nao registra feedback");
     }
 
@@ -34,7 +35,8 @@ public class MenuEIndicadoresTest {
         ArrayList<ItemMenu> daMateria = professor.getItensDaMateria();
         verificar(daMateria.get(0) == ItemMenu.DASHBOARD, "a disciplina do professor abre no dashboard");
         verificar(daMateria.contains(ItemMenu.AULAS) && daMateria.contains(ItemMenu.GRUPOS)
-                && daMateria.contains(ItemMenu.QUIZ_GERENCIAR), "professor gerencia aulas, grupos e quiz");
+                && daMateria.contains(ItemMenu.SIMULADOS)
+                && daMateria.contains(ItemMenu.PLANOS_REFORCO), "professor gerencia aulas, grupos, simulados e planos de reforco");
     }
 
     private static void testarMenuDoMonitor() {
@@ -44,8 +46,8 @@ public class MenuEIndicadoresTest {
                 && geraisDoMonitor.contains(ItemMenu.MEUS_HORARIOS), "monitor ve so abrir disciplina e os proprios horarios");
         ArrayList<ItemMenu> daMateria = monitor.getItensDaMateria();
         verificar(daMateria.get(0) == ItemMenu.MONITORIA, "a disciplina do monitor abre nas solicitacoes");
-        verificar(!daMateria.contains(ItemMenu.AULAS) && !daMateria.contains(ItemMenu.QUIZ_GERENCIAR),
-                "monitor nao gerencia aulas nem quiz");
+        verificar(!daMateria.contains(ItemMenu.AULAS) && !daMateria.contains(ItemMenu.SIMULADOS),
+                "monitor nao gerencia aulas nem simulados");
     }
 
     private static void testarMenuDoAluno() {
@@ -53,7 +55,7 @@ public class MenuEIndicadoresTest {
         verificar(somenteAbrirDisciplina(aluno), "aluno nao ve itens de administracao");
         ArrayList<ItemMenu> daMateria = aluno.getItensDaMateria();
         verificar(daMateria.get(0) == ItemMenu.FEEDBACK, "a disciplina do aluno abre no feedback");
-        verificar(daMateria.contains(ItemMenu.QUIZ_RESPONDER), "aluno responde o quiz");
+        verificar(daMateria.contains(ItemMenu.MEUS_SIMULADOS), "aluno responde os simulados");
         verificar(daMateria.contains(ItemMenu.MINHAS_AULAS) && daMateria.contains(ItemMenu.MINHAS_ATIVIDADES)
                 && daMateria.contains(ItemMenu.CANDIDATURA), "aluno acompanha aulas, entrega atividades e se candidata");
         verificar(!daMateria.contains(ItemMenu.DASHBOARD) && !daMateria.contains(ItemMenu.CHAT_EQUIPE),
@@ -69,7 +71,6 @@ public class MenuEIndicadoresTest {
         Materia materia = new Materia("Banco de Dados", null);
         materia.adicionarAula(new Aula("Aula 1", "01/03/2026", ""));
         verificar(!materia.temAulaComFeedback() && materia.calcularMediaGeral() == 0, "sem feedback a media geral e zero");
-        verificar(!materia.temTentativaDeQuiz() && materia.calcularMediaDosQuizzes() == 0, "sem tentativa a media do quiz e zero");
         verificar(materia.contarAulasComStatus(StatusAula.SEM_DADOS) == 1, "aula sem feedback conta como sem dados");
         verificar(materia.contarAulasComReforco() == 0, "aula sem feedback nao pede reforco");
     }

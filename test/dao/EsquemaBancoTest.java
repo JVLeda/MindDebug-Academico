@@ -14,7 +14,7 @@ public class EsquemaBancoTest {
         String[] nomes = EsquemaBanco.nomesDasTabelas();
         String[] comandos = EsquemaBanco.comandosDeCriacao();
 
-        verificar(nomes.length == 31, "O esquema deve ter 31 tabelas. Atual: " + nomes.length);
+        verificar(nomes.length == 40, "O esquema deve ter 40 tabelas. Atual: " + nomes.length);
         verificar(nomes.length == comandos.length, "Cada tabela deve ter um comando de criacao.");
         for (int i = 0; i < nomes.length; i++) {
             verificar(comandos[i].startsWith("CREATE TABLE " + nomes[i] + " ("),
@@ -90,8 +90,12 @@ public class EsquemaBancoTest {
         contem(ddl, "primary key (materia_id, usuario_id)", "Participantes deve usar chave composta.");
         contem(ddl, "foreign key (chat_id) references chats(id)", "Mensagem deve pertencer a um chat cadastrado.");
         contem(ddl, "check (hora_fim > hora_inicio)", "O horario do monitor deve terminar depois de comecar.");
-        contem(ddl, "unique (tentativa_id, pergunta_id)", "Resposta deve ser unica por tentativa e pergunta.");
-        contem(ddl, "check (acertos >= 0 and acertos <= total_perguntas)", "Acertos nao podem passar do total.");
+        contem(ddl, "primary key (participacao_id, item_id)", "Cada aluno marca uma alternativa por questao no simulado.");
+        contem(ddl, "unique (item_id, letra)", "A letra da alternativa nao se repete na questao.");
+        contem(ddl, "unique (simulado_id, estudante_id)", "Cada aluno participa uma vez de cada simulado.");
+        contem(ddl, "check (dificuldade between 1 and 5)", "A percepcao usa a escala de 1 a 5.");
+        verificar(!ddl.contains("percepcoes_simulado (id int primary key auto_increment, simulado_id int not null, estudante_id"),
+                "A percepcao anonima nao guarda o aluno.");
         verificar(!ddl.contains("origem_id"), "Mensagem nao deve mais usar origem e origem_id sem chave estrangeira.");
         verificar(!ddl.contains(" cargo "), "O perfil substitui a coluna cargo.");
     }
@@ -101,6 +105,9 @@ public class EsquemaBancoTest {
         int perfis = 0;
         int permissoes = 0;
         int padrao = 0;
+        int fontes = 0;
+        int competencias = 0;
+        int objetos = 0;
         for (String comando : dados) {
             if (comando.startsWith("INSERT INTO perfis (")) {
                 perfis++;
@@ -108,12 +115,22 @@ public class EsquemaBancoTest {
                 permissoes++;
             } else if (comando.startsWith("INSERT INTO perfis_permissoes (")) {
                 padrao++;
+            } else if (comando.startsWith("INSERT INTO fontes_normativas (")) {
+                fontes++;
+            } else if (comando.startsWith("INSERT INTO competencias_enade (")) {
+                competencias++;
+            } else if (comando.startsWith("INSERT INTO objetos_conhecimento (")) {
+                objetos++;
             }
         }
         verificar(perfis == 4, "Devem ser inseridos 4 perfis. Atual: " + perfis);
         verificar(permissoes == 8, "Devem ser inseridas 8 permissoes. Atual: " + permissoes);
         verificar(padrao == 12, "A matriz padrao tem 12 permissoes concedidas. Atual: " + padrao);
-        verificar(perfis + permissoes + padrao + 1 == dados.length, "Os dados fixos sao perfis, permissoes e a versao.");
+        verificar(fontes == 3, "A matriz ENADE tem 3 fontes. Atual: " + fontes);
+        verificar(competencias == 8, "A matriz ENADE tem 8 competencias (FG1 a FG6, CE1 e CE2). Atual: " + competencias);
+        verificar(objetos == 32, "A matriz ENADE tem 12 temas de Formacao Geral e 20 objetos especificos. Atual: " + objetos);
+        verificar(perfis + permissoes + padrao + fontes + competencias + objetos + 1 == dados.length,
+                "Os dados fixos sao perfis, permissoes, a matriz ENADE e a versao.");
         verificar(dados[dados.length - 1].equals("INSERT INTO versao_esquema (versao) VALUES (" + EsquemaBanco.VERSAO + ")"),
                 "O ultimo dado fixo grava a versao do esquema.");
         verificar(dados[0].equals("INSERT INTO perfis (id, nome) VALUES (1, 'Administrador')"),

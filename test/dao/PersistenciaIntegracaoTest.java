@@ -12,11 +12,8 @@ import model.Material;
 import model.Mensagem;
 import model.Monitor;
 import model.PedidoMonitoria;
-import model.PerguntaQuiz;
 import model.Periodo;
 import model.Professor;
-import model.Quiz;
-import model.TentativaQuiz;
 import model.Usuario;
 
 import java.util.ArrayList;
@@ -74,14 +71,6 @@ public class PersistenciaIntegracaoTest {
                     "12/03/2026", "15:30");
             sistema.getSolicitacoes().aceitarMonitoria(monitor, pedido, null);
 
-            Quiz quiz = sistema.getQuizzes().criarQuiz(professor, materia, aula, "Quiz Gravado", "Revisao");
-            String[] textos = {"A", "B", "C", "D"};
-            String[] explicacoes = {"Nao", "Nao", "Sim", "Nao"};
-            PerguntaQuiz pergunta = sistema.getQuizzes().adicionarPerguntaAoQuiz(professor, materia, quiz, "Pergunta gravada",
-                    "Facil", textos, explicacoes, 2);
-            TentativaQuiz tentativa = sistema.getQuizzes().iniciarTentativaQuiz(aluno, materia, quiz);
-            sistema.getQuizzes().registrarRespostaQuiz(aluno, tentativa, pergunta, pergunta.getAlternativas().get(2));
-            sistema.getQuizzes().finalizarTentativaQuiz(aluno, tentativa);
 
             recusasNaoMudamAMemoria(sistema, admin, periodo, materia, aluno, banco);
             conferirDepoisDeRecarregar(aula, aluno, monitor, professor);
@@ -152,10 +141,6 @@ public class PersistenciaIntegracaoTest {
         verificar("Aceito".equals(pedido.getStatus()) && pedido.getMonitor().getId() == monitorOriginal.getId()
                 && "15:30".equals(pedido.getHorario()), "pedido aceito pelo monitor");
 
-        Quiz quiz = aula.getQuiz();
-        verificar(quiz != null && quiz.getPerguntas().size() == 1, "quiz com a pergunta");
-        verificar(quiz.getTentativas().size() == 1 && quiz.getTentativas().get(0).getAcertos() == 1,
-                "tentativa finalizada gravada");
     }
 
     /** As acoes do teste vao para o log de auditoria em nome destas contas, apagadas no fim junto com o log. */
@@ -203,7 +188,6 @@ public class PersistenciaIntegracaoTest {
         MaterialDao materialDao = new MaterialDao();
         ChatDao chatDao = new ChatDao();
         AulaDao aulaDao = new AulaDao();
-        QuizDao quizDao = new QuizDao();
         for (GrupoEstudo grupo : grupoDao.listarDaMateria(materia)) {
             grupoDao.remover(grupo);
         }
@@ -216,10 +200,6 @@ public class PersistenciaIntegracaoTest {
         apagarMensagens(chatDao, chatDao.listarDoChatGeral(materia));
         apagarMensagens(chatDao, chatDao.listarDoChatEquipe(materia));
         for (Aula aula : aulaDao.listarDaMateria(materia)) {
-            Quiz quiz = quizDao.buscarDaAula(aula);
-            if (quiz != null) {
-                quizDao.remover(quiz);
-            }
             apagarMensagens(chatDao, chatDao.listarDoChatDaAula(aula));
             new FeedbackDao().removerDaAula(aula);
             aulaDao.remover(aula);

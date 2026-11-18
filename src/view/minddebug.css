@@ -270,7 +270,7 @@
 .legenda-satisfatorio { -fx-background-color: #2f9e6b; }
 .legenda-sem-dados { -fx-background-color: #9aa8b4; }
 
-/* ---------- Quiz ---------- */
+/* ---------- Simulado ENADE ---------- */
 
 .alternativa {
     -fx-alignment: center-left;

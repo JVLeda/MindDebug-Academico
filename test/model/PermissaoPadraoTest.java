@@ -25,7 +25,7 @@ public class PermissaoPadraoTest {
         verificar(!matriz.permite(Perfil.ADMINISTRADOR, Permissao.REGISTRAR_FEEDBACK),
                 "Administrador nao registra feedback de aula.");
         verificar(!matriz.permite(Perfil.ADMINISTRADOR, Permissao.GERENCIAR_MATERIA),
-                "Administrador nao cria aulas, quiz nem grupos de estudo.");
+                "Administrador nao cria aulas, grupos de estudo nem simulados.");
 
         verificar(matriz.listar(Perfil.PROFESSOR).size() == 4, "Professor nasce com quatro permissoes.");
         verificar(matriz.permite(Perfil.PROFESSOR, Permissao.GERENCIAR_MATERIA), "Professor gerencia a materia.");
@@ -71,8 +71,8 @@ public class PermissaoPadraoTest {
                     "Padrao de REGISTRAR_FEEDBACK difere da regra do codigo." + quem);
             verificar(matriz.permite(perfil, Permissao.SOLICITAR_MONITORIA) == usuario.podeSolicitarMonitoria(),
                     "Padrao de SOLICITAR_MONITORIA difere da regra do codigo." + quem);
-            verificar(matriz.permite(perfil, Permissao.RESPONDER_QUIZ) == usuario.podeResponderQuiz(),
-                    "Padrao de RESPONDER_QUIZ difere da regra do codigo." + quem);
+            verificar(matriz.permite(perfil, Permissao.RESPONDER_SIMULADO) == usuario.podeResponderSimulado(),
+                    "Padrao de RESPONDER_SIMULADO difere da regra do codigo." + quem);
         }
     }
 
@@ -119,7 +119,7 @@ public class PermissaoPadraoTest {
 
         alterada.revogar(Perfil.PROFESSOR, Permissao.CADASTRAR_MONITOR);
         alterada.conceder(Perfil.MONITOR, Permissao.CADASTRAR_MONITOR);
-        alterada.revogar(Perfil.ALUNO, Permissao.RESPONDER_QUIZ);
+        alterada.revogar(Perfil.ALUNO, Permissao.RESPONDER_SIMULADO);
         alterada.restaurarPadrao();
 
         for (Perfil perfil : Perfil.values()) {

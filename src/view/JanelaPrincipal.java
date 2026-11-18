@@ -25,8 +25,8 @@ import view.administrador.TelaUsuarios;
 import view.aluno.TelaCandidatura;
 import view.aluno.TelaFeedback;
 import view.aluno.TelaMinhasAtividades;
+import view.aluno.TelaMeusSimulados;
 import view.aluno.TelaMinhasAulas;
-import view.aluno.TelaResponderQuiz;
 import view.comum.TelaCadastroAluno;
 import view.comum.TelaChat;
 import view.comum.TelaChatsPorAula;
@@ -34,18 +34,20 @@ import view.comum.TelaEscolherDisciplina;
 import view.comum.TelaGruposEConversas;
 import view.comum.TelaLogin;
 import view.comum.TelaMateriais;
-import view.comum.TelaResultadosQuiz;
+import view.comum.TelaResultadosSimulados;
 import view.comum.TelaSemPermissao;
 import view.comum.TelaTrocaSenha;
 import view.monitor.TelaMeusHorarios;
 import view.monitor.TelaMonitoria;
 import view.professor.TelaAtividadesDosGrupos;
 import view.professor.TelaAulas;
+import view.professor.TelaBancoDeQuestoes;
 import view.professor.TelaDashboard;
-import view.professor.TelaGerenciarQuiz;
 import view.professor.TelaGruposEstudo;
 import view.professor.TelaHorariosDosMonitores;
 import view.professor.TelaMonitoresDaMateria;
+import view.professor.TelaPlanosReforco;
+import view.professor.TelaSimulados;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -196,18 +198,22 @@ public class JanelaPrincipal {
                 return new TelaMonitoria(this);
             case MATERIAIS:
                 return new TelaMateriais(this);
-            case QUIZ_GERENCIAR:
-                return new TelaGerenciarQuiz(this);
-            case QUIZ_RESPONDER:
-                return new TelaResponderQuiz(this);
-            case QUIZ_RESULTADOS:
-                return new TelaResultadosQuiz(this);
             case CHAT_GERAL:
                 return new TelaChat(this, "Chat geral", materiaAberta.getChatGeral());
             case CHAT_EQUIPE:
                 return new TelaChat(this, "Chat da equipe", materiaAberta.getChatEquipe());
             case CHATS_POR_AULA:
                 return new TelaChatsPorAula(this);
+            case BANCO_DE_QUESTOES:
+                return new TelaBancoDeQuestoes(this);
+            case SIMULADOS:
+                return new TelaSimulados(this);
+            case RESULTADOS_SIMULADOS:
+                return new TelaResultadosSimulados(this);
+            case PLANOS_REFORCO:
+                return new TelaPlanosReforco(this);
+            case MEUS_SIMULADOS:
+                return new TelaMeusSimulados(this);
             default:
                 return new TelaSemPermissao(this);
         }

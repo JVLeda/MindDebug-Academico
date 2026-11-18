@@ -41,7 +41,8 @@ public class Monitor extends Usuario implements Moderador {
         itens.add(ItemMenu.GRUPOS_CONVERSAS);
         itens.add(ItemMenu.DASHBOARD);
         itens.add(ItemMenu.MATERIAIS);
-        itens.add(ItemMenu.QUIZ_RESULTADOS);
+        itens.add(ItemMenu.RESULTADOS_SIMULADOS);
+        itens.add(ItemMenu.PLANOS_REFORCO);
         itens.add(ItemMenu.CHAT_GERAL);
         itens.add(ItemMenu.CHAT_EQUIPE);
         itens.add(ItemMenu.CHATS_POR_AULA);

@@ -40,10 +40,10 @@ public class PermissoesPorPerfilTest {
 
         verificar(estudante.podeRegistrarFeedback(), "Aluno registra feedback.");
         verificar(estudante.podeSolicitarMonitoria(), "Aluno solicita monitoria.");
-        verificar(estudante.podeResponderQuiz(), "Aluno responde quiz.");
+        verificar(estudante.podeResponderSimulado(), "Aluno responde simulado.");
         verificar(!professor.podeRegistrarFeedback(), "Professor nao registra feedback.");
         verificar(!monitor.podeSolicitarMonitoria(), "Monitor nao solicita monitoria.");
-        verificar(!administrador.podeResponderQuiz(), "Administrador nao responde quiz.");
+        verificar(!administrador.podeResponderSimulado(), "Administrador nao responde simulado.");
     }
 
     private static void testarGestaoDaMateria() {
@@ -56,7 +56,7 @@ public class PermissoesPorPerfilTest {
 
         verificar(professorDaMateria.podeGerenciarMateria(materia), "Professor gerencia a propria materia.");
         verificar(!outroProfessor.podeGerenciarMateria(materia), "Professor nao gerencia materia de outro professor.");
-        verificar(!administrador.podeGerenciarMateria(materia), "Administrador nao gerencia aulas, quiz e grupos da materia.");
+        verificar(!administrador.podeGerenciarMateria(materia), "Administrador nao gerencia aulas, grupos e simulados da materia.");
         verificar(!monitor.podeGerenciarMateria(materia), "Monitor nao gerencia materia.");
         verificar(!estudante.podeGerenciarMateria(materia), "Aluno nao gerencia materia.");
         verificar(!professorDaMateria.podeGerenciarMateria(null), "Sem materia nao ha o que gerenciar.");
@@ -97,21 +97,16 @@ public class PermissoesPorPerfilTest {
         verificar(pedido.getMonitor() == monitor, "O pedido deve guardar o monitor escolhido.");
         verificar("Solicitado".equals(pedido.getStatus()), "O pedido nasce com o status Solicitado.");
 
-        Quiz quiz = new Quiz("Revisao", "Conceitos");
-        TentativaQuiz tentativa = estudante.iniciarTentativaQuiz(quiz);
-        verificar(tentativa.getEstudante() == estudante, "A tentativa deve guardar o aluno.");
-        verificar(tentativa.getQuiz() == quiz, "A tentativa deve guardar o quiz.");
     }
 
     private static void testarAcoesNegadasAosOutrosPerfis() {
         Usuario[] semPermissao = {novoAdministrador(), novoProfessor("prof"), novoMonitor("monitor")};
         Aula aula = new Aula("Aula 1", "01/01/2026", "Objetos e classes");
-        Quiz quiz = new Quiz("Revisao", "Conceitos");
 
         for (Usuario usuario : semPermissao) {
             verificar(feedbackFoiNegado(usuario, aula), usuario.getCargo() + " nao registra feedback.");
             verificar(pedidoFoiNegado(usuario, aula), usuario.getCargo() + " nao solicita monitoria.");
-            verificar(tentativaFoiNegada(usuario, quiz), usuario.getCargo() + " nao responde quiz.");
+            verificar(!usuario.podeResponderSimulado(), usuario.getCargo() + " nao responde simulado.");
         }
         verificar(aula.getFeedbacks().isEmpty(), "Nenhum feedback negado pode ficar gravado na aula.");
     }
@@ -128,15 +123,6 @@ public class PermissoesPorPerfilTest {
     private static boolean pedidoFoiNegado(Usuario usuario, Aula aula) {
         try {
             usuario.criarPedidoMonitoria(aula, null, "Duvida", "02/01/2026", "14:00");
-            return false;
-        } catch (AcessoNegadoException esperado) {
-            return true;
-        }
-    }
-
-    private static boolean tentativaFoiNegada(Usuario usuario, Quiz quiz) {
-        try {
-            usuario.iniciarTentativaQuiz(quiz);
             return false;
         } catch (AcessoNegadoException esperado) {
             return true;

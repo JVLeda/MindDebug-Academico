@@ -9,16 +9,20 @@ import controller.aluno.CandidaturaController;
 import controller.aluno.EntregaController;
 import controller.aluno.FeedbackController;
 import controller.aluno.MatriculaController;
+import controller.aluno.SimuladoAlunoController;
 import controller.comum.AutenticacaoController;
 import controller.comum.ChatController;
 import controller.comum.MaterialController;
-import controller.comum.QuizController;
+import controller.comum.ResultadosSimuladoController;
 import controller.monitor.HorarioMonitorController;
 import controller.monitor.SolicitacaoController;
 import controller.professor.AtividadeController;
 import controller.professor.AulaController;
+import controller.professor.BancoDeQuestoesController;
 import controller.professor.GrupoEstudoController;
 import controller.professor.MonitoresDaMateriaController;
+import controller.professor.PlanoReforcoController;
+import controller.professor.SimuladoController;
 import dao.BancoDados;
 
 /**
@@ -38,7 +42,6 @@ public class SistemaMindDebug {
     private SolicitacaoController solicitacoes;
     private ChatController chats;
     private MaterialController materiais;
-    private QuizController quizzes;
     private PermissaoController permissoes;
     private EnturmacaoController enturmacao;
     private PainelAdministradorController painelAdministrador;
@@ -46,6 +49,11 @@ public class SistemaMindDebug {
     private AtividadeController atividades;
     private EntregaController entregas;
     private CandidaturaController candidaturas;
+    private BancoDeQuestoesController bancoDeQuestoes;
+    private SimuladoController simulados;
+    private SimuladoAlunoController simuladosDoAluno;
+    private ResultadosSimuladoController resultadosSimulados;
+    private PlanoReforcoController planosReforco;
 
     public SistemaMindDebug(BancoDados banco) {
         new DadosIniciais().gravarSeVazio(banco);
@@ -60,7 +68,6 @@ public class SistemaMindDebug {
         solicitacoes = new SolicitacaoController(banco);
         chats = new ChatController(banco);
         materiais = new MaterialController(banco);
-        quizzes = new QuizController(banco);
         permissoes = new PermissaoController(banco);
         enturmacao = new EnturmacaoController(banco);
         painelAdministrador = new PainelAdministradorController(banco);
@@ -68,6 +75,11 @@ public class SistemaMindDebug {
         atividades = new AtividadeController(banco);
         entregas = new EntregaController(banco);
         candidaturas = new CandidaturaController(banco);
+        bancoDeQuestoes = new BancoDeQuestoesController(banco);
+        simulados = new SimuladoController(banco);
+        simuladosDoAluno = new SimuladoAlunoController(banco);
+        resultadosSimulados = new ResultadosSimuladoController(banco);
+        planosReforco = new PlanoReforcoController(banco);
     }
 
     public AutenticacaoController getAutenticacao() {
@@ -114,10 +126,6 @@ public class SistemaMindDebug {
         return materiais;
     }
 
-    public QuizController getQuizzes() {
-        return quizzes;
-    }
-
     public PermissaoController getPermissoes() {
         return permissoes;
     }
@@ -144,5 +152,25 @@ public class SistemaMindDebug {
 
     public CandidaturaController getCandidaturas() {
         return candidaturas;
+    }
+
+    public BancoDeQuestoesController getBancoDeQuestoes() {
+        return bancoDeQuestoes;
+    }
+
+    public SimuladoController getSimulados() {
+        return simulados;
+    }
+
+    public SimuladoAlunoController getSimuladosDoAluno() {
+        return simuladosDoAluno;
+    }
+
+    public ResultadosSimuladoController getResultadosSimulados() {
+        return resultadosSimulados;
+    }
+
+    public PlanoReforcoController getPlanosReforco() {
+        return planosReforco;
     }
 }

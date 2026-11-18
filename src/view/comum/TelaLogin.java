@@ -29,7 +29,7 @@ public class TelaLogin extends TelaBase {
 
     @Override
     protected Node montarConteudo() {
-        Label apresentacao = new Label("Feedback de entendimento, monitoria e quiz das disciplinas.");
+        Label apresentacao = new Label("Feedback de entendimento, monitoria e simulados ENADE das disciplinas.");
         apresentacao.getStyleClass().add("texto-secundario");
         apresentacao.setWrapText(true);
 

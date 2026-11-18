@@ -33,7 +33,10 @@ public class Professor extends Usuario implements Moderador {
         itens.add(ItemMenu.GRUPOS);
         itens.add(ItemMenu.ATIVIDADES_GRUPOS);
         itens.add(ItemMenu.GRUPOS_CONVERSAS);
-        itens.add(ItemMenu.QUIZ_GERENCIAR);
+        itens.add(ItemMenu.BANCO_DE_QUESTOES);
+        itens.add(ItemMenu.SIMULADOS);
+        itens.add(ItemMenu.RESULTADOS_SIMULADOS);
+        itens.add(ItemMenu.PLANOS_REFORCO);
         itens.add(ItemMenu.MONITORIA);
         itens.add(ItemMenu.MATERIAIS);
         itens.add(ItemMenu.CHAT_GERAL);

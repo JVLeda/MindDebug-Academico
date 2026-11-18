@@ -1,6 +1,7 @@
 package dao;
 
 import model.Curso;
+import model.MatrizEnade;
 import model.MatrizPermissoes;
 import model.Usuario;
 
@@ -12,6 +13,7 @@ public class BancoDados implements Serializable {
     private ArrayList<Curso> cursos = new ArrayList<>();
     private int proximoId = 1;
     private MatrizPermissoes matriz = new MatrizPermissoes();
+    private MatrizEnade matrizEnade = new MatrizEnade();
 
     /** Ids dos objetos montados em memoria antes de ir para o banco (so os dados iniciais). */
     public int gerarId() {
@@ -66,5 +68,14 @@ public class BancoDados implements Serializable {
 
     public void setMatriz(MatrizPermissoes matriz) {
         this.matriz = matriz;
+    }
+
+    /** Matriz ENADE (fontes, competencias e objetos de conhecimento), lida do banco ao abrir o sistema. */
+    public MatrizEnade getMatrizEnade() {
+        return matrizEnade;
+    }
+
+    public void setMatrizEnade(MatrizEnade matrizEnade) {
+        this.matrizEnade = matrizEnade;
     }
 }

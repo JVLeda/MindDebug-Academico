@@ -39,14 +39,4 @@ public class LinhaAulaDashboard {
         return aula.getAcaoPedagogica();
     }
 
-    public int getTentativasQuiz() {
-        return aula.getQuantidadeTentativasQuiz();
-    }
-
-    public String getMediaQuiz() {
-        if (aula.getQuantidadeTentativasQuiz() == 0) {
-            return "Sem dados";
-        }
-        return String.format("%.1f%%", aula.calcularMediaAcertosQuiz());
-    }
 }

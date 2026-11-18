@@ -10,7 +10,7 @@ public class Aula extends Entidade {
     private String data;
     private String descricao;
     private double mediaEsperada = MEDIA_ESPERADA_PADRAO;
-    private Quiz quiz;
+    private ArrayList<ObjetoConhecimento> objetos = new ArrayList<>();
     private ArrayList<Feedback> feedbacks = new ArrayList<>();
     private Chat chat = new Chat("Chat da aula");
 
@@ -37,6 +37,11 @@ public class Aula extends Entidade {
         data = outra.data;
         descricao = outra.descricao;
         mediaEsperada = outra.mediaEsperada;
+    }
+
+    /** Objetos da matriz ENADE trabalhados na aula: ligam o conteudo ministrado ao desempenho no simulado. */
+    public ArrayList<ObjetoConhecimento> getObjetos() {
+        return objetos;
     }
 
     /** O feedback do proprio aluno, para ele acompanhar as aulas (ES 2). Sem feedback, devolve null. */
@@ -99,24 +104,6 @@ public class Aula extends Entidade {
         return Math.round((feedbacks.size() * 100.0) / totalEstudantes) + "%";
     }
 
-    public int getQuantidadeTentativasQuiz() {
-        if (quiz == null) {
-            return 0;
-        }
-        return quiz.getTentativas().size();
-    }
-
-    public double calcularMediaAcertosQuiz() {
-        if (getQuantidadeTentativasQuiz() == 0) {
-            return 0;
-        }
-        double soma = 0;
-        for (TentativaQuiz tentativa : quiz.getTentativas()) {
-            soma += tentativa.getPercentualAcertos();
-        }
-        return soma / getQuantidadeTentativasQuiz();
-    }
-
     public String getTitulo() {
         return titulo;
     }
@@ -143,14 +130,6 @@ public class Aula extends Entidade {
 
     public Chat getChat() {
         return chat;
-    }
-
-    public Quiz getQuiz() {
-        return quiz;
-    }
-
-    public void setQuiz(Quiz quiz) {
-        this.quiz = quiz;
     }
 
     @Override

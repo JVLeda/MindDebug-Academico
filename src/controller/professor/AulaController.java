@@ -3,13 +3,18 @@ package controller.professor;
 import controller.ControllerBase;
 import dao.AulaDao;
 import dao.BancoDados;
+import dao.MatrizEnadeDao;
+import excecao.DadoInvalidoException;
+import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.Materia;
+import model.ObjetoConhecimento;
 import model.Usuario;
 
 /** Aulas da disciplina, modulo do Professor. */
 public class AulaController extends ControllerBase {
     private AulaDao aulaDao = new AulaDao();
+    private MatrizEnadeDao matrizEnadeDao = new MatrizEnadeDao();
 
     public AulaController(BancoDados banco) {
         super(banco);
@@ -57,11 +62,35 @@ public class AulaController extends ControllerBase {
         return aula;
     }
 
-    /** Aula com feedbacks, mensagens ou quiz nao e apagada; o banco recusa e avisa. */
+    /** Aula com feedbacks, mensagens ou outros registros nao e apagada; o banco recusa e avisa. */
     public void removerAula(Usuario usuarioLogado, Materia materia, Aula aula) {
         exigirProfessorDaMateria(usuarioLogado, materia, "remover aula");
         validarAulaDaMateria(materia, aula);
         aulaDao.remover(aula);
         materia.getAulas().remove(aula);
+    }
+
+    /** Liga a aula a um objeto da matriz ENADE: o conteudo ministrado fica ligado ao desempenho no simulado. */
+    public void vincularObjeto(Usuario usuarioLogado, Materia materia, Aula aula, ObjetoConhecimento objeto) {
+        exigirProfessorDaMateria(usuarioLogado, materia, "vincular objeto a aula");
+        validarAulaDaMateria(materia, aula);
+        if (objeto == null) {
+            throw new DadoInvalidoException("Escolha um objeto de conhecimento da matriz.");
+        }
+        if (aula.getObjetos().contains(objeto)) {
+            throw new RegraDeNegocioException("A aula ja esta ligada a este objeto.");
+        }
+        matrizEnadeDao.vincularObjeto(aula, objeto);
+        aula.getObjetos().add(objeto);
+    }
+
+    public void desvincularObjeto(Usuario usuarioLogado, Materia materia, Aula aula, ObjetoConhecimento objeto) {
+        exigirProfessorDaMateria(usuarioLogado, materia, "desvincular objeto da aula");
+        validarAulaDaMateria(materia, aula);
+        if (objeto == null || !aula.getObjetos().contains(objeto)) {
+            throw new DadoInvalidoException("Escolha um objeto ligado a aula.");
+        }
+        matrizEnadeDao.desvincularObjeto(aula, objeto);
+        aula.getObjetos().remove(objeto);
     }
 }

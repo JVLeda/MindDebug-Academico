@@ -9,6 +9,8 @@ import model.LogAuditoria;
 import model.Materia;
 import model.Perfil;
 import model.Periodo;
+import model.PlanoReforco;
+import model.Simulado;
 import model.Usuario;
 
 import java.util.ArrayList;
@@ -64,6 +66,66 @@ public class PainelAdministradorController extends ControllerBase {
         for (Usuario usuario : banco.getUsuarios()) {
             if (usuario.isAtivo() && usuario.isTrocaDeSenhaObrigatoria()) {
                 quantidade++;
+            }
+        }
+        return quantidade;
+    }
+
+    /** Simulados ENADE ja publicados (ou encerrados) em todas as disciplinas. */
+    public int contarSimuladosAplicados() {
+        int quantidade = 0;
+        for (Materia materia : listarDisciplinas()) {
+            for (Simulado simulado : materia.getSimulados()) {
+                if (!simulado.isRascunho()) {
+                    quantidade++;
+                }
+            }
+        }
+        return quantidade;
+    }
+
+    /** Planos de reforco abertos (concluido = false) ou concluidos (concluido = true). */
+    public int contarPlanos(boolean concluido) {
+        int quantidade = 0;
+        for (Materia materia : listarDisciplinas()) {
+            for (PlanoReforco plano : materia.getPlanos()) {
+                if (plano.isConcluido() == concluido) {
+                    quantidade++;
+                }
+            }
+        }
+        return quantidade;
+    }
+
+    /**
+     * Media do ganho (depois - antes, em pontos percentuais) dos planos com antes x depois medido.
+     * So agregados: o administrador nao ve o resultado de nenhum aluno. Sem planos medidos, devolve 0
+     * e o painel usa contarPlanosComGanhoMedido() para mostrar "sem dados".
+     */
+    public double calcularGanhoMedioDosPlanos() {
+        double soma = 0;
+        int quantidade = 0;
+        for (Materia materia : listarDisciplinas()) {
+            for (PlanoReforco plano : materia.getPlanos()) {
+                if (plano.temGanhoMedido()) {
+                    soma += plano.calcularGanho();
+                    quantidade++;
+                }
+            }
+        }
+        if (quantidade == 0) {
+            return 0;
+        }
+        return soma / quantidade;
+    }
+
+    public int contarPlanosComGanhoMedido() {
+        int quantidade = 0;
+        for (Materia materia : listarDisciplinas()) {
+            for (PlanoReforco plano : materia.getPlanos()) {
+                if (plano.temGanhoMedido()) {
+                    quantidade++;
+                }
             }
         }
         return quantidade;
