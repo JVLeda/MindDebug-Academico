@@ -40,6 +40,16 @@ public class Validador {
         }
     }
 
+    /** Numero com casas decimais; aceita virgula ou ponto (7,5 ou 7.5). */
+    public double decimal(String valor, String campo) {
+        String texto = texto(valor, campo).replace(',', '.');
+        try {
+            return Double.parseDouble(texto);
+        } catch (NumberFormatException erro) {
+            throw new DadoInvalidoException(campo + " deve ser um numero, por exemplo 7 ou 7,5.");
+        }
+    }
+
     public int nota(int valor) {
         if (valor < 0 || valor > 10) {
             throw new DadoInvalidoException("Nota deve estar entre 0 e 10.");

@@ -7,6 +7,10 @@ USE minddebug;
 
 -- Tabelas, na ordem em que precisam ser criadas
 
+CREATE TABLE versao_esquema (
+    versao INT PRIMARY KEY
+);
+
 CREATE TABLE perfis (
     id INT PRIMARY KEY,
     nome VARCHAR(30) NOT NULL UNIQUE
@@ -158,15 +162,27 @@ CREATE TABLE materiais (
     FOREIGN KEY (autor_id) REFERENCES usuarios(id)
 );
 
+CREATE TABLE grupos_estudo (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    materia_id INT NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    aula_id INT,
+    UNIQUE (materia_id, nome),
+    FOREIGN KEY (materia_id) REFERENCES materias(id),
+    FOREIGN KEY (aula_id) REFERENCES aulas(id)
+);
+
 CREATE TABLE chats (
     id INT PRIMARY KEY AUTO_INCREMENT,
     tipo VARCHAR(10) NOT NULL,
     materia_id INT,
     aula_id INT UNIQUE,
+    grupo_id INT UNIQUE,
     UNIQUE (materia_id, tipo),
-    CHECK (((tipo = 'GERAL' OR tipo = 'EQUIPE') AND materia_id IS NOT NULL AND aula_id IS NULL) OR (tipo = 'AULA' AND aula_id IS NOT NULL AND materia_id IS NULL)),
+    CHECK (((tipo = 'GERAL' OR tipo = 'EQUIPE') AND materia_id IS NOT NULL AND aula_id IS NULL AND grupo_id IS NULL) OR (tipo = 'AULA' AND aula_id IS NOT NULL AND materia_id IS NULL AND grupo_id IS NULL) OR (tipo = 'GRUPO' AND grupo_id IS NOT NULL AND materia_id IS NULL AND aula_id IS NULL)),
     FOREIGN KEY (materia_id) REFERENCES materias(id),
-    FOREIGN KEY (aula_id) REFERENCES aulas(id)
+    FOREIGN KEY (aula_id) REFERENCES aulas(id),
+    FOREIGN KEY (grupo_id) REFERENCES grupos_estudo(id)
 );
 
 CREATE TABLE mensagens (
@@ -178,16 +194,6 @@ CREATE TABLE mensagens (
     hora_envio VARCHAR(5) NOT NULL,
     FOREIGN KEY (chat_id) REFERENCES chats(id),
     FOREIGN KEY (autor_id) REFERENCES usuarios(id)
-);
-
-CREATE TABLE grupos_estudo (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    materia_id INT NOT NULL,
-    nome VARCHAR(100) NOT NULL,
-    aula_id INT,
-    UNIQUE (materia_id, nome),
-    FOREIGN KEY (materia_id) REFERENCES materias(id),
-    FOREIGN KEY (aula_id) REFERENCES aulas(id)
 );
 
 CREATE TABLE grupos_estudo_alunos (
@@ -221,6 +227,42 @@ CREATE TABLE pedidos_monitoria (
     FOREIGN KEY (estudante_id) REFERENCES estudantes(usuario_id),
     FOREIGN KEY (aula_id) REFERENCES aulas(id),
     FOREIGN KEY (monitor_id) REFERENCES monitores(usuario_id)
+);
+
+CREATE TABLE atividades (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    grupo_id INT NOT NULL,
+    titulo VARCHAR(100) NOT NULL,
+    descricao VARCHAR(500),
+    prazo DATE NOT NULL,
+    FOREIGN KEY (grupo_id) REFERENCES grupos_estudo(id)
+);
+
+CREATE TABLE entregas_atividade (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    atividade_id INT NOT NULL,
+    estudante_id INT NOT NULL,
+    resposta VARCHAR(1000) NOT NULL,
+    data_entrega DATE NOT NULL,
+    avaliada BOOLEAN NOT NULL DEFAULT FALSE,
+    nota INT,
+    comentario VARCHAR(300),
+    UNIQUE (atividade_id, estudante_id),
+    CHECK (nota IS NULL OR nota BETWEEN 0 AND 10),
+    FOREIGN KEY (atividade_id) REFERENCES atividades(id),
+    FOREIGN KEY (estudante_id) REFERENCES estudantes(usuario_id)
+);
+
+CREATE TABLE candidaturas_monitoria (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    estudante_id INT NOT NULL,
+    materia_id INT NOT NULL,
+    motivacao VARCHAR(500) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'Pendente',
+    data_candidatura DATE NOT NULL,
+    CHECK (status = 'Pendente' OR status = 'Aprovada' OR status = 'Recusada'),
+    FOREIGN KEY (estudante_id) REFERENCES estudantes(usuario_id),
+    FOREIGN KEY (materia_id) REFERENCES materias(id)
 );
 
 CREATE TABLE log_auditoria (
@@ -309,3 +351,4 @@ INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (3, 5);
 INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (4, 6);
 INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (4, 7);
 INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (4, 8);
+INSERT INTO versao_esquema (versao) VALUES (2);

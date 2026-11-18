@@ -20,6 +20,7 @@ import java.util.HashMap;
  * O nome do grupo e unico dentro da materia.
  */
 public class GrupoEstudoDao extends AcessoBanco {
+    private ChatDao chatDao = new ChatDao();
     private static final String CONSULTA = "SELECT id, materia_id, nome, aula_id FROM grupos_estudo ";
 
     // ------------------------------------------------------------------ consultas
@@ -57,8 +58,8 @@ public class GrupoEstudoDao extends AcessoBanco {
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada grupo, com os membros, dentro da sua materia. */
-    void listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, Aula> aulas,
+    /** Usado pelo BancoDao: coloca cada grupo, com os membros, dentro da sua materia e devolve os grupos pelo id. */
+    HashMap<Integer, GrupoEstudo> listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, Aula> aulas,
             HashMap<Integer, Estudante> estudantes, HashMap<Integer, Monitor> monitores) throws SQLException {
         HashMap<Integer, GrupoEstudo> mapa = new HashMap<>();
         PreparedStatement consulta = conexao.prepareStatement(CONSULTA + "ORDER BY id");
@@ -74,6 +75,7 @@ public class GrupoEstudoDao extends AcessoBanco {
         resultado.close();
         consulta.close();
         listarMembros(conexao, mapa, estudantes, monitores);
+        return mapa;
     }
 
     private GrupoEstudo criarGrupo(ResultSet resultado, HashMap<Integer, Aula> aulas) throws SQLException {
@@ -112,7 +114,7 @@ public class GrupoEstudoDao extends AcessoBanco {
 
     // ------------------------------------------------------------------ gravacao
 
-    /** Cadastra o grupo e os membros que ele ja tem, numa transacao. */
+    /** Cadastra o grupo, os membros que ele ja tem e o chat do grupo, numa transacao. */
     public void inserir(Materia materia, GrupoEstudo grupo) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -135,6 +137,7 @@ public class GrupoEstudoDao extends AcessoBanco {
             comando.close();
             int idGerado = lerUltimoId(conexao, "grupos_estudo");
             inserirMembros(conexao, idGerado, grupo);
+            chatDao.criarChatDoGrupo(conexao, idGerado);
 
             conexao.commit();
             gravou = true;
@@ -179,12 +182,18 @@ public class GrupoEstudoDao extends AcessoBanco {
         removerMembro("grupos_estudo_monitores", "monitor_id", grupo, monitor.getId());
     }
 
-    /** Apaga os membros e o grupo numa transacao. */
+    /** Apaga o chat (com as mensagens), os membros e o grupo numa transacao. Grupo com atividades nao e apagado. */
     public void remover(GrupoEstudo grupo) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
         try {
             conexao.setAutoCommit(false);
+            PreparedStatement consulta = conexao.prepareStatement("SELECT COUNT(*) FROM atividades WHERE grupo_id = ?");
+            consulta.setInt(1, grupo.getId());
+            if (contar(consulta) > 0) {
+                throw new RegraDeNegocioException("O grupo tem atividades e nao pode ser excluido.");
+            }
+            chatDao.apagarChatDoGrupo(conexao, grupo.getId());
             String[] comandos = {
                 "DELETE FROM grupos_estudo_alunos WHERE grupo_id = ?",
                 "DELETE FROM grupos_estudo_monitores WHERE grupo_id = ?",

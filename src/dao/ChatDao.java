@@ -4,6 +4,7 @@ import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.Chat;
+import model.GrupoEstudo;
 import model.Materia;
 import model.Mensagem;
 import model.Usuario;
@@ -17,13 +18,15 @@ import java.util.HashMap;
 
 /**
  * Acesso as tabelas chats e mensagens. Cada materia tem um chat GERAL e um de EQUIPE;
- * cada aula tem um chat AULA. Os chats sao criados pelo MateriaDao e pelo AulaDao.
+ * cada aula tem um chat AULA e cada grupo de estudo um chat GRUPO. Os chats sao criados pelo MateriaDao,
+ * pelo AulaDao e pelo GrupoEstudoDao, na mesma transacao do dono.
  */
 public class ChatDao extends AcessoBanco {
     // Trechos de WHERE que escolhem o chat; o parametro e o id da materia ou da aula.
     private static final String CHAT_GERAL = "c.materia_id = ? AND c.tipo = 'GERAL'";
     private static final String CHAT_EQUIPE = "c.materia_id = ? AND c.tipo = 'EQUIPE'";
     private static final String CHAT_DA_AULA = "c.aula_id = ?";
+    private static final String CHAT_DO_GRUPO = "c.grupo_id = ?";
 
     // ------------------------------------------------------------------ consultas
 
@@ -37,6 +40,10 @@ public class ChatDao extends AcessoBanco {
 
     public ArrayList<Mensagem> listarDoChatDaAula(Aula aula) {
         return listarMensagens(CHAT_DA_AULA, aula.getId());
+    }
+
+    public ArrayList<Mensagem> listarDoChatDoGrupo(GrupoEstudo grupo) {
+        return listarMensagens(CHAT_DO_GRUPO, grupo.getId());
     }
 
     private ArrayList<Mensagem> listarMensagens(String filtro, int id) {
@@ -62,16 +69,17 @@ public class ChatDao extends AcessoBanco {
         }
     }
 
-    /** Usado pelo BancoDao: devolve, pelo id do chat, o objeto Chat que ja existe na materia ou na aula. */
+    /** Usado pelo BancoDao: devolve, pelo id do chat, o objeto Chat que ja existe na materia, na aula ou no grupo. */
     HashMap<Integer, Chat> listarChats(Connection conexao, HashMap<Integer, Materia> materias,
-            HashMap<Integer, Aula> aulas) throws SQLException {
+            HashMap<Integer, Aula> aulas, HashMap<Integer, GrupoEstudo> grupos) throws SQLException {
         HashMap<Integer, Chat> mapa = new HashMap<>();
-        PreparedStatement consulta = conexao.prepareStatement("SELECT id, tipo, materia_id, aula_id FROM chats");
+        PreparedStatement consulta = conexao.prepareStatement("SELECT id, tipo, materia_id, aula_id, grupo_id FROM chats");
         ResultSet resultado = consulta.executeQuery();
         while (resultado.next()) {
             String tipo = resultado.getString("tipo");
             Materia materia = materias.get(resultado.getInt("materia_id"));
             Aula aula = aulas.get(resultado.getInt("aula_id"));
+            GrupoEstudo grupo = grupos.get(resultado.getInt("grupo_id"));
             Chat chat = null;
             if ("GERAL".equals(tipo) && materia != null) {
                 chat = materia.getChatGeral();
@@ -79,6 +87,8 @@ public class ChatDao extends AcessoBanco {
                 chat = materia.getChatEquipe();
             } else if ("AULA".equals(tipo) && aula != null) {
                 chat = aula.getChat();
+            } else if ("GRUPO".equals(tipo) && grupo != null) {
+                chat = grupo.getChat();
             }
             if (chat != null) {
                 mapa.put(resultado.getInt("id"), chat);
@@ -131,6 +141,32 @@ public class ChatDao extends AcessoBanco {
         enviar(CHAT_DA_AULA, aula.getId(), mensagem);
     }
 
+    public void enviarNoChatDoGrupo(GrupoEstudo grupo, Mensagem mensagem) {
+        enviar(CHAT_DO_GRUPO, grupo.getId(), mensagem);
+    }
+
+    /** Usado pelo GrupoEstudoDao, na transacao que cria o grupo. */
+    void criarChatDoGrupo(Connection conexao, int grupoId) throws SQLException {
+        PreparedStatement comando = conexao.prepareStatement("INSERT INTO chats (tipo, grupo_id) VALUES ('GRUPO', ?)");
+        comando.setInt(1, grupoId);
+        comando.executeUpdate();
+        comando.close();
+    }
+
+    /** Usado pelo GrupoEstudoDao, na transacao que exclui o grupo: as mensagens saem antes do chat. */
+    void apagarChatDoGrupo(Connection conexao, int grupoId) throws SQLException {
+        String[] comandos = {
+            "DELETE FROM mensagens WHERE chat_id IN (SELECT id FROM chats WHERE grupo_id = ?)",
+            "DELETE FROM chats WHERE grupo_id = ?"
+        };
+        for (String sql : comandos) {
+            PreparedStatement comando = conexao.prepareStatement(sql);
+            comando.setInt(1, grupoId);
+            comando.executeUpdate();
+            comando.close();
+        }
+    }
+
     private void enviar(String filtro, int id, Mensagem mensagem) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -174,25 +210,30 @@ public class ChatDao extends AcessoBanco {
     void inserirTodos(Connection conexao, ArrayList<Materia> materias) throws SQLException {
         int chatId = 1;
         for (Materia materia : materias) {
-            inserirChat(conexao, chatId, "GERAL", materia.getId(), 0, materia.getChatGeral());
+            inserirChat(conexao, chatId, "GERAL", materia.getId(), 0, 0, materia.getChatGeral());
             chatId++;
-            inserirChat(conexao, chatId, "EQUIPE", materia.getId(), 0, materia.getChatEquipe());
+            inserirChat(conexao, chatId, "EQUIPE", materia.getId(), 0, 0, materia.getChatEquipe());
             chatId++;
             for (Aula aula : materia.getAulas()) {
-                inserirChat(conexao, chatId, "AULA", 0, aula.getId(), aula.getChat());
+                inserirChat(conexao, chatId, "AULA", 0, aula.getId(), 0, aula.getChat());
+                chatId++;
+            }
+            for (GrupoEstudo grupo : materia.getGrupos()) {
+                inserirChat(conexao, chatId, "GRUPO", 0, 0, grupo.getId(), grupo.getChat());
                 chatId++;
             }
         }
     }
 
-    private void inserirChat(Connection conexao, int chatId, String tipo, int materiaId, int aulaId, Chat chat)
-            throws SQLException {
+    private void inserirChat(Connection conexao, int chatId, String tipo, int materiaId, int aulaId, int grupoId,
+            Chat chat) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
-                "INSERT INTO chats (id, tipo, materia_id, aula_id) VALUES (?, ?, ?, ?)");
+                "INSERT INTO chats (id, tipo, materia_id, aula_id, grupo_id) VALUES (?, ?, ?, ?, ?)");
         comando.setInt(1, chatId);
         comando.setString(2, tipo);
         definirInteiroOuNulo(comando, 3, materiaId);
         definirInteiroOuNulo(comando, 4, aulaId);
+        definirInteiroOuNulo(comando, 5, grupoId);
         comando.executeUpdate();
         comando.close();
 

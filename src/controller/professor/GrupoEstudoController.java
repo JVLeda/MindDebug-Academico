@@ -12,6 +12,8 @@ import model.Materia;
 import model.Monitor;
 import model.Usuario;
 
+import java.util.ArrayList;
+
 /** Grupos de estudo da disciplina, com alunos e monitores, modulo do Professor. */
 public class GrupoEstudoController extends ControllerBase {
     private GrupoEstudoDao grupoEstudoDao = new GrupoEstudoDao();
@@ -40,6 +42,50 @@ public class GrupoEstudoController extends ControllerBase {
         grupoEstudoDao.inserir(materia, grupo);
         materia.adicionarGrupo(grupo);
         return grupo;
+    }
+
+    /**
+     * Grupos que o usuario ve na disciplina: o professor, o administrador e os monitores da disciplina
+     * veem todos; o aluno ve os grupos de que participa.
+     */
+    public ArrayList<GrupoEstudo> listarGruposVisiveis(Usuario usuarioLogado, Materia materia) {
+        ArrayList<GrupoEstudo> grupos = new ArrayList<>();
+        if (usuarioLogado == null || materia == null) {
+            return grupos;
+        }
+        boolean veTodos = usuarioLogado.podeGerenciarMateria(materia) || usuarioLogado.podeGerenciarEstrutura()
+                || buscarMonitorDaMateria(materia, usuarioLogado) != null;
+        for (GrupoEstudo grupo : materia.getGrupos()) {
+            if (veTodos || grupo.temIntegrante(usuarioLogado)) {
+                grupos.add(grupo);
+            }
+        }
+        return grupos;
+    }
+
+    /** O monitor da disciplina entra no grupo para ajudar (RF04H). */
+    public void entrarNoGrupoComoMonitor(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo) {
+        if (materia == null || grupo == null || !materia.getGrupos().contains(grupo)) {
+            throw new DadoInvalidoException("Escolha um grupo da disciplina.");
+        }
+        Monitor monitor = buscarMonitorDaMateria(materia, usuarioLogado);
+        if (monitor == null) {
+            negarAcesso("entrar no grupo como monitor");
+        }
+        if (grupo.getMonitores().contains(monitor)) {
+            throw new RegraDeNegocioException("Voce ja esta neste grupo.");
+        }
+        grupoEstudoDao.adicionarMonitor(grupo, monitor);
+        grupo.adicionarMonitor(monitor);
+    }
+
+    private Monitor buscarMonitorDaMateria(Materia materia, Usuario usuario) {
+        for (Monitor monitor : materia.getMonitores()) {
+            if (monitor.ehOMesmoUsuario(usuario)) {
+                return monitor;
+            }
+        }
+        return null;
     }
 
     public void adicionarAlunoAoGrupo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo, Estudante estudante) {

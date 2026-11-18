@@ -24,10 +24,10 @@ O script `src/MindDebugBD.sql` cria o mesmo esquema manualmente, se necessario (
 
 ### Banco com as tabelas da versao anterior
 
-Se o banco ainda tiver as tabelas antigas (antes da tabela `perfis`), o sistema nao abre e avisa. Os dados antigos nao sao convertidos. Para recriar:
+A tabela `versao_esquema` guarda a versao do esquema (`EsquemaBanco.VERSAO`). Quando uma tabela que ja existe muda, a versao aumenta; se o banco tiver tabelas de uma versao anterior (ou ainda nao tiver a tabela `perfis`), o sistema nao abre e avisa. Os dados antigos nao sao convertidos. Para recriar:
 
 - com o `compose.yaml` do projeto: `docker compose down -v` e depois `docker compose up -d`;
-- em outro MySQL: apagar as tabelas antigas do banco configurado e abrir o sistema de novo.
+- em outro MySQL: apagar as tabelas do MindDebug no banco configurado e abrir o sistema de novo. Ele cria as tabelas atuais e grava os dados de demonstracao.
 
 ### Datas e horas
 

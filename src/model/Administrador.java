@@ -41,6 +41,7 @@ public class Administrador extends Usuario implements Moderador {
         ArrayList<ItemMenu> itens = new ArrayList<>();
         itens.add(ItemMenu.DASHBOARD);
         itens.add(ItemMenu.MONITORES);
+        itens.add(ItemMenu.HORARIOS_MONITORES);
         itens.add(ItemMenu.MONITORIA);
         itens.add(ItemMenu.MATERIAIS);
         itens.add(ItemMenu.QUIZ_RESULTADOS);

@@ -18,6 +18,11 @@ public enum DiaSemana {
         return nome;
     }
 
+    @Override
+    public String toString() {
+        return nome;
+    }
+
     public static DiaSemana buscarPorNome(String nome) {
         for (DiaSemana dia : values()) {
             if (dia.nome.equals(nome)) {

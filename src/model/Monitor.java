@@ -25,10 +25,20 @@ public class Monitor extends Usuario implements Moderador {
         return "Monitor";
     }
 
+    /** O monitor ve os proprios horarios em todas as disciplinas, sem abrir uma (RF05H). */
+    @Override
+    public ArrayList<ItemMenu> getItensDeMenu() {
+        ArrayList<ItemMenu> itens = new ArrayList<>();
+        itens.add(ItemMenu.ABRIR_DISCIPLINA);
+        itens.add(ItemMenu.MEUS_HORARIOS);
+        return itens;
+    }
+
     @Override
     public ArrayList<ItemMenu> getItensDaMateria() {
         ArrayList<ItemMenu> itens = new ArrayList<>();
         itens.add(ItemMenu.MONITORIA);
+        itens.add(ItemMenu.GRUPOS_CONVERSAS);
         itens.add(ItemMenu.DASHBOARD);
         itens.add(ItemMenu.MATERIAIS);
         itens.add(ItemMenu.QUIZ_RESULTADOS);

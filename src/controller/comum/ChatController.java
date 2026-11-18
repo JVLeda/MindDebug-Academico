@@ -9,6 +9,7 @@ import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.Chat;
 import model.Curso;
+import model.GrupoEstudo;
 import model.Materia;
 import model.Mensagem;
 import model.Periodo;
@@ -16,7 +17,7 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/** Mensagens nos chats da materia (geral e equipe) e da aula, usados por todos os atores. */
+/** Mensagens nos chats da materia (geral e equipe), da aula e do grupo de estudo, usados por todos os atores. */
 public class ChatController extends ControllerBase {
     private ChatDao chatDao = new ChatDao();
 
@@ -26,7 +27,7 @@ public class ChatController extends ControllerBase {
 
     public void enviarMensagem(Chat chat, Usuario autor, String texto) {
         Mensagem mensagem = new Mensagem(autor, validador.texto(texto, "Mensagem"));
-        gravarMensagem(chat, mensagem);
+        gravarMensagem(chat, autor, mensagem);
         chat.adicionarMensagem(mensagem);
     }
 
@@ -41,8 +42,11 @@ public class ChatController extends ControllerBase {
         chat.apagar(mensagem);
     }
 
-    /** O chat nao sabe a quem pertence; procura a materia ou a aula dona dele para gravar no chat certo. */
-    private void gravarMensagem(Chat chat, Mensagem mensagem) {
+    /**
+     * O chat nao sabe a quem pertence; procura a materia, a aula ou o grupo dono dele para gravar no chat certo.
+     * No chat do grupo (RF10A, RF02H) so conversam os integrantes e o professor da disciplina.
+     */
+    private void gravarMensagem(Chat chat, Usuario autor, Mensagem mensagem) {
         for (Materia materia : listarTodasAsMaterias()) {
             if (materia.getChatGeral() == chat) {
                 chatDao.enviarNoChatGeral(materia, mensagem);
@@ -55,6 +59,15 @@ public class ChatController extends ControllerBase {
             for (Aula aula : materia.getAulas()) {
                 if (aula.getChat() == chat) {
                     chatDao.enviarNoChatDaAula(aula, mensagem);
+                    return;
+                }
+            }
+            for (GrupoEstudo grupo : materia.getGrupos()) {
+                if (grupo.getChat() == chat) {
+                    if (!grupo.temIntegrante(autor) && !autor.podeGerenciarMateria(materia)) {
+                        throw new AcessoNegadoException("So os integrantes do grupo e o professor conversam neste chat.");
+                    }
+                    chatDao.enviarNoChatDoGrupo(grupo, mensagem);
                     return;
                 }
             }
