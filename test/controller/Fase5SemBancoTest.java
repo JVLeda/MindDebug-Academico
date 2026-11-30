@@ -77,6 +77,7 @@ public class Fase5SemBancoTest {
         testarSimuladoAlunoController();
         testarResultados();
         testarPlanoReforcoController();
+        testarMetaDoPlano();
         testarAulaComObjetos();
         testarPainelDoAdministrador();
     }
@@ -542,8 +543,8 @@ public class Fase5SemBancoTest {
             discursivaNaDistribuicao = true;
         }
         verificar(discursivaNaDistribuicao, "distribuicao so de questao objetiva");
-        verificar(resultados.calcularParticipacao(professor, materia, comDiscursiva) == 100,
-                "participacao: o unico aluno finalizou");
+        verificar(resultados.calcularParticipacao(professor, materia, comDiscursiva) == 100.0 / materia.getEstudantes().size(),
+                "participacao: um dos alunos da disciplina finalizou");
     }
 
     private static void testarPlanoReforcoController() {
@@ -617,6 +618,40 @@ public class Fase5SemBancoTest {
             alunoViu = true;
         }
         verificar(alunoViu, "aluno nao ve os planos da turma");
+    }
+
+    /** Valor-limite da meta de 60%: exatamente 60% nao entra na sugestao; 57% (4 de 7) entra. */
+    private static void testarMetaDoPlano() {
+        PlanoReforcoController planos = new PlanoReforcoController(banco);
+        Simulado naMeta = simuladoComAcertos(5, 3, "Simulado com 60%");
+        Simulado abaixo = simuladoComAcertos(7, 4, "Simulado com 57%");
+        verificar(naMeta.mediaNos(naMeta.itensDoObjeto(outroObjeto)) == 60
+                && !planos.listarObjetosAbaixoDaMeta(naMeta).contains(outroObjeto), "60% fica fora da sugestao de reforco");
+        verificar(planos.listarObjetosAbaixoDaMeta(abaixo).contains(outroObjeto), "57% entra na sugestao de reforco");
+    }
+
+    /** Simulado publicado so com questoes de outroObjeto; o aluno acerta as primeiras e erra as outras. */
+    private static Simulado simuladoComAcertos(int questoes, int acertos, String titulo) {
+        Simulado simulado = new Simulado(titulo, FinalidadeSimulado.DIAGNOSTICO, new Date());
+        simulado.setId(novoId());
+        for (int i = 0; i < questoes; i++) {
+            QuestaoObjetiva questao = objetiva(outroObjeto, 0);
+            questao.aprovar();
+            simulado.adicionarItem(questao);
+        }
+        simulado.publicar();
+        Participacao participacao = aluno.criarParticipacao(simulado, new Date());
+        simulado.adicionarParticipacao(participacao);
+        for (int i = 0; i < questoes; i++) {
+            ItemAvaliacao item = simulado.getItens().get(i);
+            int escolhida = 1;
+            if (i < acertos) {
+                escolhida = 0;
+            }
+            participacao.responderObjetiva(item, item.getAlternativas().get(escolhida));
+        }
+        participacao.finalizar();
+        return simulado;
     }
 
     private static void testarAulaComObjetos() {

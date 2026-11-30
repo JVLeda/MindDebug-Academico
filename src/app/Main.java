@@ -40,7 +40,7 @@ public class Main extends Application {
         detalhe.setWrapText(true);
         detalhe.getStyleClass().add("mensagem-erro");
         Button fechar = new Button("Fechar");
-        fechar.setOnAction(new AcaoFecharSistema());
+        fechar.setOnAction(new AcaoFecharSistema(palco));
 
         VBox raiz = new VBox(16);
         raiz.getStyleClass().add("tela");

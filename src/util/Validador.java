@@ -57,6 +57,14 @@ public class Validador {
         return valor;
     }
 
+    /** Escala de 1 a 5, usada na percepcao do simulado (dificuldade e preparo). */
+    public int escala(int valor, String campo) {
+        if (valor < 1 || valor > 5) {
+            throw new DadoInvalidoException(campo + " deve estar entre 1 e 5.");
+        }
+        return valor;
+    }
+
     public int positivo(int valor, String campo) {
         if (valor <= 0) {
             throw new DadoInvalidoException(campo + " deve ser maior que zero.");

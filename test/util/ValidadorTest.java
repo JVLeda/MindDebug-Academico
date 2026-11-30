@@ -13,6 +13,25 @@ public class ValidadorTest {
         testarMediaEsperada();
         testarData();
         testarInteiro();
+        testarEscala();
+    }
+
+    /** Valor-limite da escala de 1 a 5 da percepcao: 1 e 5 entram, 0 e 6 nao. */
+    private static void testarEscala() {
+        Validador validador = new Validador();
+        assertEquals(1, validador.escala(1, "Dificuldade"), "Um e o menor valor da escala.");
+        assertEquals(5, validador.escala(5, "Dificuldade"), "Cinco e o maior valor da escala.");
+        assertTrue(escalaFoiRejeitada(validador, 0), "Zero deve ser rejeitado.");
+        assertTrue(escalaFoiRejeitada(validador, 6), "Seis deve ser rejeitado.");
+    }
+
+    private static boolean escalaFoiRejeitada(Validador validador, int valor) {
+        try {
+            validador.escala(valor, "Dificuldade");
+            return false;
+        } catch (DadoInvalidoException esperado) {
+            return true;
+        }
     }
 
     private static void testarInteiro() {

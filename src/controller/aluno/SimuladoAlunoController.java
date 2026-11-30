@@ -114,9 +114,8 @@ public class SimuladoAlunoController extends ControllerBase {
         if (participacao.isPercepcaoEnviada()) {
             throw new RegraDeNegocioException("Voce ja enviou a percepcao deste simulado.");
         }
-        if (dificuldade < 1 || dificuldade > 5 || preparo < 1 || preparo > 5) {
-            throw new DadoInvalidoException("Dificuldade e preparo vao de 1 a 5.");
-        }
+        validador.escala(dificuldade, "Dificuldade");
+        validador.escala(preparo, "Preparo");
         String texto = "";
         if (comentario != null) {
             texto = comentario.trim();

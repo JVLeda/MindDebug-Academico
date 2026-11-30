@@ -20,7 +20,10 @@ public class UsuarioDaoIntegracaoTest {
 
     public static void main(String[] args) {
         BancoDados banco = new BancoDao().carregar(); // garante que as tabelas existem
-        Curso curso = banco.getCursos().isEmpty() ? null : banco.getCursos().get(0);
+        Curso curso = null;
+        if (!banco.getCursos().isEmpty()) {
+            curso = banco.getCursos().get(0);
+        }
         UsuarioDao dao = new UsuarioDao();
 
         apagarUsuariosDeTeste(dao);

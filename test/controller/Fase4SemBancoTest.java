@@ -115,6 +115,7 @@ public class Fase4SemBancoTest {
         }
         verificar(invalido, "horario que termina antes de comecar e recusado");
 
+        int horariosDoMonitor = horarios.listarMeusHorarios(monitor).size();
         HorarioMonitor existente = new HorarioMonitor(materia, DiaSemana.TERCA, "08:00", "10:00");
         monitor.adicionarHorario(existente);
         recusou = false;
@@ -124,7 +125,7 @@ public class Fase4SemBancoTest {
             recusou = true;
         }
         verificar(recusou, "horario que se sobrepoe a outro do mesmo monitor e recusado");
-        verificar(horarios.listarDaMateria(materia).size() == 1 && horarios.listarMeusHorarios(monitor).size() == 1,
+        verificar(horarios.listarDaMateria(materia).size() == 1 && horarios.listarMeusHorarios(monitor).size() == horariosDoMonitor + 1,
                 "o horario aparece na disciplina e para o proprio monitor");
         monitor.removerHorario(existente);
     }

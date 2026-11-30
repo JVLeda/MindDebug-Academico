@@ -4,7 +4,8 @@
 
 - MySQL ativo, iniciado com `docker compose up -d` (`localhost:3306`, banco `minddebug`), conforme `docs/AMBIENTE_LOCAL.md`.
 - Projeto compilado com `src/lib/mysql-connector-j-9.3.0.jar` e o JavaFX SDK 24.0.2.
-- Banco novo ou ja na versao atual do esquema (versao 3). Num banco novo, o sistema cria as tabelas, a matriz ENADE e os dados de demonstracao: os usuarios `admin`, `prof`, `monitor` e `2026001` (aluno), com a senha definida em `src/controller/DadosIniciais.java`, e a disciplina "Algoritmos e Programacao", que ja tem os tres como participantes.
+- Banco novo ou ja na versao atual do esquema (versao 3). Num banco novo, o sistema cria as tabelas, a matriz ENADE e os dados de demonstracao (descritos em `docs/AMBIENTE_LOCAL.md`): os usuarios `admin`, `prof`, `monitor` e os alunos `2026001` a `2026006`, com a senha definida em `src/controller/DadosIniciais.java`.
+- Apresentacao curta: em "Banco de Dados", o simulado diagnostico ja vem respondido pela turma, com o objeto "CE 9. Bancos de dados" abaixo de 60%. Nesse caso, comece no passo 14 (tres discursivas ainda esperam correcao) e siga ate o passo 18.
 
 ## Fluxo demonstravel
 

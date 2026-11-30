@@ -306,7 +306,7 @@ public class ControllersPorAtorTest {
         } catch (AcessoNegadoException esperado) {
             negouFeedback = true;
         }
-        boolean feedbackIgual = aula.getFeedbacks().size() == 1 && aula.getFeedbacks().get(0).getNota() == 8;
+        boolean feedbackIgual = aula.getFeedbacks().size() == 6 && aula.getFeedbacks().get(0).getNota() == 8;
 
         Material material = materia.getMateriais().get(0);
         boolean negouMaterial = false;
