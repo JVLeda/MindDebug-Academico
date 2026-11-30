@@ -12,7 +12,8 @@ import java.util.Scanner;
 public class DadosDemonstracaoDao extends AcessoBanco {
     private static final String[] ARQUIVOS = {
         "src/dados/demonstracao_ec.sql",
-        "src/dados/demonstracao_bio.sql"
+        "src/dados/demonstracao_bio.sql",
+        "src/dados/demonstracao_historico.sql"
     };
 
     public void carregar() {
