@@ -64,6 +64,7 @@ public class DadosIniciais {
         if (!banco.getUsuarios().isEmpty()) {
             return false;
         }
+        System.out.println("Primeira abertura: gravando a base de demonstracao (cerca de 1 minuto, so desta vez)...");
         montar(banco);
         new BancoDao().gravarDadosIniciais(banco);
         gravarSimuladoDeDemonstracao(banco);

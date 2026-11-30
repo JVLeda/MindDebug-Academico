@@ -17,7 +17,7 @@ Requisitos: JDK 22 ou mais novo, IntelliJ e Docker Desktop.
 2. Abra a pasta do projeto no IntelliJ. As bibliotecas (JavaFX e conector MySQL) já estão em `src/lib` e configuradas. Se o IntelliJ pedir, escolha um JDK 22 ou mais novo.
 3. Escolha a configuração **MindDebug** no topo e execute.
 
-Na primeira execução, o sistema cria as tabelas e uma base de demonstração. Logins (senha `1234`):
+Na primeira execução, o sistema cria as tabelas e grava uma base de demonstração com dois anos de uso fictício. Isso leva cerca de um minuto e acontece só uma vez; o console avisa enquanto grava. Logins (senha `1234`):
 
 | Login | Perfil |
 |---|---|
