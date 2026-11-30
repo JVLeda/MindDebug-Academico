@@ -31,7 +31,10 @@ public class MaterialController extends ControllerBase {
         if (material == null) {
             throw new DadoInvalidoException("Escolha um material.");
         }
-        if (!podeApagar(usuarioLogado, material.getAutor())) {
+        if (materia == null || !materia.getMateriais().contains(material)) {
+            throw new DadoInvalidoException("O material nao pertence a esta disciplina.");
+        }
+        if (!podeApagarNaMateria(usuarioLogado, material.getAutor(), materia)) {
             throw new AcessoNegadoException("Sem permissao para remover este material.");
         }
         materialDao.remover(material);

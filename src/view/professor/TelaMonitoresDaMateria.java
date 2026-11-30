@@ -91,9 +91,8 @@ public class TelaMonitoresDaMateria extends TelaBase {
 
     public void cadastrar() {
         try {
-            Monitor monitor = getSistema().getUsuarios().cadastrarMonitor(getUsuarioLogado(), nome.getText(),
+            Monitor monitor = getSistema().getMonitoresDaMateria().cadastrarEVincularMonitor(getUsuarioLogado(), getMateriaAberta(), nome.getText(),
                     login.getText(), login.getText().trim() + "@minddebug.edu.br", senha.getText(), tipo.getText());
-            getSistema().getMonitoresDaMateria().adicionarMonitorNaMateria(getUsuarioLogado(), getMateriaAberta(), monitor);
             nome.setText("");
             login.setText("");
             senha.setText("");

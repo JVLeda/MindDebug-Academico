@@ -259,7 +259,7 @@ public class TelaUsuarios extends TelaBase {
 
     private void atualizar() {
         ArrayList<LinhaUsuario> linhas = new ArrayList<>();
-        for (Usuario usuario : getSistema().getUsuarios().listarUsuarios()) {
+        for (Usuario usuario : getSistema().getUsuarios().listarUsuarios(getUsuarioLogado())) {
             linhas.add(new LinhaUsuario(usuario));
         }
         usuarios.setItens(linhas);

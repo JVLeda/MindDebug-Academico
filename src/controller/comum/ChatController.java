@@ -13,6 +13,7 @@ import model.GrupoEstudo;
 import model.Materia;
 import model.Mensagem;
 import model.Periodo;
+import model.Permissao;
 import model.Usuario;
 
 import java.util.ArrayList;
@@ -34,7 +35,10 @@ public class ChatController extends ControllerBase {
         if (mensagem == null) {
             throw new DadoInvalidoException("Escolha uma mensagem.");
         }
-        if (!podeApagar(usuarioLogado, mensagem.getAutor())) {
+        if (chat == null || !chat.getMensagens().contains(mensagem)) {
+            throw new DadoInvalidoException("A mensagem nao pertence a este chat.");
+        }
+        if (!podeApagarNaMateria(usuarioLogado, mensagem.getAutor(), buscarMateriaDoChat(chat))) {
             throw new AcessoNegadoException("Sem permissao para remover esta mensagem.");
         }
         chatDao.removerMensagem(mensagem);
@@ -44,21 +48,25 @@ public class ChatController extends ControllerBase {
     private void gravarMensagem(Chat chat, Usuario autor, Mensagem mensagem) {
         for (Materia materia : listarTodasAsMaterias()) {
             if (materia.getChatGeral() == chat) {
+                exigirAcessoAoChat(autor, materia, false);
                 chatDao.enviarNoChatGeral(materia, mensagem);
                 return;
             }
             if (materia.getChatEquipe() == chat) {
+                exigirAcessoAoChat(autor, materia, true);
                 chatDao.enviarNoChatEquipe(materia, mensagem);
                 return;
             }
             for (Aula aula : materia.getAulas()) {
                 if (aula.getChat() == chat) {
+                    exigirAcessoAoChat(autor, materia, false);
                     chatDao.enviarNoChatDaAula(aula, mensagem);
                     return;
                 }
             }
             for (GrupoEstudo grupo : materia.getGrupos()) {
                 if (grupo.getChat() == chat) {
+                    exigirAcessoAoChat(autor, materia, false);
                     if (!grupo.temIntegrante(autor) && !autor.podeGerenciarMateria(materia)) {
                         throw new AcessoNegadoException("So os integrantes do grupo e o professor conversam neste chat.");
                     }
@@ -78,5 +86,35 @@ public class ChatController extends ControllerBase {
             }
         }
         return materias;
+    }
+
+    // RN01J: administrador acompanha os chats; os demais precisam de vinculo.
+    private void exigirAcessoAoChat(Usuario usuario, Materia materia, boolean equipe) {
+        if (usuario != null && usuario.podeGerenciarEstrutura()
+                && matrizPermite(usuario, Permissao.GERENCIAR_ESTRUTURA)) {
+            return;
+        }
+        if (equipe ? !atuaNaMateria(usuario, materia) : !participaDaMateria(usuario, materia)) {
+            negarAcesso("enviar mensagem neste chat");
+        }
+    }
+
+    private Materia buscarMateriaDoChat(Chat chat) {
+        for (Materia materia : listarTodasAsMaterias()) {
+            if (materia.getChatGeral() == chat || materia.getChatEquipe() == chat) {
+                return materia;
+            }
+            for (Aula aula : materia.getAulas()) {
+                if (aula.getChat() == chat) {
+                    return materia;
+                }
+            }
+            for (GrupoEstudo grupo : materia.getGrupos()) {
+                if (grupo.getChat() == chat) {
+                    return materia;
+                }
+            }
+        }
+        return null;
     }
 }

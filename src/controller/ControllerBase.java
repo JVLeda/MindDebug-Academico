@@ -6,6 +6,8 @@ import excecao.AcessoNegadoException;
 import excecao.DadoInvalidoException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
+import model.Curso;
+import model.Periodo;
 import model.LogAuditoria;
 import model.Materia;
 import model.Permissao;
@@ -56,6 +58,51 @@ public abstract class ControllerBase {
             return false;
         }
         return usuario.ehOMesmoUsuario(autor) || matrizPermite(usuario, Permissao.MODERAR_CONTEUDO);
+    }
+
+    protected boolean participaDaMateria(Usuario usuario, Materia materia) {
+        if (usuario == null || materia == null) {
+            return false;
+        }
+        for (Usuario participante : materia.getEstudantes()) {
+            if (usuario.ehOMesmoUsuario(participante)) {
+                return true;
+            }
+        }
+        return atuaNaMateria(usuario, materia);
+    }
+
+    protected boolean atuaNaMateria(Usuario usuario, Materia materia) {
+        if (usuario == null || materia == null) {
+            return false;
+        }
+        if (usuario.ehOMesmoUsuario(materia.getProfessor())) {
+            return true;
+        }
+        for (Usuario monitor : materia.getMonitores()) {
+            if (usuario.ehOMesmoUsuario(monitor)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected Materia buscarMateriaDaAula(Aula aula) {
+        for (Curso curso : banco.getCursos()) {
+            for (Periodo periodo : curso.getPeriodos()) {
+                for (Materia materia : periodo.getMaterias()) {
+                    if (materia.getAulas().contains(aula)) {
+                        return materia;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    protected boolean podeApagarNaMateria(Usuario usuario, Usuario autor, Materia materia) {
+        return usuario != null && (usuario.ehOMesmoUsuario(autor)
+                || (atuaNaMateria(usuario, materia) && podeApagar(usuario, autor)));
     }
 
     protected void negarAcesso(String acao) {

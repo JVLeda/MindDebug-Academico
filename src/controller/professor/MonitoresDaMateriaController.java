@@ -1,6 +1,7 @@
 package controller.professor;
 
 import controller.ControllerBase;
+import controller.administrador.UsuarioController;
 import dao.BancoDados;
 import dao.ParticipanteDao;
 import excecao.DadoInvalidoException;
@@ -13,6 +14,14 @@ public class MonitoresDaMateriaController extends ControllerBase {
 
     public MonitoresDaMateriaController(BancoDados banco) {
         super(banco);
+    }
+
+    public Monitor cadastrarEVincularMonitor(Usuario usuarioLogado, Materia materia, String nome,
+            String login, String email, String senha, String tipo) {
+        exigirProfessorDaMateriaOuAdministrador(usuarioLogado, materia, "adicionar monitor");
+        Monitor monitor = new UsuarioController(banco).cadastrarMonitor(usuarioLogado, nome, login, email, senha, tipo);
+        adicionarMonitorNaMateria(usuarioLogado, materia, monitor);
+        return monitor;
     }
 
     public void adicionarMonitorNaMateria(Usuario usuarioLogado, Materia materia, Monitor monitor) {

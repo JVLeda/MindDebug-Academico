@@ -23,8 +23,9 @@ public class UsuarioController extends ControllerBase {
         super(banco);
     }
 
-    public ArrayList<Usuario> listarUsuarios() {
-        return banco.getUsuarios();
+    public ArrayList<Usuario> listarUsuarios(Usuario usuarioLogado) {
+        exigirGestaoDaEstrutura(usuarioLogado, "listar usuarios");
+        return new ArrayList<Usuario>(banco.getUsuarios());
     }
 
     public ArrayList<Professor> listarProfessores() {
