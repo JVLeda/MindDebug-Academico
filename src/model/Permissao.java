@@ -8,12 +8,12 @@ package model;
 public enum Permissao {
     GERENCIAR_ESTRUTURA(1, "Estrutura academica", "Gerenciar", "Cadastrar cursos, periodos, disciplinas e contas de usuario"),
     CADASTRAR_MONITOR(2, "Monitores", "Cadastrar", "Cadastrar monitores"),
-    GERENCIAR_MATERIA(3, "Materia", "Gerenciar", "Criar aulas, grupos de estudo e quiz da materia"),
+    GERENCIAR_MATERIA(3, "Materia", "Gerenciar", "Criar aulas, grupos de estudo, questoes e simulados da materia"),
     ATENDER_MONITORIA(4, "Monitoria", "Atender", "Aceitar ou recusar pedidos de monitoria"),
     MODERAR_CONTEUDO(5, "Conteudo", "Moderar", "Apagar mensagens e materiais de outros usuarios"),
     REGISTRAR_FEEDBACK(6, "Feedback", "Registrar", "Registrar o entendimento de uma aula"),
     SOLICITAR_MONITORIA(7, "Monitoria", "Solicitar", "Pedir ajuda a um monitor"),
-    RESPONDER_QUIZ(8, "Quiz", "Responder", "Responder o quiz de uma aula");
+    RESPONDER_SIMULADO(8, "Simulado", "Responder", "Responder os simulados ENADE da disciplina");
 
     private int codigo;
     private String modulo;

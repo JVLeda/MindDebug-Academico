@@ -3,12 +3,15 @@ package view.professor;
 import excecao.MindDebugException;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import model.Aula;
+import model.ObjetoConhecimento;
 import util.Validador;
 import view.Formulario;
 import view.JanelaPrincipal;
@@ -29,6 +32,9 @@ public class TelaAulas extends TelaBase {
     private TextField data;
     private TextArea descricao;
     private TextField mediaEsperada;
+    private Label aulaDosObjetos;
+    private ListView<ObjetoConhecimento> objetosDaAula;
+    private ComboBox<ObjetoConhecimento> objetosDaMatriz;
 
     public TelaAulas(JanelaPrincipal janela) {
         super(janela);
@@ -46,6 +52,7 @@ public class TelaAulas extends TelaBase {
         aulas.adicionarColuna("Data", "data");
         aulas.adicionarColuna("Media esperada", "mediaEsperada");
         aulas.adicionarColuna("Status", "status");
+        aulas.setOnMouseClicked(new AcaoSelecionarAulaDosObjetos(this));
         Button editar = new Button("Editar selecionada");
         editar.setOnAction(new AcaoEditarAula(this));
         Button remover = new Button("Remover aula");
@@ -55,9 +62,12 @@ public class TelaAulas extends TelaBase {
         VBox lista = new VBox(10);
         lista.getChildren().addAll(aulas, acoes);
 
-        HBox conteudo = ladoALado(cartao("Aulas da disciplina", lista), cartao("Aula", montarFormulario()));
+        HBox topo = ladoALado(cartao("Aulas da disciplina", lista), cartao("Aula", montarFormulario()));
+        VBox conteudo = new VBox(16);
+        conteudo.getChildren().addAll(topo, cartao("Objetos de conhecimento da matriz ENADE trabalhados na aula", montarObjetos()));
         atualizar();
         nova();
+        atualizarObjetos();
         return conteudo;
     }
 
@@ -96,6 +106,62 @@ public class TelaAulas extends TelaBase {
         VBox caixa = new VBox(10);
         caixa.getChildren().addAll(modo, formulario, explicacao);
         return caixa;
+    }
+
+    /** Liga a aula aos objetos da matriz: no simulado, o desempenho em cada objeto aponta a aula que trata dele. */
+    private VBox montarObjetos() {
+        aulaDosObjetos = new Label();
+        aulaDosObjetos.getStyleClass().add("texto-secundario");
+        objetosDaAula = new ListView<>();
+        objetosDaAula.setPrefHeight(130);
+        objetosDaMatriz = new ComboBox<>();
+        objetosDaMatriz.setPrefWidth(520);
+        objetosDaMatriz.setPromptText("Objeto de conhecimento da matriz");
+        objetosDaMatriz.getItems().setAll(getSistema().getBancoDeQuestoes().listarTodosOsObjetos());
+        Button ligar = new Button("Ligar a aula");
+        ligar.getStyleClass().add("botao-principal");
+        ligar.setOnAction(new AcaoVincularObjetoAAula(this));
+        Button desligar = new Button("Desligar objeto selecionado");
+        desligar.setOnAction(new AcaoDesvincularObjetoDaAula(this));
+        HBox linha = new HBox(8);
+        linha.getChildren().addAll(objetosDaMatriz, ligar, desligar);
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(aulaDosObjetos, objetosDaAula, linha);
+        return caixa;
+    }
+
+    /** Chamado ao clicar numa aula da tabela. */
+    public void atualizarObjetos() {
+        Aula aula = aulas.getSelecionado();
+        if (aula == null) {
+            aulaDosObjetos.setText("Clique numa aula da tabela para ver e ligar os objetos de conhecimento.");
+            objetosDaAula.getItems().clear();
+            return;
+        }
+        aulaDosObjetos.setText("Objetos trabalhados em \"" + aula.getTitulo() + "\":");
+        objetosDaAula.getItems().setAll(aula.getObjetos());
+    }
+
+    public void vincularObjeto() {
+        try {
+            getSistema().getAulas().vincularObjeto(getUsuarioLogado(), getMateriaAberta(), aulas.getSelecionado(),
+                    objetosDaMatriz.getValue());
+            atualizarObjetos();
+            mostrarSucesso("Objeto ligado a aula.");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+    }
+
+    public void desvincularObjeto() {
+        try {
+            getSistema().getAulas().desvincularObjeto(getUsuarioLogado(), getMateriaAberta(), aulas.getSelecionado(),
+                    objetosDaAula.getSelectionModel().getSelectedItem());
+            atualizarObjetos();
+            mostrarSucesso("Objeto desligado da aula.");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
     }
 
     /** Salva a aula nova ou a aula em edicao. */
@@ -158,6 +224,7 @@ public class TelaAulas extends TelaBase {
                 nova();
             }
             atualizar();
+            atualizarObjetos();
             mostrarSucesso("Aula removida.");
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());

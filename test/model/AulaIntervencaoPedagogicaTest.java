@@ -16,7 +16,7 @@ public class AulaIntervencaoPedagogicaTest {
         verificar("Planejar acao de reforco".equals(aulaCritica.getAcaoPedagogica()),
                 "Aula critica deve recomendar uma acao de reforco");
         verificar(aulaCritica.precisaAcaoDeReforco(),
-                "Media abaixo de 7 deve indicar necessidade de reforco, sem limitar a acao a quiz");
+                "Media abaixo de 7 deve indicar necessidade de reforco, sem limitar a acao a um tipo de atividade");
 
         Aula aulaComDominio = new Aula("Classes", "03/01/2026", "Objetos e classes");
         aulaComDominio.registrarFeedback(new Feedback(aluno1, 8, "Entendi"));

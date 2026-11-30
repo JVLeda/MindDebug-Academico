@@ -41,7 +41,7 @@ public abstract class ControllerBase {
         }
     }
 
-    /** Aulas, quiz e grupos de estudo: so o professor da materia (RN01J). */
+    /** Aulas, grupos de estudo, questoes e simulados: so o professor da materia (RN01J). */
     protected void exigirProfessorDaMateria(Usuario usuario, Materia materia, String acao) {
         exigirDados(usuario, materia);
         if (!gerenciaAMateria(usuario, materia)) {

@@ -16,7 +16,7 @@ O MySQL fica disponivel em `localhost:3306`, banco `minddebug`, usuario `minddeb
 Esses valores estao em um unico lugar no codigo: `src/util/Conexao.java`, e devem ser iguais aos do `compose.yaml`.
 O teste `util.ConexaoTest` confere se os dois arquivos continuam alinhados.
 
-As tabelas sao criadas pela propria aplicacao na primeira execucao: para cada tabela do esquema (`src/dao/EsquemaBanco.java`), o sistema consulta o catalogo do MySQL (`information_schema.tables`) e cria so as que faltam. Na mesma hora grava os dados fixos: os quatro perfis, as permissoes e as permissoes padrao de cada perfil.
+As tabelas sao criadas pela propria aplicacao na primeira execucao: para cada tabela do esquema (`src/dao/EsquemaBanco.java`), o sistema consulta o catalogo do MySQL (`information_schema.tables`) e cria so as que faltam. Na mesma hora grava os dados fixos: os quatro perfis, as permissoes, as permissoes padrao de cada perfil e a matriz ENADE 2026 de Engenharia da Computacao (fontes normativas, competencias e objetos de conhecimento) usada pelo banco de questoes e pelos simulados.
 
 Com o banco ainda sem usuarios, o sistema grava tambem os dados de demonstracao (um usuario de cada perfil, o curso de Engenharia da Computacao com a grade e uma materia com aulas), numa unica transacao. Depois disso, cada operacao feita nas telas e gravada no banco na hora; fechar a janela nao salva nada.
 

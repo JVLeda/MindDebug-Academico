@@ -2,40 +2,65 @@
 
 ## Objetivo
 
-O sistema foi organizado por responsabilidade funcional dos quatro atores do projeto. A separacao facilita que cada integrante desenvolva, teste e apresente sua parte sem duplicar regras de negocio ou acesso aos dados.
+O sistema e organizado pelos quatro atores do projeto. Cada ator tem o proprio pacote de controllers e de telas (`controller.<ator>` e `view.<ator>`); o que e usado por mais de um ator fica em `comum`. Assim cada integrante desenvolve, testa e apresenta a sua parte sem repetir regra de negocio nem acesso ao banco.
 
-## Aluno
+O menu de cada perfil vem do proprio modelo, por polimorfismo: `Usuario.getItensDeMenu()` e `getItensDaMateria()`, sobrescritos em `Administrador`, `Professor`, `Monitor` e `Estudante`. A tela nao testa o tipo do usuario.
 
-- Cadastro de compreensao da aula de 0 a 10: `Estudante`, `Feedback` e `PainelFeedback`.
-- Consulta e resposta de quizzes liberados: `PainelQuiz`, `Quiz`, `PerguntaQuiz`, `AlternativaQuiz`, `RespostaQuiz` e `TentativaQuiz`.
-- Participacao nos grupos e chats da materia: `GrupoEstudo`, `Chat`, `Mensagem` e `PainelChatsPorAula`.
+## Administrador do sistema (Joao Vitor)
 
-## Monitor
+- Estrutura academica: cursos, periodos letivos e disciplinas, com a designacao do professor responsavel. Telas `TelaCursos`, `TelaPeriodos` e `TelaGestaoDisciplinas`; controller `EstruturaAcademicaController`.
+- Contas de usuario, com troca de senha obrigatoria no primeiro acesso: `TelaUsuarios` e `UsuarioController`.
+- Matriz de permissoes por perfil, que so restringe o que o perfil ja pode fazer: `TelaPermissoes` e `PermissaoController`.
+- Enturmacao de alunos e monitores nas disciplinas: `TelaEnturmacao` e `EnturmacaoController`.
+- Painel com indicadores e o log de auditoria (gestao de contas, estrutura, permissoes, enturmacao, monitores e candidaturas): `TelaPainelAdministrador` e `PainelAdministradorController`. O painel mostra tambem os indicadores agregados da nova funcionalidade (simulados aplicados, planos de reforco abertos e concluidos, ganho medio), sem nenhum resultado individual.
+- Dentro de uma disciplina, acompanha o dashboard, os monitores e os resultados dos simulados (so numeros da turma).
+- Nao cria aula, grupo, questao nem simulado e nao apaga conteudo pedagogico de outra pessoa (RN01J).
 
-- Atendimento de pedidos e acompanhamento de monitoria: `Monitor`, `PedidoMonitoria` e `ModuloMonitoria`.
-- Apoio aos grupos de estudo definidos para a materia, sem assumir funcoes de configuracao academica.
+## Professor (Alessandro)
 
-## Professor
+- Planejamento de aulas com titulo, data, descricao e media de entendimento esperada: `TelaAulas` e `AulaController`. Cada aula pode ser ligada aos objetos de conhecimento da matriz ENADE que ela trabalha.
+- Dashboard de entendimento com media por aula, status, alerta de aula abaixo da media esperada e o antes x depois dos planos de reforco: `TelaDashboard`.
+- Monitores da disciplina, horarios dos monitores e candidaturas: `TelaMonitoresDaMateria`, `TelaHorariosDosMonitores`, `MonitoresDaMateriaController` e `HorarioMonitorController`.
+- Grupos de estudo e atividades dos grupos: `TelaGruposEstudo`, `TelaAtividadesDosGrupos`, `GrupoEstudoController` e `AtividadeController`.
+- Nova funcionalidade:
+  - banco de questoes classificado pela matriz ENADE (componente, competencia, objeto de conhecimento e dificuldade), com aprovacao antes do uso: `TelaBancoDeQuestoes` e `BancoDeQuestoesController`;
+  - simulados ENADE (criar, escolher as questoes aprovadas, publicar, encerrar) e correcao das discursivas pela rubrica: `TelaSimulados` e `SimuladoController`;
+  - planos de reforco, do simulado diagnostico ate a reavaliacao: `TelaPlanosReforco` e `PlanoReforcoController`.
 
-- Planejamento de aulas, materiais, grupos e distribuicao de monitores: `Professor`, `PainelAulas`, `PainelRepositorio`, `ModuloGruposEstudo` e `PainelMonitores`.
-- Leitura do nivel de entendimento da turma: `PainelDashboard`, `PainelResumoMetricas`, `GraficoMediasAulas` e `GraficoStatusAulas`.
-- Decisao sobre acao de reforco e elaboracao de quiz quando apropriado: `PainelGerenciarQuiz`.
+## Aluno (Hugo)
 
-## Administrador do Sistema
+- Escolha e matricula nas disciplinas: `TelaEscolherDisciplina` e `MatriculaController`; cadastro da propria conta em `TelaCadastroAluno`.
+- Feedback de entendimento de 0 a 10 por aula, vendo so a media da turma: `TelaFeedback`, `TelaMinhasAulas` e `FeedbackController`.
+- Atividades dos grupos de que participa: `TelaMinhasAtividades` e `EntregaController`.
+- Candidatura a monitoria: `TelaCandidatura` e `CandidaturaController`.
+- Pedido de ajuda a um monitor: `TelaMonitoria` e `SolicitacaoController`.
+- Nova funcionalidade: responder os simulados ENADE publicados (cada resposta gravada na hora), ver o proprio relatorio com a justificativa de cada alternativa e enviar a percepcao anonima do simulado: `TelaMeusSimulados` e `SimuladoAlunoController`.
 
-- Manutencao da estrutura academica e das contas: `Administrador`, `PainelAdministrador`, `PainelCursosPeriodos`, `PainelDisciplinas`, `PainelUsuarios` e `ModuloSenhasAdministrador`.
-- O cargo tem nivel administrativo para cadastros e acesso ao sistema, mas nao apaga conteudo pedagogico de outro usuario.
-- Registros antigos com a classificacao tecnica anterior sao lidos como administrador apenas para manter a compatibilidade dos dados ja existentes.
+## Monitor (Henrique)
+
+- Horarios designados em todas as disciplinas que atende: `TelaMeusHorarios` e `HorarioMonitorController`.
+- Pedidos de ajuda dos alunos (aceitar ou recusar): `TelaMonitoria` e `SolicitacaoController`.
+- Entrada nos grupos de estudo da disciplina para ajudar: `TelaGruposEConversas` e `GrupoEstudoController`.
+- Acompanhamento do dashboard da turma e moderacao dos chats e materiais da disciplina.
+- Nova funcionalidade: acompanha os resultados dos simulados (so numeros da turma) e os planos de reforco da disciplina, que conduz com o grupo de estudo.
+
+## Comum a todos
+
+- Login, troca de senha e saida: `TelaLogin`, `TelaTrocaSenha` e `AutenticacaoController`.
+- Chat geral, chat da equipe, chats por aula e chats dos grupos: `TelaChat`, `TelaChatsPorAula`, `TelaGruposEConversas` e `ChatController`.
+- Materiais da disciplina: `TelaMateriais` e `MaterialController`.
+- Painel de resultados dos simulados (professor, monitores e administrador; o aluno nao ve): `TelaResultadosSimulados` e `ResultadosSimuladoController`.
 
 ## Integracao e persistencia
 
-- `MindDebugController` concentra regras de permissao e casos de uso compartilhados.
-- As classes da pasta `dao` isolam o acesso JDBC e mantem a separacao entre regras do sistema e banco de dados.
-- As entidades do pacote `model` representam os dados e seus relacionamentos, com identificadores preservados na persistencia.
+- `SistemaMindDebug` cria e entrega o controller de cada modulo; as telas chamam direto o controller do ator, por exemplo `getSimulados().publicar(...)`.
+- `ControllerBase` concentra as verificacoes usadas por mais de um modulo: permissao do perfil somada a matriz de permissoes, professor da disciplina e registro no log de auditoria.
+- O SQL fica so no pacote `dao`. `BancoDao` carrega tudo na abertura do sistema; os outros DAOs gravam cada operacao na hora. `EsquemaBanco` cria as tabelas e os dados fixos (perfis, permissoes e a matriz ENADE).
+- As classes do pacote `model` guardam os dados e as regras de negocio. A tela nao decide regra nenhuma: mostra os dados e repassa as acoes, uma classe `Acao...` por botao.
 
 ## Criterios de validacao
 
-- Aluno registra um feedback por aula e responde apenas quiz com pergunta cadastrada.
-- Professor visualiza aulas cuja media da turma esteja abaixo de 7 como aulas que exigem reforco; a acao pode ser quiz, grupo de estudos ou outra intervencao.
-- Administrador cadastra estrutura e usuarios sem remover conteudo pedagogico de outros atores.
-- Cada alteracao deve ser validada com testes unitarios do pacote `test/model` e compilacao completa do projeto.
+- Cada ator acessa so as funcoes do proprio papel; a recusa vem do controller, mesmo que a tela seja aberta por outro caminho.
+- O aluno ve so a media da turma e o proprio resultado; o painel de resultados mostra so numeros da turma, e a percepcao aparece com 5 ou mais respostas.
+- O administrador cadastra estrutura e contas, le os indicadores agregados e nao altera conteudo pedagogico.
+- Cada alteracao e validada com a compilacao completa e com todas as classes de `test` (as de integracao precisam do MySQL ativo).

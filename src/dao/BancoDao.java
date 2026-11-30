@@ -2,19 +2,25 @@ package dao;
 
 import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
+import model.AlternativaItem;
 import model.Aula;
 import model.Chat;
+import model.CompetenciaEnade;
 import model.Curso;
 import model.Estudante;
 import model.Feedback;
 import model.GrupoEstudo;
 import model.HorarioMonitor;
+import model.ItemAvaliacao;
 import model.Materia;
+import model.MatrizEnade;
 import model.Material;
 import model.Monitor;
+import model.ObjetoConhecimento;
 import model.PedidoMonitoria;
 import model.Periodo;
 import model.Professor;
+import model.Simulado;
 import model.Usuario;
 import util.Conexao;
 
@@ -48,10 +54,13 @@ public class BancoDao extends AcessoBanco {
     private ChatDao chatDao = new ChatDao();
     private GrupoEstudoDao grupoEstudoDao = new GrupoEstudoDao();
     private PedidoMonitoriaDao pedidoMonitoriaDao = new PedidoMonitoriaDao();
-    private QuizDao quizDao = new QuizDao();
     private PermissaoDao permissaoDao = new PermissaoDao();
     private AtividadeDao atividadeDao = new AtividadeDao();
     private CandidaturaDao candidaturaDao = new CandidaturaDao();
+    private MatrizEnadeDao matrizEnadeDao = new MatrizEnadeDao();
+    private ItemDao itemDao = new ItemDao();
+    private SimuladoDao simuladoDao = new SimuladoDao();
+    private PlanoReforcoDao planoReforcoDao = new PlanoReforcoDao();
 
     public static String mensagemDeEsquemaAntigo() {
         return "O banco " + Conexao.descricao() + " ainda tem as tabelas da versao anterior do MindDebug. "
@@ -84,8 +93,8 @@ public class BancoDao extends AcessoBanco {
             chatDao.listarMensagens(conexao, chats, usuarios);
             atividadeDao.listar(conexao, grupos, estudantesPorId);
             candidaturaDao.listar(conexao, materias, estudantesPorId);
+            carregarSimuladosEReforco(conexao, banco, materias, usuarios, aulas, grupos);
             pedidoMonitoriaDao.listar(conexao, materias, aulas, estudantesPorId, monitoresPorId);
-            quizDao.listar(conexao, aulas, estudantesPorId);
             banco.setMatriz(permissaoDao.carregarMatriz());
 
             return banco;
@@ -94,6 +103,29 @@ public class BancoDao extends AcessoBanco {
         } finally {
             fechar(conexao);
         }
+    }
+
+    /** Matriz ENADE, ligacoes das aulas com a matriz, banco de questoes, simulados e planos de reforco. */
+    private void carregarSimuladosEReforco(Connection conexao, BancoDados banco, HashMap<Integer, Materia> materias,
+            HashMap<Integer, Usuario> usuarios, HashMap<Integer, Aula> aulas, HashMap<Integer, GrupoEstudo> grupos)
+            throws SQLException {
+        MatrizEnade matrizEnade = matrizEnadeDao.carregar(conexao);
+        banco.setMatrizEnade(matrizEnade);
+        HashMap<Integer, CompetenciaEnade> competencias = new HashMap<>();
+        for (CompetenciaEnade competencia : matrizEnade.getCompetencias()) {
+            competencias.put(competencia.getId(), competencia);
+        }
+        HashMap<Integer, ObjetoConhecimento> objetos = new HashMap<>();
+        for (ObjetoConhecimento objeto : matrizEnade.getObjetos()) {
+            objetos.put(objeto.getId(), objeto);
+        }
+        matrizEnadeDao.listarObjetosDasAulas(conexao, aulas, objetos);
+
+        HashMap<Integer, ItemAvaliacao> itens = itemDao.listar(conexao, materias, usuarios, competencias, objetos);
+        HashMap<Integer, AlternativaItem> alternativas = itemDao.listarAlternativas(conexao, itens);
+        itemDao.marcarAprovados(conexao, itens);
+        HashMap<Integer, Simulado> simulados = simuladoDao.listar(conexao, materias, itens, alternativas, estudantesPorId);
+        planoReforcoDao.listar(conexao, materias, objetos, aulas, grupos, simulados);
     }
 
     private HashMap<Integer, Curso> carregarCursos(Connection conexao, BancoDados banco) throws SQLException {
@@ -189,7 +221,6 @@ public class BancoDao extends AcessoBanco {
             salvarGrupos(conexao, materias);
             salvarChats(conexao, materias);
             salvarPedidosMonitoria(conexao, materias);
-            salvarQuizzes(conexao, aulas);
 
             conexao.commit();
             gravou = true;
@@ -299,14 +330,6 @@ public class BancoDao extends AcessoBanco {
         for (Materia materia : materias) {
             for (PedidoMonitoria pedido : materia.getPedidosMonitoria()) {
                 pedidoMonitoriaDao.inserirComId(conexao, materia, pedido);
-            }
-        }
-    }
-
-    private void salvarQuizzes(Connection conexao, ArrayList<Aula> aulas) throws SQLException {
-        for (Aula aula : aulas) {
-            if (aula.getQuiz() != null) {
-                quizDao.inserirComId(conexao, aula, aula.getQuiz());
             }
         }
     }

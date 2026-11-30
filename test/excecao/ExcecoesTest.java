@@ -1,7 +1,11 @@
 package excecao;
 
-import model.AlternativaQuiz;
-import model.PerguntaQuiz;
+import model.AlternativaItem;
+import model.CompetenciaEnade;
+import model.ComponenteEnade;
+import model.Dificuldade;
+import model.ObjetoConhecimento;
+import model.QuestaoObjetiva;
 import util.Validador;
 
 public class ExcecoesTest {
@@ -50,12 +54,14 @@ public class ExcecoesTest {
     }
 
     private static void testarRegraDoModeloLancaRegraDeNegocio() {
-        PerguntaQuiz pergunta = new PerguntaQuiz("Qual e o indice inicial?", "Facil");
-        pergunta.adicionarAlternativa(new AlternativaQuiz("0", "Correto.", true));
+        CompetenciaEnade competencia = new CompetenciaEnade(2026, ComponenteEnade.ESPECIFICO, "CE1", "Fundamentos", null);
+        ObjetoConhecimento objeto = new ObjetoConhecimento(2026, ComponenteEnade.ESPECIFICO, 5, "Algoritmos", null);
+        QuestaoObjetiva pergunta = new QuestaoObjetiva(null, competencia, objeto, Dificuldade.FACIL, "", "Qual e o indice inicial?", "");
+        pergunta.adicionarAlternativa(new AlternativaItem('A', "0", "Correto.", true));
 
         boolean lancou = false;
         try {
-            pergunta.adicionarAlternativa(new AlternativaQuiz("1", "Tambem correto.", true));
+            pergunta.adicionarAlternativa(new AlternativaItem('B', "1", "Tambem correto.", true));
         } catch (RegraDeNegocioException erro) {
             lancou = true;
         }

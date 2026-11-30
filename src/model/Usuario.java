@@ -3,6 +3,7 @@ package model;
 import excecao.AcessoNegadoException;
 
 import java.util.ArrayList;
+import java.util.Date;
 
 public abstract class Usuario extends Entidade {
     private String nome;
@@ -82,7 +83,7 @@ public abstract class Usuario extends Entidade {
         return false;
     }
 
-    public boolean podeResponderQuiz() {
+    public boolean podeResponderSimulado() {
         return false;
     }
 
@@ -105,8 +106,9 @@ public abstract class Usuario extends Entidade {
         throw new AcessoNegadoException("Somente aluno solicita monitoria.");
     }
 
-    public TentativaQuiz iniciarTentativaQuiz(Quiz quiz) {
-        throw new AcessoNegadoException("Somente estudante responde quiz.");
+    /** Comeca a participacao deste usuario num simulado; so o aluno responde simulado. */
+    public Participacao criarParticipacao(Simulado simulado, Date dataInicio) {
+        throw new AcessoNegadoException("Somente aluno responde simulado.");
     }
 
     public Monitor escolherMonitorDoAtendimento(Monitor monitorInformado) {

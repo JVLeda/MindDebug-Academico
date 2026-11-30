@@ -1,6 +1,7 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Date;
 
 public class Estudante extends Usuario {
     private Curso curso;
@@ -28,7 +29,7 @@ public class Estudante extends Usuario {
         itens.add(ItemMenu.MINHAS_AULAS);
         itens.add(ItemMenu.MINHAS_ATIVIDADES);
         itens.add(ItemMenu.GRUPOS_CONVERSAS);
-        itens.add(ItemMenu.QUIZ_RESPONDER);
+        itens.add(ItemMenu.MEUS_SIMULADOS);
         itens.add(ItemMenu.MONITORIA);
         itens.add(ItemMenu.CANDIDATURA);
         itens.add(ItemMenu.MATERIAIS);
@@ -58,7 +59,7 @@ public class Estudante extends Usuario {
     }
 
     @Override
-    public boolean podeResponderQuiz() {
+    public boolean podeResponderSimulado() {
         return true;
     }
 
@@ -78,8 +79,8 @@ public class Estudante extends Usuario {
     }
 
     @Override
-    public TentativaQuiz iniciarTentativaQuiz(Quiz quiz) {
-        return new TentativaQuiz(this, quiz);
+    public Participacao criarParticipacao(Simulado simulado, Date dataInicio) {
+        return new Participacao(simulado, this, dataInicio);
     }
 
     @Override

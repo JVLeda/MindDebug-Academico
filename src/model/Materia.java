@@ -13,6 +13,9 @@ public class Materia extends Entidade {
     private ArrayList<GrupoEstudo> grupos = new ArrayList<>();
     private ArrayList<PedidoMonitoria> pedidosMonitoria = new ArrayList<>();
     private ArrayList<CandidaturaMonitoria> candidaturas = new ArrayList<>();
+    private ArrayList<ItemAvaliacao> itens = new ArrayList<>();
+    private ArrayList<Simulado> simulados = new ArrayList<>();
+    private ArrayList<PlanoReforco> planos = new ArrayList<>();
     private Chat chatGeral = new Chat("Chat geral");
     private Chat chatEquipe = new Chat("Chat de equipe");
 
@@ -139,6 +142,19 @@ public class Materia extends Entidade {
         return candidaturas;
     }
 
+    /** Banco de itens da disciplina (questoes dos simulados ENADE). */
+    public ArrayList<ItemAvaliacao> getItens() {
+        return itens;
+    }
+
+    public ArrayList<Simulado> getSimulados() {
+        return simulados;
+    }
+
+    public ArrayList<PlanoReforco> getPlanos() {
+        return planos;
+    }
+
     public ArrayList<PedidoMonitoria> getPedidosMonitoria() {
         return pedidosMonitoria;
     }
@@ -151,7 +167,7 @@ public class Materia extends Entidade {
         return chatEquipe;
     }
 
-    // Indicadores do dashboard. Media geral e media dos quizzes so contam aulas que ja tem dados.
+    // Indicadores do dashboard. A media geral so conta aulas que ja tem feedback.
 
     public boolean temAulaComFeedback() {
         for (Aula aula : aulas) {
@@ -195,30 +211,6 @@ public class Materia extends Entidade {
             }
         }
         return quantidade;
-    }
-
-    public boolean temTentativaDeQuiz() {
-        for (Aula aula : aulas) {
-            if (aula.getQuantidadeTentativasQuiz() > 0) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public double calcularMediaDosQuizzes() {
-        double soma = 0;
-        int quantidade = 0;
-        for (Aula aula : aulas) {
-            if (aula.getQuantidadeTentativasQuiz() > 0) {
-                soma += aula.calcularMediaAcertosQuiz();
-                quantidade++;
-            }
-        }
-        if (quantidade == 0) {
-            return 0;
-        }
-        return soma / quantidade;
     }
 
     @Override

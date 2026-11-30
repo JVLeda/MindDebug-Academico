@@ -74,11 +74,11 @@ public class PermissoesEAuditoriaDaoIntegracaoTest {
         verificar(total(lida) == 12, "12 permissoes no padrao: " + total(lida));
 
         permissaoDao.revogar(Perfil.PROFESSOR, Permissao.MODERAR_CONTEUDO);
-        permissaoDao.conceder(Perfil.MONITOR, Permissao.RESPONDER_QUIZ);
-        permissaoDao.conceder(Perfil.MONITOR, Permissao.RESPONDER_QUIZ);
+        permissaoDao.conceder(Perfil.MONITOR, Permissao.RESPONDER_SIMULADO);
+        permissaoDao.conceder(Perfil.MONITOR, Permissao.RESPONDER_SIMULADO);
         lida = permissaoDao.carregarMatriz();
         verificar(!lida.permite(Perfil.PROFESSOR, Permissao.MODERAR_CONTEUDO), "permissao revogada");
-        verificar(lida.permite(Perfil.MONITOR, Permissao.RESPONDER_QUIZ), "permissao concedida");
+        verificar(lida.permite(Perfil.MONITOR, Permissao.RESPONDER_SIMULADO), "permissao concedida");
         verificar(total(lida) == 12, "conceder duas vezes nao repete a permissao: " + total(lida));
     }
 

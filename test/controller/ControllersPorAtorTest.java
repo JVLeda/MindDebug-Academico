@@ -7,7 +7,6 @@ import controller.aluno.MatriculaController;
 import controller.comum.AutenticacaoController;
 import controller.comum.ChatController;
 import controller.comum.MaterialController;
-import controller.comum.QuizController;
 import controller.monitor.SolicitacaoController;
 import controller.professor.AulaController;
 import controller.professor.GrupoEstudoController;
@@ -25,7 +24,6 @@ import model.Mensagem;
 import model.Monitor;
 import model.Periodo;
 import model.Professor;
-import model.Quiz;
 import model.Usuario;
 
 /**
@@ -166,7 +164,7 @@ public class ControllersPorAtorTest {
         }
         verificar(negou, "monitor nao cria grupo de estudo");
 
-        verificar(administradorNaoMexeNaMateria(aulas, grupos), "RN01J: administrador nao cria nem remove aula, grupo e quiz");
+        verificar(administradorNaoMexeNaMateria(aulas, grupos), "RN01J: administrador nao cria nem remove aula nem grupo");
         verificar(administradorCuidaDosMonitoresDaMateria(), "administrador continua cuidando dos monitores da materia");
 
         boolean recusou = false;
@@ -213,15 +211,7 @@ public class ControllersPorAtorTest {
     }
 
     private static void testarCompartilhados() {
-        QuizController quizzes = new QuizController(banco);
-        boolean negou = false;
-        try {
-            quizzes.criarQuiz(aluno, materia, aula, "Quiz", "");
-        } catch (AcessoNegadoException esperado) {
-            negou = true;
-        }
-        verificar(negou, "aluno nao cria quiz");
-
+        boolean negou;
         ChatController chats = new ChatController(banco);
         Mensagem doProfessor = materia.getChatGeral().getMensagens().get(0);
         negou = false;
@@ -337,11 +327,10 @@ public class ControllersPorAtorTest {
                 && negouMensagem && materia.getChatGeral().getMensagens().contains(mensagem);
     }
 
-    /** RN01J: aulas, quiz e grupos de estudo sao do professor da materia; o administrador e recusado antes do banco. */
+    /** RN01J: aulas e grupos de estudo sao do professor da materia; o administrador e recusado antes do banco. */
     private static boolean administradorNaoMexeNaMateria(AulaController aulas, GrupoEstudoController grupos) {
         int aulasAntes = materia.getAulas().size();
         int gruposAntes = materia.getGrupos().size();
-        Quiz quizAntes = aula.getQuiz();
         boolean negouCriarAula = negouCriarAula(aulas, admin);
 
         boolean negouRemoverAula = false;
@@ -358,15 +347,8 @@ public class ControllersPorAtorTest {
             negouGrupo = true;
         }
 
-        boolean negouQuiz = false;
-        try {
-            new QuizController(banco).criarQuiz(admin, materia, aula, "Quiz do administrador", "");
-        } catch (AcessoNegadoException esperado) {
-            negouQuiz = true;
-        }
-        return negouCriarAula && negouRemoverAula && negouGrupo && negouQuiz
-                && materia.getAulas().size() == aulasAntes && materia.getGrupos().size() == gruposAntes
-                && aula.getQuiz() == quizAntes;
+        return negouCriarAula && negouRemoverAula && negouGrupo
+                && materia.getAulas().size() == aulasAntes && materia.getGrupos().size() == gruposAntes;
     }
 
     /**

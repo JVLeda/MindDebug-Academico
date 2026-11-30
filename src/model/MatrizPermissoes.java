@@ -38,7 +38,7 @@ public class MatrizPermissoes implements Serializable {
 
         conceder(Perfil.ALUNO, Permissao.REGISTRAR_FEEDBACK);
         conceder(Perfil.ALUNO, Permissao.SOLICITAR_MONITORIA);
-        conceder(Perfil.ALUNO, Permissao.RESPONDER_QUIZ);
+        conceder(Perfil.ALUNO, Permissao.RESPONDER_SIMULADO);
     }
 
     /** Tira todas as permissoes, menos a gestao da estrutura do administrador, que nunca sai. */
