@@ -154,7 +154,7 @@ As novas aulas excluem sabados, domingos, os feriados nacionais (incluindo 20/11
 
 ### Geracao e verificacao
 
-O gerador Python autorizado para esta tarefa fica em `tmp/generate_history.py`, junto de `tmp/snapshot.json`, que descreve as chaves naturais da base preservada. `tmp/` esta ignorado pelo Git; somente o SQL resultante e versionado. Semente fixa: `20250203`. Executar o gerador duas vezes sobre o mesmo snapshot produz o mesmo arquivo. Nao e necessario Python para iniciar o sistema. Os INSERTs possuem ate 80 linhas por comando, terminacao `;` no fim da linha e chaves por subconsulta, sem ids fixos, DDL ou IF NOT EXISTS. Competencias/objetos reutilizados sao filtrados pela fonte, edicao e area. Recursos SQL: BD 8 e operacoes de strings, JOIN e subconsultas de Silberschatz, capitulo 3. O gerador e ferramenta externa descartavel, nao uma dependencia do projeto.
+O gerador Python autorizado para esta tarefa fica em `tmp/generate_history.py`, com `tmp/emit_history_v2.py` e `tmp/snapshot.json`, que descreve as chaves naturais da base preservada. `tmp/` esta ignorado pelo Git; somente o SQL resultante e versionado. Semente fixa: `20250203`. Executar o gerador duas vezes sobre o mesmo snapshot produz o mesmo arquivo. Nao e necessario Python para iniciar o sistema. A carga otimizada usa INSERT ... SELECT com ate 512 linhas por bloco derivado de SELECT ... UNION ALL, terminacao `;` no fim da linha e JOINs pelas chaves naturais. Os blocos mantem a disciplina fixa e compartilham os JOINs de curso, periodo, disciplina, aula, usuario, item e participacao; referencias normativas pequenas continuam resolvidas uma vez por bloco. Competencias/objetos reutilizados sao filtrados pela fonte, edicao e area. Recursos SQL: BD 8 e operacoes de strings, JOIN, UNION ALL e subconsultas de Silberschatz, capitulo 3. O gerador e ferramenta externa descartavel, nao uma dependencia do projeto.
 
 `dao.HistoricoDemonstracaoIntegracaoTest` confere as 40 tabelas, a presenca das contas historicas, matricula dos autores de feedback, datas nao futuras, cronologia de atividades e planos, limites das notas e pertencimento das questoes e alternativas aos simulados. `dao.DadosDemonstracaoIntegracaoTest` continua conferindo areas, itens e arquivos de aula. A primeira carga deve ser testada em banco vazio separado, sem apagar o MySQL compartilhado.
 
@@ -166,7 +166,7 @@ No principal foram executados os **35 testes**, com **34 aprovados**; somente Hi
 
 Bootstrap completo medido (esquema vazio, DadosIniciais, tres arquivos, recarregamento do modelo e verificacao de integridade, sem renderizar a janela): **132,62 s**. A medicao anterior, so com a base preservada e os dois arquivos originais, foi **81,63 s**; uma execucao separada somente do historico levou **69,27 s**. Os valores nao sao aditivos, pois as medicoes tem processos e caches diferentes. **A meta de aproximadamente 30 s nao foi atingida neste ambiente.** Os INSERTs em lotes evitam um comando por linha, mas a base original e o carregador foram preservados conforme o escopo autorizado.
 
-Reprodutibilidade conferida: SHA-256 `4d0d7f63a398727bd26a791efde10d80e6e7fdcd93336207ee667d8769de2ce2`, identico depois de regenerar sobre o snapshot das aulas originais. O SQL tem 17.368.323 bytes, com 49.941 linhas. O gerador, snapshot, copias compiladas e resultados detalhados ficam apenas em tmp.
+Na primeira versao, a reprodutibilidade foi conferida pelo SHA-256 `4d0d7f63a398727bd26a791efde10d80e6e7fdcd93336207ee667d8769de2ce2`; o SQL tinha 17.368.323 bytes e 49.941 linhas. A versao otimizada mantem os mesmos dados e ocupa 5.516.042 bytes no checkout Windows, com 582 INSERTs. O gerador, snapshot, copias compiladas e resultados detalhados ficam apenas em tmp.
 
 Os indicadores validados incluem 818 aulas satisfatorias, 379 regulares, 256 criticas e 161 sem dados; nenhuma disciplina com aulas ficou sem feedback. Ha 360 entregas no prazo, 90 atrasadas e 90 ausentes, estas ultimas contadas pelos membros dos grupos sem entrega. O log cobre os 22 meses entre fevereiro de 2025 e novembro de 2026. Nenhuma aula nova cai em fim de semana. A aula original Chaves e restricoes continua critica, com media 3,50.
 
@@ -220,3 +220,31 @@ Contagens apos a carga integral, antes de testes que criam registros temporarios
 | simulados | 62 |
 | usuarios | 386 |
 | versao_esquema | 1 |
+
+### Otimizacao da carga historica
+
+O gerador passou a emitir INSERT ... SELECT com JOINs e tabelas derivadas de SELECT ... UNION ALL, mantendo a semente `20250203`. A disciplina e constante por bloco; as linhas derivadas carregam as chaves naturais de aula, usuario, grupo, atividade, simulado, item e alternativa. JOINs iguais sao compartilhados entre colunas do mesmo comando. A compactacao de oito linhas SQL por linha fisica reduz as copias de String realizadas pelo leitor existente. O arquivo final possui 582 INSERTs e 5.516.042 bytes no checkout Windows, contra 17.368.323 bytes da primeira versao.
+
+O compose configura `--innodb-flush-log-at-trx-commit=2` para o banco de desenvolvimento: o log e gravado no disco a cada segundo, favorecendo a primeira carga. O banco principal nao foi recriado nem reconfigurado durante estes testes. Todas as medicoes e comparacoes usaram `minddebug-teste`, porta 3307, com Conexao compilada apenas em tmp; esse container foi removido ao terminar.
+
+Medicao com o mesmo ponto de entrada do coordenador: `new BancoDao().carregar()` seguido de `new SistemaMindDebug(banco)`, em banco recriado, sem a janela JavaFX:
+
+| Cenario nesta worktree | Tempo |
+|---|---:|
+| Base com EC/BIO, historico ausente, flush=1 | 35,36 s |
+| Historico antigo isolado, flush=1 | 83,32 s |
+| Base com EC/BIO, historico ausente, flush=2 | 24,50 s |
+| Abertura completa com SQL antigo, flush=2 | 108,13 s |
+| Base original apenas, flush=2, medicao final | 28,94 s |
+| Historico otimizado isolado, flush=2 | 25,17 s |
+| Abertura completa com SQL otimizado, flush=2, medicao final | 57,25 s |
+
+O historico isolado ficou aproximadamente 70% mais rapido; na comparacao de abertura completa com flush=2, a reducao foi de aproximadamente 47%. **A meta de 25 s para a abertura completa nao foi atingida nesta worktree.** O coordenador mediu anteriormente 7 s na base original, 18,6 s com EC/BIO e 66 s com o historico antigo; nesta sessao a base original sozinha levou 28,94 s, demonstrando variacao entre os ambientes/medicoes. E necessario repetir a medicao no ambiente do coordenador para avaliar a meta de 25 s; estes resultados nao a comprovam.
+
+Prova de equivalencia: primeiro foi carregada a versao antiga e salva uma copia da base anterior ao historico; depois essa mesma base foi restaurada e recebeu o SQL otimizado. As **40 contagens e fingerprints de conteudo foram identicas**, incluindo todas as colunas, com ids AUTO_INCREMENT normalizados e FKs substituidas pelo fingerprint da linha referenciada. Tambem foram identicos COUNT(*) e SUM(nota) nos **1.453 grupos de feedback por curso, disciplina e aula**. O gerador ainda reconstitui o SQL antigo com os valores gerados e exige igualdade textual, normalizando apenas CRLF/LF.
+
+- SHA-256 global das 40 tabelas normalizadas, antigo e novo: `ee22c64473d03f8326e3ab234e530d4699286ee09f6d9f14980bfd486128265c`.
+- SHA-256 dos COUNT/SUM de feedbacks por aula, antigo e novo: `daf8fd7e6ec7d5cb07c9336e6418aad9908bfd61e2cd0d37c75029be9779b488`.
+- Evidencias locais: `tmp/checksum-old.json` e `tmp/checksum-new.json`; comparador `tmp/checksum.py` e execucao `tmp/compare.py`.
+
+DadosDemonstracaoIntegracaoTest e HistoricoDemonstracaoIntegracaoTest passaram no banco temporario com o SQL final. `docker compose config --quiet` e `git diff --check` tambem passaram. Nenhuma coluna, tabela, regra de negocio ou dado gerado foi alterado nesta otimizacao.
