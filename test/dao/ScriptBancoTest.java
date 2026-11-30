@@ -4,10 +4,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
-/**
- * Confere se src/MindDebugBD.sql tem exatamente o esquema de EsquemaBanco.
- * O script e formatado em varias linhas, entao a comparacao ignora espacos e quebras de linha.
- */
 public class ScriptBancoTest {
     public static void main(String[] args) throws FileNotFoundException {
         String script = lerArquivo("src/MindDebugBD.sql");

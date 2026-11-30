@@ -20,10 +20,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Gestao de Periodos Letivos (RF04J): numero e nome no curso, ano e semestre, datas de inicio
- * e termino e situacao. Periodo com disciplinas nao e excluido.
- */
 public class TelaPeriodos extends TelaBase {
     private Validador validador = new Validador();
     private ComboBox<Curso> cursos;
@@ -79,41 +75,6 @@ public class TelaPeriodos extends TelaBase {
         return conteudo;
     }
 
-    private VBox montarFormulario() {
-        modo = new Label();
-        modo.getStyleClass().add("texto-secundario");
-        numero = new TextField();
-        nome = new TextField();
-        ano = new TextField();
-        semestre = new ComboBox<>();
-        semestre.getItems().addAll("1", "2");
-        dataInicio = new TextField();
-        dataInicio.setPromptText("dd/mm/aaaa");
-        dataFim = new TextField();
-        dataFim.setPromptText("dd/mm/aaaa");
-        ativo = new CheckBox("Periodo ativo");
-        Button limpar = new Button("Novo periodo");
-        limpar.setOnAction(new AcaoNovoPeriodo(this));
-        Button salvar = new Button("Salvar");
-        salvar.getStyleClass().add("botao-principal");
-        salvar.setOnAction(new AcaoSalvarPeriodo(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Numero no curso", numero);
-        formulario.adicionarCampo("Nome", nome);
-        formulario.adicionarCampo("Ano", ano);
-        formulario.adicionarCampo("Semestre", semestre);
-        formulario.adicionarCampo("Inicio", dataInicio);
-        formulario.adicionarCampo("Termino", dataFim);
-        formulario.adicionarCampo("Situacao", ativo);
-        formulario.adicionarBotoes(limpar, salvar);
-
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(modo, formulario);
-        return caixa;
-    }
-
-    /** Chamado ao trocar o curso: a edicao em andamento e descartada. */
     public void atualizar() {
         ArrayList<LinhaPeriodo> linhas = new ArrayList<>();
         if (cursos.getValue() != null) {
@@ -207,5 +168,39 @@ public class TelaPeriodos extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private VBox montarFormulario() {
+        modo = new Label();
+        modo.getStyleClass().add("texto-secundario");
+        numero = new TextField();
+        nome = new TextField();
+        ano = new TextField();
+        semestre = new ComboBox<>();
+        semestre.getItems().addAll("1", "2");
+        dataInicio = new TextField();
+        dataInicio.setPromptText("dd/mm/aaaa");
+        dataFim = new TextField();
+        dataFim.setPromptText("dd/mm/aaaa");
+        ativo = new CheckBox("Periodo ativo");
+        Button limpar = new Button("Novo periodo");
+        limpar.setOnAction(new AcaoNovoPeriodo(this));
+        Button salvar = new Button("Salvar");
+        salvar.getStyleClass().add("botao-principal");
+        salvar.setOnAction(new AcaoSalvarPeriodo(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Numero no curso", numero);
+        formulario.adicionarCampo("Nome", nome);
+        formulario.adicionarCampo("Ano", ano);
+        formulario.adicionarCampo("Semestre", semestre);
+        formulario.adicionarCampo("Inicio", dataInicio);
+        formulario.adicionarCampo("Termino", dataFim);
+        formulario.adicionarCampo("Situacao", ativo);
+        formulario.adicionarBotoes(limpar, salvar);
+
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(modo, formulario);
+        return caixa;
     }
 }

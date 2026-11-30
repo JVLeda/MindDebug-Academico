@@ -4,7 +4,6 @@ import model.MatrizPermissoes;
 import model.Perfil;
 import model.Permissao;
 
-/** Uma linha da matriz de permissoes vigente: a permissao e se cada perfil a tem. */
 public class LinhaPermissao {
     private Permissao permissao;
     private MatrizPermissoes matriz;

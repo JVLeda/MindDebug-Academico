@@ -7,10 +7,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.util.List;
 
-/**
- * Tabela de leitura com uma linha selecionavel. Cada coluna mostra o valor de um metodo get
- * do objeto da linha: a coluna "titulo" chama getTitulo().
- */
 public class TabelaSimples<T> extends TableView<T> {
 
     public TabelaSimples() {
@@ -19,6 +15,7 @@ public class TabelaSimples<T> extends TableView<T> {
         setPlaceholder(new Label("Nenhum registro."));
     }
 
+    // PropertyValueFactory acessa os getters pelo nome da propriedade informado na coluna.
     public void adicionarColuna(String titulo, String propriedade) {
         TableColumn<T, Object> coluna = new TableColumn<>(titulo);
         coluna.setCellValueFactory(new PropertyValueFactory<T, Object>(propriedade));

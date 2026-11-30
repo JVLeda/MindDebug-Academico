@@ -12,10 +12,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 
-/** Acesso a tabela candidaturas_monitoria. */
 public class CandidaturaDao extends AcessoBanco {
 
-    /** Usado pelo BancoDao: coloca cada candidatura na sua materia. */
     void listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, Estudante> estudantes)
             throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(
@@ -61,10 +59,7 @@ public class CandidaturaDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao registrar a candidatura. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
@@ -79,13 +74,12 @@ public class CandidaturaDao extends AcessoBanco {
             }
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao atualizar a candidatura: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao atualizar a candidatura: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelos testes de integracao, para apagar o que criaram. */
     void removerDaMateria(Materia materia) {
         Connection conexao = abrirConexao();
         try {
@@ -94,7 +88,7 @@ public class CandidaturaDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao apagar candidaturas: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao apagar candidaturas: ", erro);
         } finally {
             fechar(conexao);
         }

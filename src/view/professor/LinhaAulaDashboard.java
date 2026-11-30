@@ -2,7 +2,6 @@ package view.professor;
 
 import model.Aula;
 
-/** Uma linha da tabela do dashboard, com os valores da aula ja escritos para a tela. */
 public class LinhaAulaDashboard {
     private Aula aula;
     private int totalAlunos;
@@ -38,5 +37,4 @@ public class LinhaAulaDashboard {
     public String getAcaoPedagogica() {
         return aula.getAcaoPedagogica();
     }
-
 }

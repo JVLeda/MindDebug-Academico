@@ -32,14 +32,7 @@ import model.Usuario;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Aceite da fase 5 no banco real, o ciclo completo do plano de reforco: o professor liga a aula a um objeto
- * da matriz, cadastra e aprova questoes, monta e publica o simulado diagnostico; o aluno responde (trocando
- * uma resposta), finaliza e manda a percepcao; o professor corrige a discursiva, ve o painel (JOIN, COUNT,
- * SUM, GROUP BY e LEFT JOIN), abre o plano, aplica a reavaliacao e conclui com o antes x depois.
- * Tudo e conferido depois de carregar o banco de novo. Usa a sigla TESTE16 e logins TESTE16_, apagados no fim.
- */
-public class AceiteFase5IntegracaoTest {
+public class SimuladoEPlanoReforcoIntegracaoTest {
     private static final String SIGLA = "TESTE16";
     private static final String[] LOGINS = {"TESTE16_aluno", "TESTE16_monitor", "TESTE16_prof", "TESTE16_admin"};
 
@@ -244,10 +237,6 @@ public class AceiteFase5IntegracaoTest {
         throw new AssertionError("FALHOU: curso de teste nao foi carregado");
     }
 
-    /**
-     * Ordem: planos (dependem de simulado, aula e grupo), simulados com as respostas e as questoes,
-     * grupos, aulas (com os vinculos aos objetos), a disciplina, o log e as contas, e por fim o curso.
-     */
     private static void limpar() {
         CursoDao cursoDao = new CursoDao();
         UsuarioDao usuarioDao = new UsuarioDao();

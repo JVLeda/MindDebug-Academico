@@ -52,10 +52,6 @@ import view.professor.TelaSimulados;
 import java.net.URL;
 import java.util.ArrayList;
 
-/**
- * Janela unica do sistema. As telas trocam dentro da mesma Stage: login e cadastro ocupam a janela
- * inteira; depois de entrar, a janela mostra o cabecalho, o menu lateral do ator e a tela aberta no centro.
- */
 public class JanelaPrincipal {
     private Stage palco;
     private Scene cena;
@@ -78,7 +74,6 @@ public class JanelaPrincipal {
         palco.setScene(cena);
     }
 
-    /** Carrega o minddebug.css, que fica na mesma pasta desta classe. */
     public static void aplicarEstilo(Scene cena) {
         URL estilo = JanelaPrincipal.class.getResource("minddebug.css");
         if (estilo != null) {
@@ -102,7 +97,7 @@ public class JanelaPrincipal {
         mostrarTelaDeEntrada(new TelaCadastroAluno(this));
     }
 
-    /** RN02J: quem tem troca de senha obrigatoria define a senha nova antes de ver o menu. */
+    // RN02J: a troca obrigatoria de senha acontece antes de liberar o menu.
     public void entrar(Usuario usuario) {
         usuarioLogado = usuario;
         if (usuario.isTrocaDeSenhaObrigatoria()) {
@@ -145,6 +140,18 @@ public class JanelaPrincipal {
         mostrarLogin();
     }
 
+    public SistemaMindDebug getSistema() {
+        return sistema;
+    }
+
+    public Usuario getUsuarioLogado() {
+        return usuarioLogado;
+    }
+
+    public Materia getMateriaAberta() {
+        return materiaAberta;
+    }
+
     private boolean podeAbrir(ItemMenu item) {
         if (usuarioLogado.getItensDeMenu().contains(item)) {
             return true;
@@ -154,20 +161,6 @@ public class JanelaPrincipal {
 
     private TelaBase criarTela(ItemMenu item) {
         switch (item) {
-            case PAINEL_ADMINISTRADOR:
-                return new TelaPainelAdministrador(this);
-            case CURSOS:
-                return new TelaCursos(this);
-            case PERIODOS:
-                return new TelaPeriodos(this);
-            case DISCIPLINAS:
-                return new TelaGestaoDisciplinas(this);
-            case USUARIOS:
-                return new TelaUsuarios(this);
-            case PERMISSOES:
-                return new TelaPermissoes(this);
-            case ENTURMACAO:
-                return new TelaEnturmacao(this);
             case ABRIR_DISCIPLINA:
                 return new TelaEscolherDisciplina(this);
             case MEUS_HORARIOS:
@@ -214,6 +207,27 @@ public class JanelaPrincipal {
                 return new TelaPlanosReforco(this);
             case MEUS_SIMULADOS:
                 return new TelaMeusSimulados(this);
+            default:
+                return criarTelaDeAdministracao(item);
+        }
+    }
+
+    private TelaBase criarTelaDeAdministracao(ItemMenu item) {
+        switch (item) {
+            case PAINEL_ADMINISTRADOR:
+                return new TelaPainelAdministrador(this);
+            case CURSOS:
+                return new TelaCursos(this);
+            case PERIODOS:
+                return new TelaPeriodos(this);
+            case DISCIPLINAS:
+                return new TelaGestaoDisciplinas(this);
+            case USUARIOS:
+                return new TelaUsuarios(this);
+            case PERMISSOES:
+                return new TelaPermissoes(this);
+            case ENTURMACAO:
+                return new TelaEnturmacao(this);
             default:
                 return new TelaSemPermissao(this);
         }
@@ -268,10 +282,6 @@ public class JanelaPrincipal {
         return cabecalho;
     }
 
-    /**
-     * O menu e montado de novo a cada troca de tela, para marcar o item aberto. A rolagem tambem e nova
-     * (assim a tela sempre desenha o menu atual), mas guarda a posicao em que estava.
-     */
     private void montarMenu() {
         double posicao = 0;
         if (rolagemDoMenu != null) {
@@ -310,17 +320,5 @@ public class JanelaPrincipal {
             botao.setOnAction(new AcaoAbrirItemMenu(this, item));
             menu.getChildren().add(botao);
         }
-    }
-
-    public SistemaMindDebug getSistema() {
-        return sistema;
-    }
-
-    public Usuario getUsuarioLogado() {
-        return usuarioLogado;
-    }
-
-    public Materia getMateriaAberta() {
-        return materiaAberta;
     }
 }

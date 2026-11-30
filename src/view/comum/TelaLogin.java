@@ -13,7 +13,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/** Entrada no sistema, comum aos quatro atores. Erro de login nao apaga o usuario digitado. */
 public class TelaLogin extends TelaBase {
     private TextField campoLogin;
     private PasswordField campoSenha;

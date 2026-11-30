@@ -27,11 +27,7 @@ import model.Usuario;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-/**
- * Regras da fase 4 (Professor, Aluno e Monitor) conferidas sem o MySQL: todas as recusas acontecem
- * antes do DAO, e os ids afastados de DadosDeTesteEmMemoria fariam o banco recusar se alguma passasse.
- */
-public class Fase4SemBancoTest {
+public class ProfessorAlunoMonitorSemBancoTest {
     private static final long UM_DIA = 24L * 60 * 60 * 1000;
 
     private static BancoDados banco;

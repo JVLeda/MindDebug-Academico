@@ -2,7 +2,6 @@ package model;
 
 import java.util.HashMap;
 
-/** O texto do aluno numa questao discursiva e a correcao do professor, criterio por criterio. */
 public class RespostaDiscursiva extends Entidade {
     private ItemAvaliacao item;
     private String texto;
@@ -19,14 +18,13 @@ public class RespostaDiscursiva extends Entidade {
         this.texto = novoTexto;
     }
 
-    /** Usado tambem pelo DAO ao carregar uma resposta ja corrigida. */
     public void corrigir(HashMap<CriterioRubrica, Integer> notasPorCriterio, String comentarioGeral) {
         notas = new HashMap<>(notasPorCriterio);
         comentario = comentarioGeral;
         corrigida = true;
     }
 
-    /** Media das notas dos criterios, de 0 a 10; zero enquanto nao foi corrigida. */
+    // A nota e a media dos criterios da rubrica; sem correcao, vale zero.
     public double calcularNota() {
         if (!corrigida || notas.isEmpty()) {
             return 0;

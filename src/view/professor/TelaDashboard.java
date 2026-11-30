@@ -24,11 +24,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Dashboard de entendimento da disciplina: indicadores, media por aula, status das aulas e tabela.
- * Os calculos ficam no model (Materia e Aula); a tela so escreve os valores.
- * Feedback e anonimo: so aparecem medias da turma (RN3A).
- */
 public class TelaDashboard extends TelaBase {
 
     public TelaDashboard(JanelaPrincipal janela) {
@@ -60,7 +55,15 @@ public class TelaDashboard extends TelaBase {
         return conteudo;
     }
 
-    /** RF3A: aulas com media abaixo da esperada aparecem num aviso no topo do dashboard. */
+    public void abrirPlanejamento() {
+        janela.abrir(ItemMenu.AULAS);
+    }
+
+    public void abrirMonitores() {
+        janela.abrir(ItemMenu.MONITORES);
+    }
+
+    // RF3A: destacar aulas com media abaixo da esperada.
     private Label montarAlerta() {
         String aulasAbaixo = "";
         int quantidade = 0;
@@ -84,7 +87,6 @@ public class TelaDashboard extends TelaBase {
         return alerta;
     }
 
-    /** Atalhos da prova 3 de ES, so para quem tem esses itens no menu. */
     private HBox montarAtalhos() {
         HBox atalhos = new HBox(8);
         if (getUsuarioLogado().getItensDaMateria().contains(ItemMenu.AULAS)) {
@@ -115,7 +117,6 @@ public class TelaDashboard extends TelaBase {
         return lista;
     }
 
-    /** Nova funcionalidade: percentual de acertos da turma no objeto, no diagnostico e na reavaliacao. */
     private TabelaSimples<LinhaPlanoReforco> montarPlanos() {
         TabelaSimples<LinhaPlanoReforco> tabela = new TabelaSimples<>();
         tabela.adicionarColuna("Objeto de conhecimento", "objeto");
@@ -130,14 +131,6 @@ public class TelaDashboard extends TelaBase {
         }
         tabela.setItens(linhas);
         return tabela;
-    }
-
-    public void abrirPlanejamento() {
-        janela.abrir(ItemMenu.AULAS);
-    }
-
-    public void abrirMonitores() {
-        janela.abrir(ItemMenu.MONITORES);
     }
 
     private FlowPane montarIndicadores() {

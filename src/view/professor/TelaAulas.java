@@ -18,11 +18,6 @@ import view.JanelaPrincipal;
 import view.TabelaSimples;
 import view.TelaBase;
 
-/**
- * Planejamento de aulas, modulo do Professor (RF2A e RF3A): titulo, data, descricao do conteudo
- * e a media de entendimento esperada. Abaixo dessa media, a aula entra no alerta do dashboard.
- * So o professor da disciplina cria, edita e remove (RN01J).
- */
 public class TelaAulas extends TelaBase {
     private Validador validador = new Validador();
     private TabelaSimples<Aula> aulas;
@@ -71,66 +66,6 @@ public class TelaAulas extends TelaBase {
         return conteudo;
     }
 
-    private VBox montarFormulario() {
-        modo = new Label();
-        modo.getStyleClass().add("texto-secundario");
-        titulo = new TextField();
-        data = new TextField();
-        data.setPromptText("dd/mm/aaaa");
-        descricao = new TextArea();
-        descricao.setPrefRowCount(4);
-        descricao.setPrefColumnCount(24);
-        descricao.setWrapText(true);
-        descricao.setPromptText("conteudo da aula");
-        mediaEsperada = new TextField();
-        mediaEsperada.setPromptText("0 a 10, por exemplo 7");
-        Button limpar = new Button("Nova aula");
-        limpar.setOnAction(new AcaoNovaAula(this));
-        Button salvar = new Button("Salvar aula");
-        salvar.getStyleClass().add("botao-principal");
-        salvar.setOnAction(new AcaoCriarAula(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Titulo", titulo);
-        formulario.adicionarCampo("Data", data);
-        formulario.adicionarCampo("Descricao", descricao);
-        formulario.adicionarCampo("Media esperada", mediaEsperada);
-        formulario.adicionarBotoes(limpar, salvar);
-
-        Label explicacao = new Label("Quando a media dos feedbacks fica abaixo da media esperada, "
-                + "a aula aparece no alerta do dashboard.");
-        explicacao.setWrapText(true);
-        explicacao.setMaxWidth(380);
-        explicacao.getStyleClass().add("texto-secundario");
-
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(modo, formulario, explicacao);
-        return caixa;
-    }
-
-    /** Liga a aula aos objetos da matriz: no simulado, o desempenho em cada objeto aponta a aula que trata dele. */
-    private VBox montarObjetos() {
-        aulaDosObjetos = new Label();
-        aulaDosObjetos.getStyleClass().add("texto-secundario");
-        objetosDaAula = new ListView<>();
-        objetosDaAula.setPrefHeight(130);
-        objetosDaMatriz = new ComboBox<>();
-        objetosDaMatriz.setPrefWidth(520);
-        objetosDaMatriz.setPromptText("Objeto de conhecimento da matriz");
-        objetosDaMatriz.getItems().setAll(getSistema().getBancoDeQuestoes().listarTodosOsObjetos());
-        Button ligar = new Button("Ligar a aula");
-        ligar.getStyleClass().add("botao-principal");
-        ligar.setOnAction(new AcaoVincularObjetoAAula(this));
-        Button desligar = new Button("Desligar objeto selecionado");
-        desligar.setOnAction(new AcaoDesvincularObjetoDaAula(this));
-        HBox linha = new HBox(8);
-        linha.getChildren().addAll(objetosDaMatriz, ligar, desligar);
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(aulaDosObjetos, objetosDaAula, linha);
-        return caixa;
-    }
-
-    /** Chamado ao clicar numa aula da tabela. */
     public void atualizarObjetos() {
         Aula aula = aulas.getSelecionado();
         if (aula == null) {
@@ -164,7 +99,6 @@ public class TelaAulas extends TelaBase {
         }
     }
 
-    /** Salva a aula nova ou a aula em edicao. */
     public void criar() {
         try {
             double media = validador.decimal(mediaEsperada.getText(), "Media esperada");
@@ -229,6 +163,64 @@ public class TelaAulas extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private VBox montarFormulario() {
+        modo = new Label();
+        modo.getStyleClass().add("texto-secundario");
+        titulo = new TextField();
+        data = new TextField();
+        data.setPromptText("dd/mm/aaaa");
+        descricao = new TextArea();
+        descricao.setPrefRowCount(4);
+        descricao.setPrefColumnCount(24);
+        descricao.setWrapText(true);
+        descricao.setPromptText("conteudo da aula");
+        mediaEsperada = new TextField();
+        mediaEsperada.setPromptText("0 a 10, por exemplo 7");
+        Button limpar = new Button("Nova aula");
+        limpar.setOnAction(new AcaoNovaAula(this));
+        Button salvar = new Button("Salvar aula");
+        salvar.getStyleClass().add("botao-principal");
+        salvar.setOnAction(new AcaoCriarAula(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Titulo", titulo);
+        formulario.adicionarCampo("Data", data);
+        formulario.adicionarCampo("Descricao", descricao);
+        formulario.adicionarCampo("Media esperada", mediaEsperada);
+        formulario.adicionarBotoes(limpar, salvar);
+
+        Label explicacao = new Label("Quando a media dos feedbacks fica abaixo da media esperada, "
+                + "a aula aparece no alerta do dashboard.");
+        explicacao.setWrapText(true);
+        explicacao.setMaxWidth(380);
+        explicacao.getStyleClass().add("texto-secundario");
+
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(modo, formulario, explicacao);
+        return caixa;
+    }
+
+    private VBox montarObjetos() {
+        aulaDosObjetos = new Label();
+        aulaDosObjetos.getStyleClass().add("texto-secundario");
+        objetosDaAula = new ListView<>();
+        objetosDaAula.setPrefHeight(130);
+        objetosDaMatriz = new ComboBox<>();
+        objetosDaMatriz.setPrefWidth(520);
+        objetosDaMatriz.setPromptText("Objeto de conhecimento da matriz");
+        objetosDaMatriz.getItems().setAll(getSistema().getBancoDeQuestoes().listarTodosOsObjetos());
+        Button ligar = new Button("Ligar a aula");
+        ligar.getStyleClass().add("botao-principal");
+        ligar.setOnAction(new AcaoVincularObjetoAAula(this));
+        Button desligar = new Button("Desligar objeto selecionado");
+        desligar.setOnAction(new AcaoDesvincularObjetoDaAula(this));
+        HBox linha = new HBox(8);
+        linha.getChildren().addAll(objetosDaMatriz, ligar, desligar);
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(aulaDosObjetos, objetosDaAula, linha);
+        return caixa;
     }
 
     private void atualizar() {

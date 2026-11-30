@@ -14,11 +14,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Painel de resultados dos simulados: so numeros da turma (agregados), nunca o resultado de um aluno.
- * Veem o painel o professor da disciplina, os monitores da disciplina e o administrador.
- * Os indicadores sao "desempenho no simulado", nao Conceito Enade.
- */
 public class ResultadosSimuladoController extends ControllerBase {
     private PainelSimuladoDao painelDao = new PainelSimuladoDao();
 
@@ -44,7 +39,6 @@ public class ResultadosSimuladoController extends ControllerBase {
         return false;
     }
 
-    /** Simulados que ja receberam respostas (publicados ou encerrados). */
     public ArrayList<Simulado> listarSimuladosComResultado(Usuario usuarioLogado, Materia materia) {
         exigirVerResultados(usuarioLogado, materia);
         ArrayList<Simulado> lista = new ArrayList<>();
@@ -56,13 +50,11 @@ public class ResultadosSimuladoController extends ControllerBase {
         return lista;
     }
 
-    /** Media dos percentuais de acerto da turma nas questoes objetivas; -1 sem participacoes finalizadas. */
     public double calcularMediaDaTurma(Usuario usuarioLogado, Materia materia, Simulado simulado) {
         exigirSimulado(usuarioLogado, materia, simulado);
         return simulado.mediaNos(simulado.getItens());
     }
 
-    /** Percentual da turma que finalizou o simulado. */
     public double calcularParticipacao(Usuario usuarioLogado, Materia materia, Simulado simulado) {
         exigirSimulado(usuarioLogado, materia, simulado);
         int alunos = materia.getEstudantes().size();
@@ -91,7 +83,6 @@ public class ResultadosSimuladoController extends ControllerBase {
         return painelDao.distribuicaoDasAlternativas(simulado, item);
     }
 
-    /** Objetos da matriz e quantas questoes aprovadas a disciplina tem em cada um (zero = lacuna). */
     public ArrayList<IndicadorDesempenho> coberturaDaMatriz(Usuario usuarioLogado, Materia materia) {
         exigirVerResultados(usuarioLogado, materia);
         return painelDao.coberturaDaMatriz(materia);

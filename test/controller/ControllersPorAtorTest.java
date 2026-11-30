@@ -16,7 +16,6 @@ import excecao.AcessoNegadoException;
 import excecao.DadoInvalidoException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
-import model.Chat;
 import model.Curso;
 import model.Materia;
 import model.Material;
@@ -26,11 +25,6 @@ import model.Periodo;
 import model.Professor;
 import model.Usuario;
 
-/**
- * Confere as permissoes e regras de cada controller por ator, sem usar o banco:
- * todas as recusas testadas acontecem antes de qualquer chamada ao DAO.
- * Os dados vem de DadosDeTesteEmMemoria, com ids afastados dos ids do banco real.
- */
 public class ControllersPorAtorTest {
     private static BancoDados banco;
     private static Usuario admin;
@@ -224,7 +218,6 @@ public class ControllersPorAtorTest {
                 "aluno nao apaga mensagem do professor");
     }
 
-    /** Regras do passo 13 que o controller confere antes de chegar ao banco. */
     private static void testarRegrasNovas() {
         UsuarioController usuarios = new UsuarioController(banco);
         EstruturaAcademicaController estrutura = new EstruturaAcademicaController(banco);
@@ -254,6 +247,15 @@ public class ControllersPorAtorTest {
         }
         verificar(negou && aluno.isAtivo(), "professor nao desativa usuario");
 
+        testarRecusaDeExclusao(estrutura, curso);
+        testarTrocaDeSenha();
+        verificar(administradorNaoMexeNoConteudoPedagogico(), "RN01J: administrador nao altera conteudo de professor e aluno");
+        verificar(usuarioDesativadoNaoEntra(), "usuario desativado nao entra no sistema");
+    }
+
+    private static void testarRecusaDeExclusao(EstruturaAcademicaController estrutura, Curso curso) {
+        boolean recusou = false;
+        boolean negou = false;
         recusou = false;
         try {
             estrutura.removerCurso(admin, curso);
@@ -278,6 +280,10 @@ public class ControllersPorAtorTest {
         }
         verificar(negou, "professor nao remove curso");
 
+    }
+
+    private static void testarTrocaDeSenha() {
+        boolean recusou = false;
         recusou = false;
         try {
             new AutenticacaoController(banco).alterarMinhaSenha(aluno, "1234");
@@ -294,11 +300,9 @@ public class ControllersPorAtorTest {
         }
         verificar(recusou && aluno.autenticar("2026001", "1234"), "confirmacao diferente da nova senha e recusada e a senha nao muda");
 
-        verificar(administradorNaoMexeNoConteudoPedagogico(), "RN01J: administrador nao altera conteudo de professor e aluno");
-        verificar(usuarioDesativadoNaoEntra(), "usuario desativado nao entra no sistema");
     }
 
-    /** RN01J: o administrador nao registra nem troca feedback e nao apaga material ou mensagem de outros. */
+    // RN01J: administrador acompanha a disciplina e gerencia monitores, sem criar conteudo.
     private static boolean administradorNaoMexeNoConteudoPedagogico() {
         boolean negouFeedback = false;
         try {
@@ -327,7 +331,7 @@ public class ControllersPorAtorTest {
                 && negouMensagem && materia.getChatGeral().getMensagens().contains(mensagem);
     }
 
-    /** RN01J: aulas e grupos de estudo sao do professor da materia; o administrador e recusado antes do banco. */
+    // RN01J: administrador acompanha a disciplina e gerencia monitores, sem criar conteudo.
     private static boolean administradorNaoMexeNaMateria(AulaController aulas, GrupoEstudoController grupos) {
         int aulasAntes = materia.getAulas().size();
         int gruposAntes = materia.getGrupos().size();
@@ -351,10 +355,6 @@ public class ControllersPorAtorTest {
                 && materia.getAulas().size() == aulasAntes && materia.getGrupos().size() == gruposAntes;
     }
 
-    /**
-     * Enturmacao (RF05J): o administrador pode vincular monitores a materia. O monitor ja participa,
-     * entao a acao passa pela permissao e termina sem chegar ao banco; o aluno e recusado.
-     */
     private static boolean administradorCuidaDosMonitoresDaMateria() {
         MonitoresDaMateriaController monitores = new MonitoresDaMateriaController(banco);
         if (!materia.getMonitores().contains(monitor)) {

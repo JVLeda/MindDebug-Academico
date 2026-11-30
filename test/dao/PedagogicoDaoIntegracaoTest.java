@@ -20,11 +20,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Teste de integracao dos DAOs pedagogicos: aulas, feedbacks, materiais, chats, grupos,
- * pedidos de monitoria e horarios. Precisa do MySQL ativo. Usa o curso de sigla TESTE8
- * e usuarios com login TESTE8_, apagados no fim mesmo se o teste falhar.
- */
 public class PedagogicoDaoIntegracaoTest {
     private static final String SIGLA = "TESTE8";
     private static final String[] LOGINS = {"TESTE8_prof", "TESTE8_aluno1", "TESTE8_aluno2", "TESTE8_aluno3",
@@ -259,7 +254,6 @@ public class PedagogicoDaoIntegracaoTest {
         verificar(recusou, "aula com feedbacks nao e excluida");
     }
 
-    /** Apaga, na ordem das chaves estrangeiras, tudo o que o teste pode ter criado. */
     private static void limpar() {
         Monitor monitorDeTeste = null;
         for (Monitor candidato : usuarioDao.monitoresPorId().values()) {

@@ -2,10 +2,6 @@ package model;
 
 import java.util.ArrayList;
 
-/**
- * Confere os itens de menu de cada perfil (polimorfismo no lugar de testar o tipo na tela)
- * e os indicadores do dashboard, que sairam da tela para a Materia.
- */
 public class MenuEIndicadoresTest {
     public static void main(String[] args) {
         testarMenuDoAdministrador();

@@ -10,10 +10,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Gestao de Enturmacao (RF05J): quais alunos e monitores fazem parte da turma de cada disciplina.
- * O professor nao e enturmado aqui; ele e designado na Gestao de Disciplinas.
- */
 public class EnturmacaoController extends ControllerBase {
     private ParticipanteDao participanteDao = new ParticipanteDao();
 
@@ -21,7 +17,6 @@ public class EnturmacaoController extends ControllerBase {
         super(banco);
     }
 
-    /** Alunos e monitores ativos que podem entrar numa turma (o perfil decide, polimorfismo). */
     public ArrayList<Usuario> listarEnturmaveis() {
         ArrayList<Usuario> enturmaveis = new ArrayList<>();
         for (Usuario usuario : banco.getUsuarios()) {

@@ -12,10 +12,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import view.JanelaPrincipal;
 
-/**
- * Inicio do MindDebug. Carrega o banco, grava os dados de demonstracao se ele estiver vazio
- * e abre a janela principal. Se o banco nao estiver disponivel, mostra o motivo e um botao para fechar.
- */
 public class Main extends Application {
 
     public static void main(String[] args) {

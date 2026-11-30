@@ -20,10 +20,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Banco de questoes da disciplina, ligado a matriz ENADE (nova funcionalidade, modulo do Professor).
- * Toda questao tem competencia e objeto de conhecimento do mesmo componente; so a aprovada entra em simulado.
- */
 public class BancoDeQuestoesController extends ControllerBase {
     private ItemDao itemDao = new ItemDao();
 
@@ -39,12 +35,10 @@ public class BancoDeQuestoesController extends ControllerBase {
         return banco.getMatrizEnade().objetosDo(componente);
     }
 
-    /** Todos os objetos de conhecimento da matriz (formacao geral e componente especifico). */
     public ArrayList<ObjetoConhecimento> listarTodosOsObjetos() {
         return banco.getMatrizEnade().getObjetos();
     }
 
-    /** Questao objetiva com cinco alternativas (A a E), a justificativa de cada uma e o indice da correta (0 a 4). */
     public QuestaoObjetiva cadastrarObjetiva(Usuario usuarioLogado, Materia materia, CompetenciaEnade competencia,
             ObjetoConhecimento objeto, Dificuldade dificuldade, String textoBase, String enunciado, String fonte,
             String[] alternativas, String[] justificativas, int indiceCorreta) {
@@ -57,8 +51,8 @@ public class BancoDeQuestoesController extends ControllerBase {
         if (indiceCorreta < 0 || indiceCorreta >= QuestaoObjetiva.ALTERNATIVAS) {
             throw new DadoInvalidoException("Escolha a alternativa correta.");
         }
-        QuestaoObjetiva questao = new QuestaoObjetiva(usuarioLogado, competencia, objeto, dificuldade, textoOuVazio(textoBase),
-                validador.texto(enunciado, "Enunciado"), textoOuVazio(fonte));
+        QuestaoObjetiva questao = new QuestaoObjetiva(usuarioLogado, competencia, objeto, dificuldade, validador.textoOpcional(textoBase),
+                validador.texto(enunciado, "Enunciado"), validador.textoOpcional(fonte));
         for (int i = 0; i < QuestaoObjetiva.ALTERNATIVAS; i++) {
             char letra = (char) ('A' + i);
             questao.adicionarAlternativa(new AlternativaItem(letra, validador.texto(alternativas[i], "Alternativa " + letra),
@@ -74,13 +68,12 @@ public class BancoDeQuestoesController extends ControllerBase {
         exigirProfessorDaMateria(usuarioLogado, materia, "cadastrar questao");
         validarClassificacao(competencia, objeto, dificuldade);
         QuestaoDiscursiva questao = new QuestaoDiscursiva(usuarioLogado, competencia, objeto, dificuldade,
-                textoOuVazio(textoBase), validador.texto(enunciado, "Enunciado"), textoOuVazio(fonte));
+                validador.textoOpcional(textoBase), validador.texto(enunciado, "Enunciado"), validador.textoOpcional(fonte));
         itemDao.inserir(materia, questao);
         materia.getItens().add(questao);
         return questao;
     }
 
-    /** A questao e conferida (cinco alternativas, uma correta) antes de ser aprovada. */
     public void aprovar(Usuario usuarioLogado, Materia materia, ItemAvaliacao item) {
         exigirProfessorDaMateria(usuarioLogado, materia, "aprovar questao");
         exigirQuestaoDaMateria(materia, item);
@@ -93,7 +86,7 @@ public class BancoDeQuestoesController extends ControllerBase {
         }
     }
 
-    /** Questao que esta num simulado ja publicado continua aprovada. */
+    // Questao de simulado publicado nao pode voltar para rascunho.
     public void voltarParaRascunho(Usuario usuarioLogado, Materia materia, ItemAvaliacao item) {
         exigirProfessorDaMateria(usuarioLogado, materia, "voltar questao para rascunho");
         exigirQuestaoDaMateria(materia, item);
@@ -106,7 +99,7 @@ public class BancoDeQuestoesController extends ControllerBase {
         item.voltarParaRascunho();
     }
 
-    /** Questao que ja esta em algum simulado nao e excluida; o banco recusa. */
+    // Questao vinculada a simulado nao pode ser excluida.
     public void remover(Usuario usuarioLogado, Materia materia, ItemAvaliacao item) {
         exigirProfessorDaMateria(usuarioLogado, materia, "remover questao");
         exigirQuestaoDaMateria(materia, item);
@@ -130,12 +123,5 @@ public class BancoDeQuestoesController extends ControllerBase {
         if (item == null || !materia.getItens().contains(item)) {
             throw new DadoInvalidoException("Escolha uma questao do banco da disciplina.");
         }
-    }
-
-    private String textoOuVazio(String texto) {
-        if (texto == null) {
-            return "";
-        }
-        return texto.trim();
     }
 }

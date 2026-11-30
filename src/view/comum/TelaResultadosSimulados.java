@@ -23,11 +23,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Painel de resultados dos simulados (professor, monitores e administrador). So mostra numeros da turma:
- * participacao, media, acertos por objeto e por competencia, escolhas de cada alternativa, percepcao
- * (com 5 ou mais respostas) e a cobertura da matriz no banco de questoes.
- */
 public class TelaResultadosSimulados extends TelaBase {
     private ComboBox<Simulado> simulados;
     private FlowPane indicadores;
@@ -68,17 +63,7 @@ public class TelaResultadosSimulados extends TelaBase {
         VBox objetos = new VBox(10);
         objetos.getChildren().addAll(areaGrafico, porObjeto);
 
-        questoes = new ComboBox<>();
-        questoes.setPrefWidth(520);
-        questoes.setOnAction(new AcaoEscolherQuestaoDaDistribuicao(this));
-        alternativas = new TabelaSimples<>();
-        alternativas.adicionarColuna("Alternativa", "descricao");
-        alternativas.adicionarColuna("Escolhas", "respostas");
-        alternativas.adicionarColuna("Correta", "correta");
-        alternativas.setPrefHeight(190);
-        VBox distribuicao = new VBox(10);
-        distribuicao.getChildren().addAll(questoes, alternativas);
-
+        VBox distribuicao = montarDistribuicao();
         percepcao = new Label();
         percepcao.setWrapText(true);
 
@@ -92,32 +77,6 @@ public class TelaResultadosSimulados extends TelaBase {
         return conteudo;
     }
 
-    private TabelaSimples<LinhaIndicador> tabelaDeAcertos(String primeiraColuna) {
-        TabelaSimples<LinhaIndicador> tabela = new TabelaSimples<>();
-        tabela.adicionarColuna(primeiraColuna, "descricao");
-        tabela.adicionarColuna("Respostas", "respostas");
-        tabela.adicionarColuna("Acertos", "acertos");
-        tabela.adicionarColuna("% de acertos", "percentual");
-        tabela.setPrefHeight(200);
-        return tabela;
-    }
-
-    private TabelaSimples<LinhaIndicador> montarCobertura() {
-        TabelaSimples<LinhaIndicador> tabela = new TabelaSimples<>();
-        tabela.adicionarColuna("Objeto de conhecimento", "descricao");
-        tabela.adicionarColuna("Questoes aprovadas", "respostas");
-        tabela.adicionarColuna("Situacao", "cobertura");
-        tabela.setPrefHeight(240);
-        try {
-            tabela.setItens(linhas(getSistema().getResultadosSimulados().coberturaDaMatriz(getUsuarioLogado(),
-                    getMateriaAberta())));
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
-        return tabela;
-    }
-
-    /** Chamado ao trocar o simulado. */
     public void atualizar() {
         Simulado simulado = simulados.getValue();
         indicadores.getChildren().clear();
@@ -159,7 +118,6 @@ public class TelaResultadosSimulados extends TelaBase {
         atualizarDistribuicao();
     }
 
-    /** Chamado ao trocar a questao: quantos alunos escolheram cada alternativa. */
     public void atualizarDistribuicao() {
         ItemAvaliacao item = questoes.getValue();
         if (item == null) {
@@ -172,6 +130,31 @@ public class TelaResultadosSimulados extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private TabelaSimples<LinhaIndicador> tabelaDeAcertos(String primeiraColuna) {
+        TabelaSimples<LinhaIndicador> tabela = new TabelaSimples<>();
+        tabela.adicionarColuna(primeiraColuna, "descricao");
+        tabela.adicionarColuna("Respostas", "respostas");
+        tabela.adicionarColuna("Acertos", "acertos");
+        tabela.adicionarColuna("% de acertos", "percentual");
+        tabela.setPrefHeight(200);
+        return tabela;
+    }
+
+    private TabelaSimples<LinhaIndicador> montarCobertura() {
+        TabelaSimples<LinhaIndicador> tabela = new TabelaSimples<>();
+        tabela.adicionarColuna("Objeto de conhecimento", "descricao");
+        tabela.adicionarColuna("Questoes aprovadas", "respostas");
+        tabela.adicionarColuna("Situacao", "cobertura");
+        tabela.setPrefHeight(240);
+        try {
+            tabela.setItens(linhas(getSistema().getResultadosSimulados().coberturaDaMatriz(getUsuarioLogado(),
+                    getMateriaAberta())));
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+        return tabela;
     }
 
     private void mostrarPercepcao(Simulado simulado) {
@@ -212,5 +195,19 @@ public class TelaResultadosSimulados extends TelaBase {
             linhas.add(new LinhaIndicador(indicador));
         }
         return linhas;
+    }
+
+    private VBox montarDistribuicao() {
+        questoes = new ComboBox<>();
+        questoes.setPrefWidth(520);
+        questoes.setOnAction(new AcaoEscolherQuestaoDaDistribuicao(this));
+        alternativas = new TabelaSimples<>();
+        alternativas.adicionarColuna("Alternativa", "descricao");
+        alternativas.adicionarColuna("Escolhas", "respostas");
+        alternativas.adicionarColuna("Correta", "correta");
+        alternativas.setPrefHeight(190);
+        VBox distribuicao = new VBox(10);
+        distribuicao.getChildren().addAll(questoes, alternativas);
+        return distribuicao;
     }
 }

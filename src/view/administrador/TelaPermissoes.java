@@ -18,10 +18,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Gestao de Permissoes (RF05J): o administrador escolhe o perfil, marca as permissoes e salva.
- * A matriz so restringe o que cada perfil ja faz no sistema; marcar nao libera acao nova.
- */
 public class TelaPermissoes extends TelaBase {
     private ComboBox<Perfil> perfis;
     private CheckBox[] caixas = new CheckBox[Permissao.values().length];
@@ -68,13 +64,7 @@ public class TelaPermissoes extends TelaBase {
         VBox edicao = new VBox(12);
         edicao.getChildren().addAll(escolha, listaDeCaixas, botoes, explicacao);
 
-        matrizVigente = new TabelaSimples<>();
-        matrizVigente.adicionarColuna("Permissao", "permissao");
-        matrizVigente.adicionarColuna("Administrador", "administrador");
-        matrizVigente.adicionarColuna("Professor", "professor");
-        matrizVigente.adicionarColuna("Monitor", "monitor");
-        matrizVigente.adicionarColuna("Aluno", "aluno");
-
+        montarMatrizVigente();
         VBox conteudo = new VBox(16);
         conteudo.getChildren().addAll(cartao("Editar perfil", edicao), cartao("Matriz de permissoes vigente", matrizVigente));
         perfis.getSelectionModel().selectFirst();
@@ -82,7 +72,6 @@ public class TelaPermissoes extends TelaBase {
         return conteudo;
     }
 
-    /** Marca as caixas conforme a matriz vigente do perfil escolhido. */
     public void marcarCaixas() {
         MatrizPermissoes matriz = getSistema().getPermissoes().getMatrizVigente();
         Permissao[] permissoes = Permissao.values();
@@ -131,5 +120,14 @@ public class TelaPermissoes extends TelaBase {
         }
         matrizVigente.setItens(linhas);
         marcarCaixas();
+    }
+
+    private void montarMatrizVigente() {
+        matrizVigente = new TabelaSimples<>();
+        matrizVigente.adicionarColuna("Permissao", "permissao");
+        matrizVigente.adicionarColuna("Administrador", "administrador");
+        matrizVigente.adicionarColuna("Professor", "professor");
+        matrizVigente.adicionarColuna("Monitor", "monitor");
+        matrizVigente.adicionarColuna("Aluno", "aluno");
     }
 }

@@ -1,6 +1,5 @@
 package model;
 
-/** Criterios fixos da rubrica da questao discursiva; cada um recebe nota de 0 a 10. O codigo e o gravado no banco. */
 public enum CriterioRubrica {
     COMPREENSAO("COMPREENSAO", "Compreensao da situacao-problema"),
     DOMINIO_TECNICO("DOMINIO_TECNICO", "Dominio tecnico"),

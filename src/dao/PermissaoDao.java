@@ -10,13 +10,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * Acesso a matriz de permissoes (tabela perfis_permissoes). As permissoes em si sao fixas,
- * como os perfis; o que muda e quais permissoes cada perfil tem.
- */
 public class PermissaoDao extends AcessoBanco {
 
-    /** Monta a matriz com o que esta no banco. */
     public MatrizPermissoes carregarMatriz() {
         MatrizPermissoes matriz = new MatrizPermissoes();
         matriz.esvaziar();
@@ -37,7 +32,7 @@ public class PermissaoDao extends AcessoBanco {
             consulta.close();
             return matriz;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao carregar as permissoes: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao carregar as permissoes: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -54,7 +49,7 @@ public class PermissaoDao extends AcessoBanco {
                 inserir(conexao, perfil, permissao);
             }
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao conceder a permissao: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao conceder a permissao: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -70,16 +65,13 @@ public class PermissaoDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao revogar a permissao: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao revogar a permissao: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /**
-     * Regrava a matriz inteira numa transacao: apaga tudo e insere de novo.
-     * Se algum INSERT falhar, a matriz antiga continua no banco.
-     */
+    // A matriz anterior e preservada se a transacao falhar.
     public void salvarMatriz(MatrizPermissoes matriz) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -100,14 +92,10 @@ public class PermissaoDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao gravar as permissoes. Nada foi alterado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Volta a matriz do banco ao padrao do sistema (o mesmo de new MatrizPermissoes()). */
     public void restaurarPadrao() {
         salvarMatriz(new MatrizPermissoes());
     }

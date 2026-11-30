@@ -17,13 +17,8 @@ import model.Usuario;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * Plano de reforco (nova funcionalidade), modulo do Professor. O ciclo e:
- * simulado diagnostico, objeto com desempenho baixo, plano com aula de revisao e grupo de estudo,
- * simulado de reavaliacao e, no fim, o antes x depois no mesmo objeto.
- */
 public class PlanoReforcoController extends ControllerBase {
-    /** Abaixo deste percentual de acertos o objeto entra na lista de sugestoes de reforco. */
+
     public static final double META_DE_ACERTOS = 60;
 
     private PlanoReforcoDao planoReforcoDao = new PlanoReforcoDao();
@@ -32,7 +27,6 @@ public class PlanoReforcoController extends ControllerBase {
         super(banco);
     }
 
-    /** Objetos cobrados no simulado em que a media da turma ficou abaixo da meta. */
     public ArrayList<ObjetoConhecimento> listarObjetosAbaixoDaMeta(Simulado simulado) {
         ArrayList<ObjetoConhecimento> lista = new ArrayList<>();
         if (simulado == null) {
@@ -69,7 +63,6 @@ public class PlanoReforcoController extends ControllerBase {
         return plano;
     }
 
-    /** O plano termina com um simulado de reavaliacao que tambem cobra o objeto. */
     public void concluirPlano(Usuario usuarioLogado, Materia materia, PlanoReforco plano, Simulado reavaliacao) {
         exigirProfessorDaMateria(usuarioLogado, materia, "concluir plano de reforco");
         if (plano == null || !materia.getPlanos().contains(plano)) {
@@ -87,7 +80,6 @@ public class PlanoReforcoController extends ControllerBase {
         plano.concluir(reavaliacao, hoje);
     }
 
-    /** O professor, os monitores e o administrador acompanham os planos da disciplina. */
     public ArrayList<PlanoReforco> listarPlanos(Usuario usuarioLogado, Materia materia) {
         if (usuarioLogado == null || materia == null) {
             throw new DadoInvalidoException("Dados invalidos.");

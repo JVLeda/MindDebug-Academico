@@ -2,10 +2,6 @@ package view;
 
 import javafx.scene.control.Label;
 
-/**
- * Mensagem de sucesso, erro ou aviso no topo da tela (ES 5: o sistema sempre responde a acao).
- * Fica escondida enquanto nao ha mensagem.
- */
 public class BarraMensagem extends Label {
     private static final String SUCESSO = "mensagem-sucesso";
     private static final String ERRO = "mensagem-erro";

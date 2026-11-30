@@ -9,7 +9,6 @@ import model.Feedback;
 import model.Permissao;
 import model.Usuario;
 
-/** Feedback de entendimento da aula, modulo do Aluno. */
 public class FeedbackController extends ControllerBase {
     private FeedbackDao feedbackDao = new FeedbackDao();
 
@@ -17,7 +16,6 @@ public class FeedbackController extends ControllerBase {
         super(banco);
     }
 
-    /** Se o aluno ja avaliou a aula, a nota e o comentario sao trocados. */
     public void registrarFeedback(Usuario usuarioLogado, Aula aula, int nota, String comentario) {
         if (usuarioLogado == null || !usuarioLogado.podeRegistrarFeedback()
                 || !matrizPermite(usuarioLogado, Permissao.REGISTRAR_FEEDBACK)) {

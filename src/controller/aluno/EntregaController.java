@@ -16,10 +16,6 @@ import model.Usuario;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * Atividades do aluno (RF04 do Aluno): ver as atividades dos grupos de que participa e entregar
- * ate o prazo. A resposta pode ser trocada enquanto a entrega nao foi avaliada.
- */
 public class EntregaController extends ControllerBase {
     private AtividadeDao atividadeDao = new AtividadeDao();
 
@@ -27,7 +23,6 @@ public class EntregaController extends ControllerBase {
         super(banco);
     }
 
-    /** Grupos da disciplina em que o aluno esta, com as atividades de cada um. */
     public ArrayList<GrupoEstudo> listarMeusGrupos(Usuario usuarioLogado, Materia materia) {
         ArrayList<GrupoEstudo> grupos = new ArrayList<>();
         if (materia == null) {
@@ -76,7 +71,6 @@ public class EntregaController extends ControllerBase {
         return anterior;
     }
 
-    /** O aluno do grupo que e o usuario logado; null se ele nao esta no grupo. */
     private Estudante buscarAlunoDoGrupo(GrupoEstudo grupo, Usuario usuario) {
         for (Estudante estudante : grupo.getEstudantes()) {
             if (estudante.ehOMesmoUsuario(usuario)) {

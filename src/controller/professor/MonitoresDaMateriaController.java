@@ -8,7 +8,6 @@ import model.Materia;
 import model.Monitor;
 import model.Usuario;
 
-/** Monitores que atendem a disciplina, modulo do Professor. */
 public class MonitoresDaMateriaController extends ControllerBase {
     private ParticipanteDao participanteDao = new ParticipanteDao();
 

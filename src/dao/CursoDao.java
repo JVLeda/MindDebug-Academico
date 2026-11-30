@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.Curso;
 import model.NivelCurso;
@@ -12,22 +11,16 @@ import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 
-/**
- * Acesso a tabela cursos. As consultas devolvem so os dados do curso;
- * os periodos ficam com o PeriodoDao.
- */
 public class CursoDao extends AcessoBanco {
     private static final String CONSULTA =
             "SELECT id, nome, sigla, nivel, area, carga_horaria, coordenador FROM cursos ";
-
-    // ------------------------------------------------------------------ consultas
 
     public ArrayList<Curso> listar() {
         Connection conexao = abrirConexao();
         try {
             return listar(conexao);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar cursos: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar cursos: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -45,40 +38,18 @@ public class CursoDao extends AcessoBanco {
             }
             return encontrados.get(0);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar o curso: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar o curso: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao ao carregar tudo. */
     ArrayList<Curso> listar(Connection conexao) throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(CONSULTA + "ORDER BY id");
         ArrayList<Curso> cursos = lerCursos(consulta);
         consulta.close();
         return cursos;
     }
-
-    private ArrayList<Curso> lerCursos(PreparedStatement consulta) throws SQLException {
-        ArrayList<Curso> cursos = new ArrayList<>();
-        ResultSet resultado = consulta.executeQuery();
-        while (resultado.next()) {
-            Curso curso = new Curso(
-                    resultado.getString("nome"),
-                    resultado.getString("sigla"),
-                    resultado.getString("area"),
-                    resultado.getInt("carga_horaria"),
-                    resultado.getString("coordenador")
-            );
-            curso.setId(resultado.getInt("id"));
-            curso.setNivel(NivelCurso.buscarPorNome(resultado.getString("nivel")));
-            cursos.add(curso);
-        }
-        resultado.close();
-        return cursos;
-    }
-
-    // ------------------------------------------------------------------ gravacao
 
     public void inserir(Curso curso) {
         Connection conexao = abrirConexao();
@@ -98,16 +69,12 @@ public class CursoDao extends AcessoBanco {
             gravou = true;
             curso.setId(idGerado);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao cadastrar o curso. Nada foi gravado. Detalhe: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao cadastrar o curso. Nada foi gravado. Detalhe: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Usado pelo BancoDao, dentro da transacao dele, para regravar o curso com o id que ja tem. */
     void inserirComId(Connection conexao, Curso curso) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO cursos (id, nome, sigla, nivel, area, carga_horaria, coordenador) VALUES (?, ?, ?, ?, ?, ?, ?)");
@@ -132,16 +99,13 @@ public class CursoDao extends AcessoBanco {
                 throw new RegraDeNegocioException("Curso nao encontrado no banco.");
             }
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao atualizar o curso: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao atualizar o curso: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /**
-     * Curso com materias ou com alunos nao pode ser excluido.
-     * Os periodos vazios do curso sao apagados junto, na mesma transacao.
-     */
+    // Curso com materias ou alunos nao e excluido; periodos vazios saem junto.
     public void remover(Curso curso) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -173,16 +137,30 @@ public class CursoDao extends AcessoBanco {
         } catch (SQLIntegrityConstraintViolationException erro) {
             throw new RegraDeNegocioException("O curso tem registros ligados a ele e nao pode ser excluido.");
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao excluir o curso: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao excluir o curso: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    // ------------------------------------------------------------------ apoio
+    private ArrayList<Curso> lerCursos(PreparedStatement consulta) throws SQLException {
+        ArrayList<Curso> cursos = new ArrayList<>();
+        ResultSet resultado = consulta.executeQuery();
+        while (resultado.next()) {
+            Curso curso = new Curso(
+                    resultado.getString("nome"),
+                    resultado.getString("sigla"),
+                    resultado.getString("area"),
+                    resultado.getInt("carga_horaria"),
+                    resultado.getString("coordenador")
+            );
+            curso.setId(resultado.getInt("id"));
+            curso.setNivel(NivelCurso.buscarPorNome(resultado.getString("nivel")));
+            cursos.add(curso);
+        }
+        resultado.close();
+        return cursos;
+    }
 
     private void preencherCurso(PreparedStatement comando, int inicio, Curso curso) throws SQLException {
         comando.setString(inicio, curso.getNome());

@@ -3,9 +3,6 @@ package model;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-/**
- * Registro de uma acao administrativa: quem fez, quando e o que foi feito.
- */
 public class LogAuditoria extends Entidade {
     private Usuario usuario;
     private Date data;

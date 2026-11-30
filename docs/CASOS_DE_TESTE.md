@@ -1,317 +1,317 @@
 # Casos de teste
 
-Casos de teste no formato da aula 7 de Engenharia de Software: identificacao, nivel e tecnica, aspecto testado, entradas, saidas esperadas, ambiente, procedimento e dependencias, com cenario valido e invalido. Quase todos estao automatizados em classes da pasta `test`; a coluna "Automatizado em" indica a classe. O que depende da interface grafica e conferido pelo `docs/ROTEIRO_VALIDACAO_SISTEMA.md`.
+Casos de teste no formato da aula 7 de Engenharia de Software: identificação, nível e técnica, aspecto testado, entradas, saídas esperadas, ambiente, procedimento e dependências, com cenário válido e inválido. Quase todos estão automatizados em classes da pasta `test`; a coluna "Automatizado em" indica a classe. O que depende da interface gráfica é conferido pelo `docs/ROTEIRO_VALIDACAO_SISTEMA.md`.
 
-## Niveis e tecnicas
+## Níveis e técnicas
 
 - **Unidade:** classes do modelo e o `Validador`, sem banco (`test/model`, `test/util`, `test/excecao`).
-- **Integracao:** controller e DAO juntos, sem banco, com recusas que acontecem antes do DAO (`test/controller`), e com o MySQL real (`test/dao`, classes `...IntegracaoTest`), conferindo depois de carregar o banco de novo.
-- **Sistema e validacao:** o roteiro de validacao, seguido na interface com os usuarios de demonstracao.
-- **Caixa-preta:** particionamento de equivalencia e valor-limite nas entradas numericas e nos formatos (secao seguinte).
-- **Regressao:** a bateria inteira roda depois de cada alteracao; nenhuma fase foi commitada com teste falhando.
+- **Integração:** controller e DAO juntos, sem banco, com recusas que acontecem antes do DAO (`test/controller`), e com o MySQL real (`test/dao`, classes `...IntegracaoTest`), conferindo depois de carregar o banco de novo.
+- **Sistema e validação:** o roteiro de validação, seguido na interface com os usuários de demonstração.
+- **Caixa-preta:** particionamento de equivalência e valor-limite nas entradas numéricas e nos formatos (seção seguinte).
+- **Regressão:** executar toda a bateria depois de cada alteração.
 
 ## Ambientes
 
-| Codigo | Ambiente |
+| Código | Ambiente |
 | --- | --- |
 | A1 | JDK 22 ou mais novo, JavaFX SDK 24.0.2 e o projeto compilado (`docs/AMBIENTE_LOCAL.md`). Sem MySQL. |
-| A2 | A1 mais o MySQL ativo (`docker compose up -d`), com as tabelas na versao atual do esquema. Os testes criam os proprios dados (siglas e logins `TESTE...`) e apagam tudo no fim. |
-| A3 | A2 mais a aplicacao aberta com os dados de demonstracao (banco novo). |
+| A2 | A1 mais o MySQL ativo (`docker compose up -d`), com as tabelas na versão atual do esquema. Os testes criam os próprios dados (siglas e logins `TESTE...`) e apagam tudo no fim. |
+| A3 | A2 mais a aplicação aberta com os dados de demonstração (banco novo). |
 
-Cada classe de teste tem um `main`: roda com `java -cp "<classes>;src/lib/mysql-connector-j-9.3.0.jar" <pacote.Classe>`. Saida sem erro e codigo 0 significam que passou; um `AssertionError` com "FALHOU: ..." diz qual verificacao falhou.
+Cada classe de teste tem um `main`. Use os comandos de compilação e execução de `docs/AMBIENTE_LOCAL.md`, informando a classe de teste no lugar de `app.Main`. Saída sem erro e código 0 significam que passou; um `AssertionError` com "FALHOU: ..." diz qual verificação falhou.
 
-## Particionamento de equivalencia e valor-limite
+## Particionamento de equivalência e valor-limite
 
-| Entrada | Classe valida | Classes invalidas | Valores-limite testados | Automatizado em |
+| Entrada | Classe válida | Classes inválidas | Valores-limite testados | Automatizado em |
 | --- | --- | --- | --- | --- |
-| Nota do feedback e de cada criterio da rubrica | inteiro de 0 a 10 | menor que 0; maior que 10 | -1 (recusa), 0 (aceita), 10 (aceita), 11 (recusa) | `ValidadorTest`, `Fase5SemBancoTest` |
-| Carga horaria do curso e da disciplina | inteiro maior que 0 | 0; negativo; texto com letra; vazio | -1 e 0 (recusa), 1 (aceita) | `ValidadorTest` |
-| Media esperada da aula | decimal de 0 a 10 | menor que 0; maior que 10 | -0,1 (recusa), 0 e 10 (aceita), 10,1 (recusa) | `ValidadorTest` |
-| Semestre | 1 ou 2 | qualquer outro numero | 0 e 3 (recusa), 1 e 2 (aceita) | `ValidadorTest` |
-| Data | `dd/mm/aaaa` existente | dia ou mes sem zero, ano com 2 digitos, letras, data inexistente, vazio | 29/02/2028 (aceita, ano bissexto) | `ValidadorTest` |
-| Percepcao do simulado (dificuldade e preparo) | inteiro de 1 a 5 | menor que 1; maior que 5 | 0 (recusa), 1 e 5 (aceita), 6 (recusa) | `ValidadorTest`, `Fase5SemBancoTest` |
-| Alternativas da questao objetiva | cinco alternativas (A a E), uma correta | menos de cinco; nenhuma correta; duas corretas; fora de ordem | 2 alternativas (recusa); indice da correta -1 (recusa) | `Fase5SemBancoTest`, `ExcecoesTest` |
-| Percepcoes para mostrar o resumo | 5 ou mais | 0 a 4 | 4 (nao mostra), 5 (mostra) | `Fase5SemBancoTest` |
-| Acertos da turma no objeto (sugestao de reforco) | menor que 60% entra na sugestao | 60% ou mais nao entra; sem respostas nao entra | 60% (fica fora), 57% (entra), 0% (entra) | `Fase5SemBancoTest` |
+| Nota do feedback e de cada critério da rubrica | inteiro de 0 a 10 | menor que 0; maior que 10 | -1 (recusa), 0 (aceita), 10 (aceita), 11 (recusa) | `ValidadorTest`, `SimuladoEPlanoReforcoSemBancoTest` |
+| Carga horária do curso é da disciplina | inteiro maior que 0 | 0; negativo; texto com letra; vazio | -1 e 0 (recusa), 1 (aceita) | `ValidadorTest` |
+| Média esperada da aula | decimal de 0 a 10 | menor que 0; maior que 10 | -0,1 (recusa), 0 e 10 (aceita), 10,1 (recusa) | `ValidadorTest` |
+| Semestre | 1 ou 2 | qualquer outro número | 0 e 3 (recusa), 1 e 2 (aceita) | `ValidadorTest` |
+| Data | `dd/mm/aaaa` existente | dia ou mes sem zero, ano com 2 dígitos, letras, data inexistente, vazio | 29/02/2028 (aceita, ano bissexto) | `ValidadorTest` |
+| Percepção do simulado (dificuldade e preparo) | inteiro de 1 a 5 | menor que 1; maior que 5 | 0 (recusa), 1 e 5 (aceita), 6 (recusa) | `ValidadorTest`, `SimuladoEPlanoReforcoSemBancoTest` |
+| Alternativas da questão objetiva | cinco alternativas (A a E), uma correta | menos de cinco; nenhuma correta; duas corretas; fora de ordem | 2 alternativas (recusa); índice da correta -1 (recusa) | `SimuladoEPlanoReforcoSemBancoTest`, `ExcecoesTest` |
+| Percepções para mostrar o resumo | 5 ou mais | 0 a 4 | 4 (não mostra), 5 (mostra) | `SimuladoEPlanoReforcoSemBancoTest` |
+| Acertos da turma no objeto (sugestão de reforço) | menor que 60% entra na sugestão | 60% ou mais não entra; sem respostas não entra | 60% (fica fora), 57% (entra), 0% (entra) | `SimuladoEPlanoReforcoSemBancoTest` |
 
 ## Casos
 
-### CT-01 Login com usuario e senha
+### CT-01 Login com usuário e senha
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RF01H, RF1A, RN1A |
-| Nivel e tecnica | Integracao; caixa-preta |
-| Aspecto | O login identifica o usuario e recusa senha errada e conta desativada |
-| Entradas | Valido: login `prof` com a senha certa. Invalido: login `prof` com senha errada; conta desativada |
-| Saidas esperadas | Valido: devolve o professor. Invalido: `AcessoNegadoException` e a mensagem "Login ou senha invalidos." |
+| Nível e técnica | Integração; caixa-preta |
+| Aspecto | O login identifica o usuário e recusa senha errada e conta desativada |
+| Entradas | Válido: login `prof` com a senha certa. Inválido: login `prof` com senha errada; conta desativada |
+| Saídas esperadas | Válido: devolve o professor. Inválido: `AcessoNegadoException` e a mensagem `Login ou senha invalidos.` |
 | Ambiente | A1 (senha) e A2 (conta desativada) |
 | Procedimento | Chamar `AutenticacaoController.fazerLogin` com cada entrada |
-| Dependencias | Dados de demonstracao em memoria (`DadosDeTesteEmMemoria`) |
-| Automatizado em | `ControllersPorAtorTest`, `AceiteFase1IntegracaoTest` |
+| Dependências | Dados de demonstração em memória (`DadosDeTesteEmMemoria`) |
+| Automatizado em | `ControllersPorAtorTest`, `ContasEEstruturaIntegracaoTest` |
 
 ### CT-02 Troca de senha no primeiro acesso
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RN02J |
-| Nivel e tecnica | Integracao com banco; caixa-preta |
-| Aspecto | Conta criada pelo administrador exige troca de senha; a nova senha nao pode ser igual a atual |
-| Entradas | Valido: conta nova e senha nova diferente. Invalido: senha nova igual a atual; confirmacao diferente |
-| Saidas esperadas | Valido: troca gravada e a marca de troca obrigatoria some. Invalido: mensagem de recusa e a senha nao muda |
+| Nível e técnica | Integração com banco; caixa-preta |
+| Aspecto | Conta criada pelo administrador exige troca de senha; a nova senha não pode ser igual a atual |
+| Entradas | Válido: conta nova e senha nova diferente. Inválido: senha nova igual a atual; confirmação diferente |
+| Saídas esperadas | Válido: troca gravada e a marca de troca obrigatória some. Inválido: mensagem de recusa e a senha não muda |
 | Ambiente | A2 |
 | Procedimento | Criar a conta pelo `UsuarioController`, recarregar o banco e conferir a marca; tentar as trocas pelo `AutenticacaoController` |
-| Dependencias | CT-01 |
-| Automatizado em | `AceiteFase1IntegracaoTest`, `AceiteFase3IntegracaoTest`, `ControllersPorAtorTest` |
+| Dependências | CT-01 |
+| Automatizado em | `ContasEEstruturaIntegracaoTest`, `AdministradorIntegracaoTest`, `ControllersPorAtorTest` |
 
-### CT-03 E-mail e login unicos
+### CT-03 E-mail e login únicos
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RN02J, ES 2 |
-| Nivel e tecnica | Integracao com banco; particionamento (e-mail novo x repetido) |
-| Aspecto | Nao existem duas contas com o mesmo e-mail ou login |
-| Entradas | Valido: e-mail novo. Invalido: e-mail ja cadastrado |
-| Saidas esperadas | Valido: conta gravada. Invalido: recusa com mensagem; nenhuma conta nova no banco |
+| Nível e técnica | Integração com banco; particionamento (e-mail novo x repetido) |
+| Aspecto | Não existem duas contas com o mesmo e-mail ou login |
+| Entradas | Válido: e-mail novo. Inválido: e-mail já cadastrado |
+| Saídas esperadas | Válido: conta gravada. Inválido: recusa com mensagem; nenhuma conta nova no banco |
 | Ambiente | A2 |
 | Procedimento | Cadastrar duas contas com o mesmo e-mail e contar as contas no banco |
-| Dependencias | Restricao `UNIQUE` da tabela `usuarios` |
-| Automatizado em | `AceiteFase1IntegracaoTest`, `UsuarioDaoIntegracaoTest` |
+| Dependências | Restrição `UNIQUE` da tabela `usuarios` |
+| Automatizado em | `ContasEEstruturaIntegracaoTest`, `UsuarioDaoIntegracaoTest` |
 
-### CT-04 Curso com disciplinas nao e excluido
+### CT-04 Curso com disciplinas não é excluído
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RF04J, ES 2 |
-| Nivel e tecnica | Integracao com banco; cenario valido e invalido |
-| Aspecto | A exclusao de curso respeita as disciplinas ligadas a ele |
-| Entradas | Valido: curso sem disciplinas. Invalido: curso com uma disciplina |
-| Saidas esperadas | Valido: curso apagado. Invalido: `RegraDeNegocioException` e o curso continua no banco |
+| Nível e técnica | Integração com banco; cenário válido e inválido |
+| Aspecto | A exclusão de curso respeita as disciplinas ligadas a ele |
+| Entradas | Válido: curso sem disciplinas. Inválido: curso com uma disciplina |
+| Saídas esperadas | Válido: curso apagado. Inválido: `RegraDeNegocioException` e o curso continua no banco |
 | Ambiente | A2 |
-| Procedimento | Criar o curso, o periodo e a disciplina; tentar excluir; apagar a disciplina e excluir de novo |
-| Dependencias | Chaves estrangeiras de `periodos` e `materias` |
-| Automatizado em | `AceiteFase1IntegracaoTest`, `EstruturaAcademicaDaoIntegracaoTest` |
+| Procedimento | Criar o curso, o período e a disciplina; tentar excluir; apagar a disciplina e excluir de novo |
+| Dependências | Chaves estrangeiras de `periodos` e `materias` |
+| Automatizado em | `ContasEEstruturaIntegracaoTest`, `EstruturaAcademicaDaoIntegracaoTest` |
 
-### CT-05 Administrador nao altera conteudo pedagogico
+### CT-05 Administrador não altera conteúdo pedagógico
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RN01J, RN2A |
-| Nivel e tecnica | Integracao sem banco; cenario invalido |
-| Aspecto | O administrador nao registra feedback, nao apaga material nem mensagem de outra pessoa e nao cria aula, grupo, questao, simulado ou plano |
-| Entradas | Usuario `admin` chamando cada acao do professor e do aluno |
-| Saidas esperadas | `AcessoNegadoException` em todas; nada muda em memoria; o DAO nao e chamado |
+| Nível e técnica | Integração sem banco; cenário inválido |
+| Aspecto | O administrador não registra feedback, não apaga material nem mensagem de outra pessoa e não cria aula, grupo, questão, simulado ou plano |
+| Entradas | Usuário `admin` chamando cada ação do professor e do aluno |
+| Saídas esperadas | `AcessoNegadoException` em todas; nada muda em memória; o DAO não é chamado |
 | Ambiente | A1 |
 | Procedimento | Chamar os controllers com o administrador e conferir a recusa e os dados |
-| Dependencias | `DadosDeTesteEmMemoria` (ids afastados: se o DAO fosse chamado, o banco recusaria) |
-| Automatizado em | `ControllersPorAtorTest`, `Fase4SemBancoTest`, `Fase5SemBancoTest` |
+| Dependências | `DadosDeTesteEmMemoria` (ids afastados: se o DAO fosse chamado, o banco recusaria) |
+| Automatizado em | `ControllersPorAtorTest`, `ProfessorAlunoMonitorSemBancoTest`, `SimuladoEPlanoReforcoSemBancoTest` |
 
-### CT-06 Matriz de permissoes so restringe
+### CT-06 Matriz de permissões só restringe
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RF05J |
-| Nivel e tecnica | Integracao sem banco e com banco |
-| Aspecto | Desmarcar uma permissao bloqueia a acao; marcar nao da a um perfil o que ele nao pode fazer |
-| Entradas | Valido: tirar `CADASTRAR_MONITOR` e `MODERAR_CONTEUDO` do professor. Invalido: dar `GERENCIAR_MATERIA` ao aluno; tirar `GERENCIAR_ESTRUTURA` do administrador |
-| Saidas esperadas | O professor sem a permissao e recusado; o aluno com a permissao a mais continua sem gerenciar a materia; a permissao de gestao do administrador nao e tirada |
+| Nível e técnica | Integração sem banco e com banco |
+| Aspecto | Desmarcar uma permissão bloqueia a ação; marcar não da a um perfil o que ele não pode fazer |
+| Entradas | Válido: tirar `CADASTRAR_MONITOR` e `MODERAR_CONTEUDO` do professor. Inválido: dar `GERENCIAR_MATERIA` ao aluno; tirar `GERENCIAR_ESTRUTURA` do administrador |
+| Saídas esperadas | O professor sem a permissão é recusado; o aluno com a permissão a mais continua sem gerenciar a matéria; a permissão de gestão do administrador não é tirada |
 | Ambiente | A1 e A2 |
-| Procedimento | Alterar a matriz pelo `PermissaoController` e tentar as acoes; no banco, gravar e recarregar a matriz |
-| Dependencias | Tabelas `perfis_permissoes` e `permissoes` |
+| Procedimento | Alterar a matriz pelo `PermissaoController` e tentar as ações; no banco, gravar e recarregar a matriz |
+| Dependências | Tabelas `perfis_permissoes` e `permissoes` |
 | Automatizado em | `AdministradorSemBancoTest`, `PermissoesEAuditoriaDaoIntegracaoTest` |
 
 ### CT-07 Feedback de entendimento
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RF01 (Y), RN3A |
-| Nivel e tecnica | Unidade e integracao; valor-limite |
-| Aspecto | O aluno registra uma nota de 0 a 10 por aula; uma nova nota substitui a anterior; so a media da turma e mostrada |
-| Entradas | Valido: notas 0, 5 e 10; segunda nota na mesma aula. Invalido: -1 e 11 |
-| Saidas esperadas | Valido: um feedback por aluno na aula, com a ultima nota. Invalido: "Nota deve estar entre 0 e 10." |
+| Nível e técnica | Unidade e integração; valor-limite |
+| Aspecto | O aluno registra uma nota de 0 a 10 por aula; uma nova nota substitui a anterior; só a média da turma é mostrada |
+| Entradas | Válido: notas 0, 5 e 10; segunda nota na mesma aula. Inválido: -1 e 11 |
+| Saídas esperadas | Válido: um feedback por aluno na aula, com a ultima nota. Inválido: `Nota deve estar entre 0 e 10.` |
 | Ambiente | A1 e A2 |
 | Procedimento | Registrar pelo `FeedbackController`; recarregar o banco e conferir a nota |
-| Dependencias | Aluno matriculado na disciplina |
-| Automatizado em | `ValidadorTest`, `AulaIntervencaoPedagogicaTest`, `AceiteFase4IntegracaoTest` |
+| Dependências | Aluno matriculado na disciplina |
+| Automatizado em | `ValidadorTest`, `AulaIntervencaoPedagogicaTest`, `ProfessorAlunoMonitorIntegracaoTest` |
 
-### CT-08 Alerta de aula abaixo da media esperada
+### CT-08 Alerta de aula abaixo da média esperada
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RF3A |
-| Nivel e tecnica | Unidade; valor-limite em torno da media esperada |
-| Aspecto | A aula com media abaixo da esperada entra no alerta; o status e Critico, Regular, Satisfatorio ou Sem dados |
-| Entradas | Media esperada 8 com medias da turma 8, 7, 5 e 4; medias esperadas 10, 2 e 0 nos extremos; aula sem feedback |
-| Saidas esperadas | 8: Satisfatorio, sem alerta. 7 e 5: Regular, com alerta (5 e o limite: tres pontos abaixo da esperada). 4: Critico. Sem feedback: Sem dados, sem alerta |
+| Nível e técnica | Unidade; valor-limite em torno da média esperada |
+| Aspecto | A aula com média abaixo da esperada entra no alerta; o status e Crítico, Regular, Satisfatório ou Sem dados |
+| Entradas | Média esperada 8 com médias da turma 8, 7, 5 e 4; médias esperadas 10, 2 e 0 nos extremos; aula sem feedback |
+| Saídas esperadas | 8: Satisfatório, sem alerta. 7 e 5: Regular, com alerta (5 e o limite: três pontos abaixo da esperada). 4: Crítico. Sem feedback: Sem dados, sem alerta |
 | Ambiente | A1 |
 | Procedimento | Montar a aula com os feedbacks e ler `getStatusAula()` e `precisaAcaoDeReforco()` |
-| Dependencias | `Aula.FAIXA_REGULAR` = 3 |
-| Automatizado em | `AulaStatusTest`, `AulaIntervencaoPedagogicaTest`, `AceiteFase4IntegracaoTest` |
+| Dependências | `Aula.FAIXA_REGULAR` = 3 |
+| Automatizado em | `AulaStatusTest`, `AulaIntervencaoPedagogicaTest`, `ProfessorAlunoMonitorIntegracaoTest` |
 
-### CT-09 Monitores e horarios
+### CT-09 Monitores e horários
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RF4A, RF05H |
-| Nivel e tecnica | Integracao sem banco; cenario valido e invalido |
-| Aspecto | O mesmo monitor nao entra duas vezes na disciplina; horarios do mesmo monitor nao se sobrepoem |
-| Entradas | Valido: terca 08:00 a 10:00. Invalido: o mesmo monitor de novo; terca 09:00 a 11:00; horario que termina antes de comecar |
-| Saidas esperadas | Valido: o horario aparece na disciplina e para o monitor. Invalido: `RegraDeNegocioException` ou `DadoInvalidoException` |
+| Nível e técnica | Integração sem banco; cenário válido e inválido |
+| Aspecto | O mesmo monitor não entra duas vezes na disciplina; horários do mesmo monitor não se sobrepoem |
+| Entradas | Válido: terca 08:00 a 10:00. Inválido: o mesmo monitor de novo; terca 09:00 a 11:00; horário que termina antes de começar |
+| Saídas esperadas | Válido: o horário aparece na disciplina e para o monitor. Inválido: `RegraDeNegocioException` ou `DadoInvalidoException` |
 | Ambiente | A1 |
 | Procedimento | Chamar `MonitoresDaMateriaController` e `HorarioMonitorController` |
-| Dependencias | Monitor enturmado na disciplina |
-| Automatizado em | `Fase4SemBancoTest`, `HorarioMonitorTest` |
+| Dependências | Monitor enturmado na disciplina |
+| Automatizado em | `ProfessorAlunoMonitorSemBancoTest`, `HorarioMonitorTest` |
 
 ### CT-10 Atividades dos grupos
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RF6A, RF04 (Y) |
-| Nivel e tecnica | Integracao com banco |
-| Aspecto | O aluno entrega e pode trocar a entrega ate ela ser avaliada; o grupo com atividade nao e excluido |
-| Entradas | Valido: duas entregas antes da avaliacao. Invalido: entrega depois da nota; excluir o grupo |
-| Saidas esperadas | Valido: fica a ultima entrega, depois avaliada com nota 9. Invalido: recusa; grupo continua |
+| Nível e técnica | Integração com banco |
+| Aspecto | O aluno entrega e pode trocar a entrega até ela ser avaliada; o grupo com atividade não é excluído |
+| Entradas | Válido: duas entregas antes da avaliação. Inválido: entrega depois da nota; excluir o grupo |
+| Saídas esperadas | Válido: fica a ultima entrega, depois avaliada com nota 9. Inválido: recusa; grupo continua |
 | Ambiente | A2 |
 | Procedimento | Seguir o aceite da fase 4 e recarregar o banco |
-| Dependencias | Grupo com o aluno |
-| Automatizado em | `AceiteFase4IntegracaoTest`, `Fase4SemBancoTest` |
+| Dependências | Grupo com o aluno |
+| Automatizado em | `ProfessorAlunoMonitorIntegracaoTest`, `ProfessorAlunoMonitorSemBancoTest` |
 
-### CT-11 Banco de questoes
+### CT-11 Banco de questões
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | NF02 |
-| Nivel e tecnica | Unidade e integracao; particionamento e valor-limite nas alternativas |
-| Aspecto | A questao e classificada pela matriz e so e aprovada completa; questao usada em simulado nao e excluida |
-| Entradas | Valido: objetiva com 5 alternativas e a C correta; discursiva com enunciado completo. Invalido: 2 alternativas; sem correta; competencia de um componente e objeto de outro; sem dificuldade; enunciado curto |
-| Saidas esperadas | Valido: questao gravada em rascunho e depois aprovada. Invalido: recusa com mensagem, nada gravado |
+| Nível e técnica | Unidade e integração; particionamento e valor-limite nas alternativas |
+| Aspecto | A questão e classificada pela matriz e só e aprovada completa; questão usada em simulado não é excluída |
+| Entradas | Válido: objetiva com 5 alternativas e a C correta; discursiva com enunciado completo. Inválido: 2 alternativas; sem correta; competência de um componente e objeto de outro; sem dificuldade; enunciado curto |
+| Saídas esperadas | Válido: questão gravada em rascunho e depois aprovada. Inválido: recusa com mensagem, nada gravado |
 | Ambiente | A1 e A2 |
-| Procedimento | Chamar o `BancoDeQuestoesController`; no banco, tentar excluir a questao que esta num simulado |
-| Dependencias | Matriz ENADE cadastrada (NF01) |
-| Automatizado em | `Fase5SemBancoTest`, `ExcecoesTest`, `AceiteFase5IntegracaoTest` |
+| Procedimento | Chamar o `BancoDeQuestoesController`; no banco, tentar excluir a questão que está num simulado |
+| Dependências | Matriz ENADE cadastrada (NF01) |
+| Automatizado em | `SimuladoEPlanoReforcoSemBancoTest`, `ExcecoesTest`, `SimuladoEPlanoReforcoIntegracaoTest` |
 
 ### CT-12 Simulado publicado fica fixo
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | NF03 |
-| Nivel e tecnica | Unidade e integracao; cenario valido e invalido |
-| Aspecto | So questao aprovada entra; simulado vazio nao e publicado; publicado nao muda questoes nem finalidade |
-| Entradas | Valido: duas questoes aprovadas e publicar. Invalido: questao em rascunho; publicar vazio; retirar questao depois de publicar |
-| Saidas esperadas | Valido: situacao Publicado. Invalido: `RegraDeNegocioException`; o simulado nao muda |
+| Nível e técnica | Unidade e integração; cenário válido e inválido |
+| Aspecto | Só questão aprovada entra; simulado vazio não é publicado; publicado não muda questões nem finalidade |
+| Entradas | Válido: duas questões aprovadas e publicar. Inválido: questão em rascunho; publicar vazio; retirar questão depois de publicar |
+| Saídas esperadas | Válido: situação Publicado. Inválido: `RegraDeNegocioException`; o simulado não muda |
 | Ambiente | A1 e A2 |
 | Procedimento | Chamar o `SimuladoController` |
-| Dependencias | CT-11 |
-| Automatizado em | `Fase5SemBancoTest`, `AceiteFase5IntegracaoTest` |
+| Dependências | CT-11 |
+| Automatizado em | `SimuladoEPlanoReforcoSemBancoTest`, `SimuladoEPlanoReforcoIntegracaoTest` |
 
 ### CT-13 Resposta do aluno ao simulado
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | NF04, RN3A |
-| Nivel e tecnica | Integracao sem banco e com banco |
-| Aspecto | Cada resposta e gravada na hora e pode ser trocada ate finalizar; o relatorio e so do aluno |
-| Entradas | Valido: marcar A, trocar para B, responder a discursiva, finalizar. Invalido: responder depois de finalizar; responder pela participacao de outro; alternativa de outra questao; texto numa objetiva; simulado em rascunho; professor respondendo |
-| Saidas esperadas | Valido: fica a B; relatorio com 0% e as justificativas. Invalido: recusa e nenhuma resposta muda |
+| Nível e técnica | Integração sem banco e com banco |
+| Aspecto | Cada resposta é gravada na hora e pode ser trocada até finalizar; o relatório e só do aluno |
+| Entradas | Válido: marcar A, trocar para B, responder a discursiva, finalizar. Inválido: responder depois de finalizar; responder pela participação de outro; alternativa de outra questão; texto numa objetiva; simulado em rascunho; professor respondendo |
+| Saídas esperadas | Válido: fica a B; relatório com 0% e as justificativas. Inválido: recusa e nenhuma resposta muda |
 | Ambiente | A1 e A2 |
 | Procedimento | Chamar o `SimuladoAlunoController`; recarregar o banco e conferir as respostas |
-| Dependencias | CT-12; aluno matriculado |
-| Automatizado em | `Fase5SemBancoTest`, `AceiteFase5IntegracaoTest` |
+| Dependências | CT-12; aluno matriculado |
+| Automatizado em | `SimuladoEPlanoReforcoSemBancoTest`, `SimuladoEPlanoReforcoIntegracaoTest` |
 
-### CT-14 Correcao da discursiva pela rubrica
+### CT-14 Correção da discursiva pela rubrica
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | NF05 |
-| Nivel e tecnica | Integracao; valor-limite |
-| Aspecto | Os quatro criterios recebem nota de 0 a 10; a nota da questao e a media; so se corrige resposta de quem finalizou |
-| Entradas | Valido: 8, 6, 6 e 8. Invalido: um criterio com 11; um criterio faltando; resposta de quem nao finalizou |
-| Saidas esperadas | Valido: nota 7 e o comentario gravados. Invalido: `DadoInvalidoException`; a resposta continua sem correcao |
+| Nível e técnica | Integração; valor-limite |
+| Aspecto | Os quatro critérios recebem nota de 0 a 10; a nota da questão e a média; só se corrige resposta de quem finalizou |
+| Entradas | Válido: 8, 6, 6 e 8. Inválido: um critério com 11; um critério faltando; resposta de quem não finalizou |
+| Saídas esperadas | Válido: nota 7 e o comentario gravados. Inválido: `DadoInvalidoException`; a resposta continua sem correção |
 | Ambiente | A1 e A2 |
 | Procedimento | Chamar `SimuladoController.corrigirDiscursiva` |
-| Dependencias | CT-13 |
-| Automatizado em | `Fase5SemBancoTest`, `AceiteFase5IntegracaoTest` |
+| Dependências | CT-13 |
+| Automatizado em | `SimuladoEPlanoReforcoSemBancoTest`, `SimuladoEPlanoReforcoIntegracaoTest` |
 
-### CT-15 Painel de resultados e percepcao
+### CT-15 Painel de resultados e percepção
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | NF06, NF07, RN3A |
-| Nivel e tecnica | Integracao com banco (consultas agregadas); valor-limite na percepcao |
-| Aspecto | O painel mostra so numeros da turma; quem ve: professor, monitores e administrador |
-| Entradas | Uma resposta errada (B) na questao com a C correta; uma percepcao. Invalido: o aluno abrindo o painel |
-| Saidas esperadas | Por objeto: 1 resposta e 0 acertos. Distribuicao: A com 0 escolhas, B com 1, C marcada correta. Cobertura: 32 objetos, 31 sem questao. Percepcao escondida com menos de 5 respostas. Aluno: `AcessoNegadoException` |
+| Nível e técnica | Integração com banco (consultas agregadas); valor-limite na percepção |
+| Aspecto | O painel mostra só números da turma; quem vê: professor, monitores e administrador |
+| Entradas | Uma resposta errada (B) na questão com a C correta; uma percepção. Inválido: o aluno abrindo o painel |
+| Saídas esperadas | Por objeto: 1 resposta e 0 acertos. Distribuição: A com 0 escolhas, B com 1, C marcada correta. Cobertura: 32 objetos, 31 sem questão. Percepção escondida com menos de 5 respostas. Aluno: `AcessoNegadoException` |
 | Ambiente | A2 |
 | Procedimento | Chamar o `ResultadosSimuladoController` com o monitor e com o aluno |
-| Dependencias | CT-13 |
-| Automatizado em | `AceiteFase5IntegracaoTest`, `Fase5SemBancoTest` |
+| Dependências | CT-13 |
+| Automatizado em | `SimuladoEPlanoReforcoIntegracaoTest`, `SimuladoEPlanoReforcoSemBancoTest` |
 
-### CT-16 Ciclo do plano de reforco
+### CT-16 Ciclo do plano de reforço
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | NF08, NF09, NF10 |
-| Nivel e tecnica | Integracao com banco; valor-limite na meta de 60% |
-| Aspecto | O objeto abaixo da meta e sugerido; o plano liga aula e grupo; a reavaliacao mede o antes x depois |
-| Entradas | Diagnostico com 0% no objeto; reavaliacao com 100%. Invalido: diagnostico em rascunho; diagnostico sem questao do objeto; segundo plano aberto para o mesmo objeto; reavaliacao igual ao diagnostico; aula de outra disciplina |
-| Saidas esperadas | Plano concluido com antes 0%, depois 100% e ganho de 100 pontos; painel do administrador com o plano concluido. Invalido: `RegraDeNegocioException` e o plano nao muda |
+| Nível e técnica | Integração com banco; valor-limite na meta de 60% |
+| Aspecto | O objeto abaixo da meta e sugerido; o plano liga aula e grupo; a reavaliação mede o antes x depois |
+| Entradas | Diagnóstico com 0% no objeto; reavaliação com 100%. Inválido: diagnóstico em rascunho; diagnóstico sem questão do objeto; segundo plano aberto para o mesmo objeto; reavaliação igual ao diagnóstico; aula de outra disciplina |
+| Saídas esperadas | Plano concluído com antes 0%, depois 100% e ganho de 100 pontos; painel do administrador com o plano concluído. Inválido: `RegraDeNegocioException` e o plano não muda |
 | Ambiente | A1 e A2 |
 | Procedimento | Chamar o `PlanoReforcoController` depois dos casos CT-11 a CT-14; recarregar o banco |
-| Dependencias | CT-11 a CT-14 |
-| Automatizado em | `Fase5SemBancoTest`, `AceiteFase5IntegracaoTest` |
+| Dependências | CT-11 a CT-14 |
+| Automatizado em | `SimuladoEPlanoReforcoSemBancoTest`, `SimuladoEPlanoReforcoIntegracaoTest` |
 
 ### CT-17 Esquema e script do banco
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
-| Requisito | ES 2 (persistencia), NF01 |
-| Nivel e tecnica | Unidade |
-| Aspecto | O script `src/MindDebugBD.sql` tem o mesmo esquema do codigo; as restricoes e os dados fixos estao la |
+| Requisito | ES 2 (persistência), NF01 |
+| Nível e técnica | Unidade |
+| Aspecto | O script `src/MindDebugBD.sql` tem o mesmo esquema do código; as restrições e os dados fixos estão lá |
 | Entradas | `EsquemaBanco` e o script |
-| Saidas esperadas | 40 tabelas; mesmas colunas e restricoes; 3 fontes, 8 competencias e 32 objetos da matriz |
+| Saídas esperadas | 40 tabelas; mesmas colunas e restrições; 3 fontes, 8 competências e 32 objetos da matriz |
 | Ambiente | A1 |
 | Procedimento | Comparar o texto do script com os comandos do esquema |
-| Dependencias | Nenhuma |
+| Dependências | Nenhuma |
 | Automatizado em | `ScriptBancoTest`, `EsquemaBancoTest` |
 
-### CT-18 Dados de demonstracao
+### CT-18 Dados de demonstração
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
-| Requisito | Fase 6 (demonstracao) |
-| Nivel e tecnica | Unidade e sistema |
-| Aspecto | O banco novo abre com tudo o que a apresentacao precisa |
+| Requisito | Fase 6 (demonstração) |
+| Nível e técnica | Unidade e sistema |
+| Aspecto | O banco novo abre com tudo o que a apresentação precisa |
 | Entradas | Banco vazio |
-| Saidas esperadas | 9 usuarios (administrador, professor, monitor e 6 alunos); grade de 10 periodos e 56 disciplinas; Algoritmos e Programacao, Banco de Dados e Engenharia de Software com aulas; uma aula critica ("Chaves e restricoes"); simulado diagnostico de Banco de Dados respondido pelos 6 alunos, com 6 percepcoes e o objeto "Bancos de dados" abaixo de 60% |
-| Ambiente | A1 (montagem em memoria) e A3 (primeira abertura) |
+| Saídas esperadas | 9 usuários (administrador, professor, monitor e 6 alunos); grade de 10 períodos e 56 disciplinas; Algoritmos e Programação, Banco de Dados e Engenharia de Software com aulas; uma aula crítica (`Chaves e restricoes`); simulado diagnóstico de Banco de Dados respondido pelos 6 alunos, com 6 percepções e o objeto `Bancos de dados` abaixo de 60% |
+| Ambiente | A1 (montagem em memória) e A3 (primeira abertura) |
 | Procedimento | Montar com `DadosIniciais.montar`; num banco novo, abrir o sistema e conferir as telas |
-| Dependencias | Matriz ENADE no banco (o simulado so e gravado com ela) |
+| Dependências | Matriz ENADE no banco (o simulado só é gravado com ela) |
 | Automatizado em | `DadosIniciaisTest`; abertura conferida pelo roteiro |
 
-### CT-19 Persistencia ao fechar e abrir
+### CT-19 Persistência ao fechar e abrir
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | RNF1A |
-| Nivel e tecnica | Integracao com banco; regressao |
-| Aspecto | Toda operacao e gravada na hora; ao carregar o banco de novo, os dados voltam iguais |
-| Entradas | As acoes de cada aceite |
-| Saidas esperadas | Os mesmos dados depois de `BancoDao.carregar()` |
+| Nível e técnica | Integração com banco; regressão |
+| Aspecto | Toda operação é gravada na hora; ao carregar o banco de novo, os dados voltam iguais |
+| Entradas | As ações de cada aceite |
+| Saídas esperadas | Os mesmos dados depois de `BancoDao.carregar()` |
 | Ambiente | A2 |
 | Procedimento | Cada aceite termina recarregando o banco e conferindo |
-| Dependencias | MySQL ativo |
-| Automatizado em | `AceiteFase1IntegracaoTest`, `AceiteFase3IntegracaoTest`, `AceiteFase4IntegracaoTest`, `AceiteFase5IntegracaoTest`, `PersistenciaIntegracaoTest` |
+| Dependências | MySQL ativo |
+| Automatizado em | `ContasEEstruturaIntegracaoTest`, `AdministradorIntegracaoTest`, `ProfessorAlunoMonitorIntegracaoTest`, `SimuladoEPlanoReforcoIntegracaoTest`, `PersistenciaIntegracaoTest` |
 
-### CT-20 Validacao do sistema pelos atores
+### CT-20 Validação do sistema pelos atores
 
-| Campo | Conteudo |
+| Campo | Conteúdo |
 | --- | --- |
 | Requisito | Todos |
-| Nivel e tecnica | Sistema e validacao |
+| Nível e técnica | Sistema e validação |
 | Aspecto | Cada ator consegue fazer a sua parte na interface, do login ao antes x depois |
-| Entradas | Os usuarios de demonstracao |
-| Saidas esperadas | Os criterios de aceitacao do roteiro |
+| Entradas | Os usuários de demonstração |
+| Saídas esperadas | Os critérios de aceitação do roteiro |
 | Ambiente | A3 |
 | Procedimento | Seguir `docs/ROTEIRO_VALIDACAO_SISTEMA.md` |
-| Dependencias | CT-18 |
+| Dependências | CT-18 |
 | Automatizado em | Manual |

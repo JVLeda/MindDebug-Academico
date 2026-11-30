@@ -10,11 +10,6 @@ import model.Mensagem;
 import model.Periodo;
 import model.Usuario;
 
-/**
- * Monta os dados de demonstracao so em memoria, para os testes que nao usam o MySQL.
- * Os ids sao afastados dos ids do banco real: se uma regra deixar de recusar e a acao chegar
- * ao DAO, o banco nao encontra a linha (ou recusa a chave estrangeira) e nada de verdade e alterado.
- */
 public class DadosDeTesteEmMemoria {
     private static final int DISTANCIA = 900000;
 

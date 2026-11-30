@@ -2,9 +2,7 @@ package model;
 
 import java.util.ArrayList;
 
-/**
- * Professor. A matricula herdada de Usuario guarda a matricula SIAPE.
- */
+// A matricula herdada de Usuario representa o SIAPE.
 public class Professor extends Usuario implements Moderador {
     private String titulacao = "";
     private String areaAtuacao = "";

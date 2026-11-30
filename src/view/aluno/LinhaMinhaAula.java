@@ -4,7 +4,6 @@ import model.Aula;
 import model.Feedback;
 import model.Usuario;
 
-/** Uma linha do acompanhamento do aluno: a aula, a nota que ele deu e a media da turma (nunca a de outro aluno). */
 public class LinhaMinhaAula {
     private Aula aula;
     private Usuario aluno;

@@ -32,11 +32,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Cria as tabelas que faltam, carrega todos os dados do MindDebug ao abrir o sistema
- * e grava os dados iniciais na primeira vez. Depois disso, cada operacao e gravada
- * pelo DAO da tabela, chamado pelo controller.
- */
 public class BancoDao extends AcessoBanco {
 
     private HashMap<Integer, Estudante> estudantesPorId = new HashMap<>();
@@ -68,8 +63,6 @@ public class BancoDao extends AcessoBanco {
                 + "(veja docs/AMBIENTE_LOCAL.md).";
     }
 
-    // ------------------------------------------------------------------ carregar
-
     public BancoDados carregar() {
         Connection conexao = abrirConexao();
         try {
@@ -99,13 +92,49 @@ public class BancoDao extends AcessoBanco {
 
             return banco;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao carregar os dados: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao carregar os dados: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Matriz ENADE, ligacoes das aulas com a matriz, banco de questoes, simulados e planos de reforco. */
+    public void gravarDadosIniciais(BancoDados banco) {
+        Connection conexao = abrirConexao();
+        boolean gravou = false;
+        try {
+            criarTabelas(conexao);
+            if (contarLinhas(conexao, "usuarios") > 0) {
+                throw new RegraDeNegocioException("O banco ja tem dados; os dados iniciais nao foram gravados.");
+            }
+            conexao.setAutoCommit(false);
+
+            separarUsuariosPorPerfil(banco);
+            ArrayList<Materia> materias = listarMaterias(banco);
+            ArrayList<Aula> aulas = listarAulas(materias);
+
+            salvarCursos(conexao, banco);
+            salvarUsuarios(conexao, banco);
+            salvarPeriodos(conexao, banco);
+            salvarMaterias(conexao, banco);
+            salvarParticipantes(conexao, materias);
+            salvarAulas(conexao, materias);
+            salvarHorariosMonitor(conexao, materias);
+            salvarFeedbacks(conexao, aulas);
+            salvarMateriais(conexao, materias);
+            salvarGrupos(conexao, materias);
+            salvarChats(conexao, materias);
+            salvarPedidosMonitoria(conexao, materias);
+
+            conexao.commit();
+            gravou = true;
+        } catch (SQLException erro) {
+            throw new PersistenciaException("Erro ao gravar os dados iniciais. Nada foi gravado. Detalhe: "
+                    + erro.getMessage());
+        } finally {
+            encerrarTransacao(conexao, gravou);
+        }
+    }
+
     private void carregarSimuladosEReforco(Connection conexao, BancoDados banco, HashMap<Integer, Materia> materias,
             HashMap<Integer, Usuario> usuarios, HashMap<Integer, Aula> aulas, HashMap<Integer, GrupoEstudo> grupos)
             throws SQLException {
@@ -188,53 +217,6 @@ public class BancoDao extends AcessoBanco {
         participanteDao.listar(conexao, materias, usuarios);
     }
 
-    // ------------------------------------------------------------------ dados iniciais
-
-    /**
-     * Grava, numa transacao, todos os dados de um BancoDados montado em memoria, com os ids que ja tem.
-     * So serve para os dados iniciais: com usuarios no banco, nada e gravado. Depois disso,
-     * cada operacao grava pelo seu DAO.
-     */
-    public void gravarDadosIniciais(BancoDados banco) {
-        Connection conexao = abrirConexao();
-        boolean gravou = false;
-        try {
-            criarTabelas(conexao);
-            if (contarLinhas(conexao, "usuarios") > 0) {
-                throw new RegraDeNegocioException("O banco ja tem dados; os dados iniciais nao foram gravados.");
-            }
-            conexao.setAutoCommit(false);
-
-            separarUsuariosPorPerfil(banco);
-            ArrayList<Materia> materias = listarMaterias(banco);
-            ArrayList<Aula> aulas = listarAulas(materias);
-
-            salvarCursos(conexao, banco);
-            salvarUsuarios(conexao, banco);
-            salvarPeriodos(conexao, banco);
-            salvarMaterias(conexao, banco);
-            salvarParticipantes(conexao, materias);
-            salvarAulas(conexao, materias);
-            salvarHorariosMonitor(conexao, materias);
-            salvarFeedbacks(conexao, aulas);
-            salvarMateriais(conexao, materias);
-            salvarGrupos(conexao, materias);
-            salvarChats(conexao, materias);
-            salvarPedidosMonitoria(conexao, materias);
-
-            conexao.commit();
-            gravou = true;
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao gravar os dados iniciais. Nada foi gravado. Detalhe: "
-                    + erro.getMessage());
-        } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
-        }
-    }
-
     private void salvarCursos(Connection conexao, BancoDados banco) throws SQLException {
         for (Curso curso : banco.getCursos()) {
             cursoDao.inserirComId(conexao, curso);
@@ -265,8 +247,7 @@ public class BancoDao extends AcessoBanco {
         }
     }
 
-    // O professor da materia ja fica em materias.professor_id; aqui entram alunos e monitores.
-    /** So alunos e monitores; o professor fica em materias.professor_id. */
+    // O professor fica em materias.professor_id; participantes guarda alunos e monitores.
     private void salvarParticipantes(Connection conexao, ArrayList<Materia> materias) throws SQLException {
         for (Materia materia : materias) {
             for (Estudante estudante : materia.getEstudantes()) {
@@ -334,8 +315,6 @@ public class BancoDao extends AcessoBanco {
         }
     }
 
-    // ------------------------------------------------------------------ esquema
-
     private void criarTabelas(Connection conexao) throws SQLException {
         if (existeTabela(conexao, "usuarios") && !existeTabela(conexao, "perfis")) {
             throw new PersistenciaException(mensagemDeEsquemaAntigo());
@@ -372,7 +351,7 @@ public class BancoDao extends AcessoBanco {
         return existe;
     }
 
-    /** Banco criado antes da tabela versao_esquema conta como versao 1. */
+    // Banco sem versao_esquema e considerado versao 1.
     private int lerVersaoDoEsquema(Connection conexao) throws SQLException {
         if (!existeTabela(conexao, "versao_esquema")) {
             return 1;
@@ -412,8 +391,6 @@ public class BancoDao extends AcessoBanco {
             conexao.setAutoCommit(true);
         }
     }
-
-    // ------------------------------------------------------------------ apoio
 
     private ArrayList<Materia> listarMaterias(BancoDados banco) {
         ArrayList<Materia> materias = new ArrayList<>();

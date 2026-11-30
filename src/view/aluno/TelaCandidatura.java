@@ -13,10 +13,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Candidatura a monitoria (RF03): o aluno explica por que quer ser monitor da disciplina e acompanha
- * a resposta do professor. Uma candidatura pendente por vez.
- */
 public class TelaCandidatura extends TelaBase {
     private TextArea motivacao;
     private TabelaSimples<LinhaMinhaCandidatura> minhas;

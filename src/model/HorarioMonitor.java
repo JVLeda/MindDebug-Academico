@@ -3,10 +3,6 @@ package model;
 import excecao.DadoInvalidoException;
 import util.Validador;
 
-/**
- * Horario em que um monitor atende uma materia.
- * As horas ficam no formato HH:mm, por exemplo 14:00.
- */
 public class HorarioMonitor extends Entidade {
     private Materia materia;
     private DiaSemana dia;

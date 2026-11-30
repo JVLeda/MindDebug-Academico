@@ -17,10 +17,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Horarios designados dos monitores na disciplina (RF05H): o professor da disciplina ou o
- * administrador designa dia e hora; horarios do mesmo monitor nao se sobrepoem.
- */
 public class TelaHorariosDosMonitores extends TelaBase {
     private TabelaSimples<LinhaHorario> horarios;
     private ComboBox<Monitor> monitor;

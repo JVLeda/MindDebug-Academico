@@ -2,10 +2,6 @@ package model;
 
 import java.util.Date;
 
-/**
- * Documento oficial de onde vem a matriz (portaria do MEC ou do Inep). Guarda o endereco, a situacao
- * e quando e como foi conferido, para que nenhum dado da matriz pareca mais oficial do que e.
- */
 public class FonteNormativa extends Entidade {
     private String titulo;
     private String url;

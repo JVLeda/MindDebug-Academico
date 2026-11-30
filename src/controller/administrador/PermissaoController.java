@@ -11,11 +11,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Gestao de Permissoes (RF05J). A matriz so restringe: tirar uma permissao bloqueia a acao mesmo que
- * o perfil possa faze-la pelo codigo; marcar uma permissao que o perfil nao tem no codigo nao libera nada.
- * A mudanca e gravada inteira numa transacao e so depois passa a valer em memoria.
- */
 public class PermissaoController extends ControllerBase {
     private PermissaoDao permissaoDao = new PermissaoDao();
 

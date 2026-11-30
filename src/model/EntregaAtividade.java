@@ -2,7 +2,7 @@ package model;
 
 import java.util.Date;
 
-/** Entrega de um aluno para uma atividade. Depois de avaliada, a entrega nao muda mais. */
+// Depois de avaliada, a entrega nao pode ser alterada.
 public class EntregaAtividade extends Entidade {
     private Estudante estudante;
     private String resposta;
@@ -17,7 +17,6 @@ public class EntregaAtividade extends Entidade {
         this.dataEntrega = dataEntrega;
     }
 
-    /** Nova versao da resposta, enquanto a entrega ainda nao foi avaliada. */
     public void substituirResposta(String novaResposta, Date data) {
         this.resposta = novaResposta;
         this.dataEntrega = data;

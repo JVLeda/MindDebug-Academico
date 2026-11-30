@@ -6,12 +6,6 @@ import model.Permissao;
 
 import java.util.ArrayList;
 
-/**
- * Esquema do banco do MindDebug.
- * As tabelas estao na ordem de criacao: cada uma so referencia tabelas que vem antes dela.
- * A coluna id das tabelas de dados usa AUTO_INCREMENT; perfis e permissoes tem ids fixos,
- * iguais aos codigos dos enums Perfil e Permissao.
- */
 public final class EsquemaBanco {
     private static final String[][] TABELAS = {
         {"versao_esquema", "CREATE TABLE versao_esquema (versao INT PRIMARY KEY)"},
@@ -56,17 +50,14 @@ public final class EsquemaBanco {
         {"planos_reforco", "CREATE TABLE planos_reforco (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, objeto_id INT NOT NULL, aula_id INT, grupo_id INT, diagnostico_id INT NOT NULL, reavaliacao_id INT, descricao VARCHAR(500) NOT NULL, concluido BOOLEAN NOT NULL DEFAULT FALSE, data_abertura DATE NOT NULL, data_conclusao DATE, CHECK (concluido = FALSE OR (reavaliacao_id IS NOT NULL AND data_conclusao IS NOT NULL)), FOREIGN KEY (materia_id) REFERENCES materias(id), FOREIGN KEY (objeto_id) REFERENCES objetos_conhecimento(id), FOREIGN KEY (aula_id) REFERENCES aulas(id), FOREIGN KEY (grupo_id) REFERENCES grupos_estudo(id), FOREIGN KEY (diagnostico_id) REFERENCES simulados(id), FOREIGN KEY (reavaliacao_id) REFERENCES simulados(id))"},
     };
 
-    /** Versao do esquema. Ao mudar uma tabela que ja existe, aumente o numero: o sistema avisa quem tem o banco antigo. */
     public static final int VERSAO = 3;
 
-    /** Edicao do ENADE da matriz cadastrada. */
     public static final int EDICAO_ENADE = 2026;
 
     private static final String DATA_VERIFICACAO = "2026-11-18";
     private static final String NAO_CONFERIDO = "Existencia conferida em 18/11/2026 na pagina de legislacao do Inep; "
             + "o conteudo nao foi conferido no Diario Oficial.";
 
-    /** Fontes da matriz: id, titulo, endereco, situacao e observacao. */
     private static final String[][] FONTES = {
         {"1", "Portaria MEC n. 276/2026 (areas do Enade 2026)", "https://mecnormas.mec.gov.br/pesquisa/detalhar/9174",
             "Vigente", "Conferida em 18/11/2026: Engenharia de Computacao e a area 31 dos bacharelados."},
@@ -76,7 +67,6 @@ public final class EsquemaBanco {
             "https://www.in.gov.br/web/dou/-/portaria-n-161-de-14-de-abril-de-2026-699947779", "Rascunho", NAO_CONFERIDO}
     };
 
-    /** Competencias: codigo, componente, descricao e id da fonte. */
     private static final String[][] COMPETENCIAS = {
         {"FG1", "Formacao Geral", "Interpretar, produzir e compartilhar conteudos de maneira etica e efetiva", "2"},
         {"FG2", "Formacao Geral", "Compreender perspectivas diferentes", "2"},
@@ -90,7 +80,6 @@ public final class EsquemaBanco {
             + "considerando criterios tecnicos, economicos, sociais, normativos, de seguranca e de viabilidade", "3"}
     };
 
-    /** Temas da Formacao Geral (fonte 2), na ordem da matriz. */
     private static final String[] TEMAS_FORMACAO_GERAL = {
         "Etica, democracia, cidadania e direitos humanos", "Estado, sociedade e trabalho",
         "Educacao e desenvolvimento humano e social", "Mudancas climaticas e questoes socioambientais",
@@ -99,7 +88,6 @@ public final class EsquemaBanco {
         "Territorios, sociodiversidade e diversidade cultural", "Acessibilidade e inclusao social", "Saude e bem-estar"
     };
 
-    /** Objetos de conhecimento de Engenharia de Computacao (fonte 3), na ordem da matriz. */
     private static final String[] OBJETOS_ENGENHARIA = {
         "Matematica e estatistica", "Fisica e ciencia dos materiais", "Matematica discreta e teoria dos grafos",
         "Pesquisa operacional e otimizacao", "Algoritmos, programacao e estruturas de dados",
@@ -130,10 +118,6 @@ public final class EsquemaBanco {
         return comandos;
     }
 
-    /**
-     * Dados que o sistema precisa para funcionar: os perfis, as permissoes, as permissoes padrao de cada perfil,
-     * a matriz ENADE (fontes, competencias e objetos de conhecimento) e a versao do esquema.
-     */
     public static String[] comandosDeDadosFixos() {
         ArrayList<String> comandos = new ArrayList<>();
 
@@ -160,7 +144,6 @@ public final class EsquemaBanco {
         return comandos.toArray(new String[0]);
     }
 
-    /** Fontes, competencias e objetos de conhecimento da matriz ENADE de Engenharia de Computacao. */
     private static void adicionarMatrizEnade(ArrayList<String> comandos) {
         for (String[] fonte : FONTES) {
             comandos.add("INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao) VALUES ("

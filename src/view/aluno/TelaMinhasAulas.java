@@ -10,10 +10,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Acompanhamento das aulas pelo aluno (ES 2): conteudo de cada aula, a nota que ele deu e a media da turma.
- * O aluno nunca ve a nota individual de outro aluno (RN3A).
- */
 public class TelaMinhasAulas extends TelaBase {
 
     public TelaMinhasAulas(JanelaPrincipal janela) {

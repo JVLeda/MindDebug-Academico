@@ -29,27 +29,16 @@ import model.Participacao;
 import model.Periodo;
 import model.Professor;
 import model.QuestaoDiscursiva;
-import model.QuestaoObjetiva;
 import model.Simulado;
 import model.Usuario;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Dados de demonstracao gravados na primeira vez que o sistema abre, com o banco vazio:
- * um administrador, um professor, um monitor e seis alunos; o curso de Engenharia da Computacao com a
- * grade dos dez modulos; tres disciplinas com aulas e feedbacks (uma aula critica), materiais, mensagens,
- * um grupo de estudo e um horario do monitor. A base e montada em memoria e gravada numa unica transacao.
- *
- * Depois, o simulado ENADE de demonstracao e gravado pelos mesmos controllers das telas: questoes aprovadas,
- * um simulado diagnostico publicado e respondido pelos seis alunos, com percepcao. O plano de reforco
- * fica para a apresentacao: o professor abre o plano, aplica a reavaliacao e mostra o antes x depois.
- */
 public class DadosIniciais {
     public static final String SENHA_DEMONSTRACAO = "1234";
 
-    /** Alternativa escolhida por cada aluno (linhas) em cada questao objetiva do diagnostico (colunas). */
+    // Linhas representam alunos; colunas representam questoes do diagnostico.
     private static final int[][] RESPOSTAS_DO_DIAGNOSTICO = {
         {2, 1, 0, 0, 2},
         {0, 1, 0, 0, 2},
@@ -66,12 +55,11 @@ public class DadosIniciais {
         "A estrangeira garante que o pedido tem um cliente que existe.",
         "Nao lembro a diferenca."
     };
-    /** Percepcao de cada aluno: dificuldade (1 a 5), tempo suficiente (1 = sim) e preparo (1 a 5). */
+    // Colunas: dificuldade (1 a 5), tempo suficiente (1 = sim) e preparo (1 a 5).
     private static final int[][] PERCEPCOES = {
         {3, 1, 4}, {4, 1, 3}, {4, 0, 2}, {5, 0, 1}, {3, 1, 3}, {4, 1, 2}
     };
 
-    /** Monta e grava os dados se o banco ainda nao tiver usuarios. Devolve verdadeiro se gravou. */
     public boolean gravarSeVazio(BancoDados banco) {
         if (!banco.getUsuarios().isEmpty()) {
             return false;
@@ -82,7 +70,6 @@ public class DadosIniciais {
         return true;
     }
 
-    /** So monta os objetos em memoria, com ids gerados pelo BancoDados. */
     public void montar(BancoDados banco) {
         Administrador administrador = new Administrador("Administrador do Sistema", "admin", "admin@minddebug.edu.br",
                 SENHA_DEMONSTRACAO);
@@ -117,6 +104,51 @@ public class DadosIniciais {
         montarGrade(banco, curso, professor);
     }
 
+    public void gravarSimuladoDeDemonstracao(BancoDados banco) {
+        if (banco.getMatrizEnade().getObjetos().isEmpty()) {
+            return;
+        }
+        Usuario professor = banco.buscarUsuarioPorLogin("prof");
+        Materia materia = buscarMateria(banco, "Banco de Dados");
+        CompetenciaEnade competenciaEspecifica = banco.getMatrizEnade().competenciasDo(ComponenteEnade.ESPECIFICO).get(0);
+        CompetenciaEnade competenciaGeral = banco.getMatrizEnade().competenciasDo(ComponenteEnade.FORMACAO_GERAL).get(0);
+        ObjetoConhecimento bancos = buscarObjeto(banco, ComponenteEnade.ESPECIFICO, 9);
+        ObjetoConhecimento engenharia = buscarObjeto(banco, ComponenteEnade.ESPECIFICO, 7);
+        ObjetoConhecimento algoritmos = buscarObjeto(banco, ComponenteEnade.ESPECIFICO, 5);
+        ObjetoConhecimento etica = buscarObjeto(banco, ComponenteEnade.FORMACAO_GERAL, 1);
+
+        AulaController aulas = new AulaController(banco);
+        aulas.vincularObjeto(professor, materia, materia.getAulas().get(1), bancos);
+        aulas.vincularObjeto(professor, materia, materia.getAulas().get(2), bancos);
+
+        BancoDeQuestoesController questoes = new BancoDeQuestoesController(banco);
+        ArrayList<ItemAvaliacao> objetivas = new ArrayList<>();
+        cadastrarObjetivasDeBanco(questoes, professor, materia, competenciaEspecifica, bancos, objetivas);
+        cadastrarOutrasObjetivas(questoes, professor, materia, competenciaEspecifica, competenciaGeral,
+                engenharia, etica, objetivas);
+        QuestaoDiscursiva discursiva = questoes.cadastrarDiscursiva(professor, materia, competenciaEspecifica, bancos,
+                Dificuldade.DIFICIL, "", "Explique a diferenca entre chave primaria e chave estrangeira, com um exemplo de"
+                        + " duas tabelas.", "Questao autoral");
+        questoes.cadastrarDiscursiva(professor, materia, competenciaEspecifica, algoritmos, Dificuldade.MEDIO, "",
+                "Descreva quando usar uma lista encadeada em vez de um vetor.", "Questao em revisao");
+        for (ItemAvaliacao item : objetivas) {
+            questoes.aprovar(professor, materia, item);
+        }
+        questoes.aprovar(professor, materia, discursiva);
+
+        SimuladoController simulados = new SimuladoController(banco);
+        Simulado diagnostico = simulados.criarSimulado(professor, materia, "Diagnostico de Banco de Dados",
+                FinalidadeSimulado.DIAGNOSTICO);
+        for (ItemAvaliacao item : objetivas) {
+            simulados.adicionarQuestao(professor, materia, diagnostico, item);
+        }
+        simulados.adicionarQuestao(professor, materia, diagnostico, discursiva);
+        simulados.publicar(professor, materia, diagnostico);
+
+        responderDiagnostico(banco, materia, diagnostico, objetivas, discursiva);
+        corrigirAsPrimeiras(banco, professor, materia, diagnostico, discursiva);
+    }
+
     private Periodo novoPeriodo(BancoDados banco, Curso curso, int numero, String nome) {
         Periodo periodo = new Periodo(numero, nome);
         periodo.setId(banco.gerarId());
@@ -124,7 +156,6 @@ public class DadosIniciais {
         return periodo;
     }
 
-    /** A disciplina ja vem com o monitor e os primeiros alunos da lista. */
     private Materia novaMateria(BancoDados banco, Periodo periodo, String nome, Professor professor, Monitor monitor,
             ArrayList<Estudante> alunos, int quantidadeDeAlunos) {
         Materia materia = new Materia(nome, professor);
@@ -144,7 +175,6 @@ public class DadosIniciais {
         return aula;
     }
 
-    /** Uma nota de feedback por aluno, na ordem da lista; o comentario vai so no primeiro. */
     private void registrarFeedbacks(Aula aula, ArrayList<Estudante> alunos, int[] notas, String comentario) {
         for (int i = 0; i < notas.length; i++) {
             String texto = "";
@@ -175,7 +205,7 @@ public class DadosIniciais {
         mensagemEquipe.setId(banco.gerarId());
     }
 
-    /** A aula de chaves fica critica (media 3,5 com esperada 7): e o ponto de partida do plano de reforco. */
+    // A media 3,5, abaixo da esperada 7, permite demonstrar o reforco.
     private void montarBancoDeDados(BancoDados banco, Professor professor, Monitor monitor, Materia materia,
             ArrayList<Estudante> alunos) {
         Aula modelagem = novaAula(banco, materia, "Modelo entidade-relacionamento", "17/03/2026", "Entidades, atributos e relacionamentos");
@@ -201,95 +231,6 @@ public class DadosIniciais {
         registrarFeedbacks(requisitos, alunos, new int[] {9, 8, 8}, "");
     }
 
-    // ------------------------------------------------------------------ simulado ENADE de demonstracao
-
-    /**
-     * Grava o simulado de demonstracao pelos controllers, como se o professor e os alunos usassem as telas.
-     * Sem a matriz ENADE carregada do banco (por exemplo, nos testes sem MySQL), nao faz nada.
-     */
-    public void gravarSimuladoDeDemonstracao(BancoDados banco) {
-        if (banco.getMatrizEnade().getObjetos().isEmpty()) {
-            return;
-        }
-        Usuario professor = banco.buscarUsuarioPorLogin("prof");
-        Materia materia = buscarMateria(banco, "Banco de Dados");
-        CompetenciaEnade competenciaEspecifica = banco.getMatrizEnade().competenciasDo(ComponenteEnade.ESPECIFICO).get(0);
-        CompetenciaEnade competenciaGeral = banco.getMatrizEnade().competenciasDo(ComponenteEnade.FORMACAO_GERAL).get(0);
-        ObjetoConhecimento bancos = buscarObjeto(banco, ComponenteEnade.ESPECIFICO, 9);
-        ObjetoConhecimento engenharia = buscarObjeto(banco, ComponenteEnade.ESPECIFICO, 7);
-        ObjetoConhecimento algoritmos = buscarObjeto(banco, ComponenteEnade.ESPECIFICO, 5);
-        ObjetoConhecimento etica = buscarObjeto(banco, ComponenteEnade.FORMACAO_GERAL, 1);
-
-        AulaController aulas = new AulaController(banco);
-        aulas.vincularObjeto(professor, materia, materia.getAulas().get(1), bancos);
-        aulas.vincularObjeto(professor, materia, materia.getAulas().get(2), bancos);
-
-        BancoDeQuestoesController questoes = new BancoDeQuestoesController(banco);
-        ArrayList<ItemAvaliacao> objetivas = new ArrayList<>();
-        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, bancos, Dificuldade.MEDIO,
-                "Um sistema de vendas guarda clientes e pedidos em duas tabelas.",
-                "Qual restricao garante que todo pedido pertence a um cliente cadastrado?", "Questao autoral",
-                new String[] {"PRIMARY KEY na tabela de pedidos", "UNIQUE no nome do cliente",
-                    "FOREIGN KEY de pedidos.cliente_id para clientes.id", "CHECK no valor do pedido",
-                    "DEFAULT na data do pedido"},
-                new String[] {"A chave primaria identifica o pedido, mas nao liga ao cliente.",
-                    "UNIQUE impede nomes repetidos, mas nao cria ligacao entre tabelas.",
-                    "A chave estrangeira so aceita um cliente que existe.",
-                    "CHECK restringe os valores da propria coluna.", "DEFAULT so preenche um valor ausente."}, 2));
-        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, bancos, Dificuldade.FACIL, "",
-                "Qual comando apaga linhas de uma tabela sem apagar a tabela?", "Questao autoral",
-                new String[] {"DROP TABLE", "DELETE FROM", "ALTER TABLE", "CREATE TABLE", "UPDATE"},
-                new String[] {"DROP TABLE apaga a tabela inteira.", "DELETE FROM remove as linhas escolhidas.",
-                    "ALTER TABLE muda a estrutura da tabela.", "CREATE TABLE cria uma tabela nova.",
-                    "UPDATE muda valores, nao remove linhas."}, 1));
-        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, bancos, Dificuldade.DIFICIL, "",
-                "Para listar cada curso com a quantidade de disciplinas, incluindo os cursos sem disciplina, usa-se:",
-                "Questao autoral",
-                new String[] {"INNER JOIN com COUNT(*)", "LEFT JOIN com COUNT(d.id) e GROUP BY",
-                    "WHERE sem GROUP BY", "ORDER BY pela quantidade", "SELECT DISTINCT dos cursos"},
-                new String[] {"O INNER JOIN deixa de fora os cursos sem disciplina.",
-                    "O LEFT JOIN mantem todos os cursos e COUNT(d.id) conta zero para os vazios.",
-                    "Sem GROUP BY nao ha contagem por curso.", "ORDER BY so ordena, nao conta.",
-                    "DISTINCT tira repeticoes, mas nao conta."}, 1));
-        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, engenharia, Dificuldade.MEDIO, "",
-                "Qual artefato descreve o que o sistema deve fazer, sem dizer como sera feito?", "Questao autoral",
-                new String[] {"Requisitos funcionais", "Diagrama de classes", "Codigo-fonte", "Caso de teste",
-                    "Manual de instalacao"},
-                new String[] {"O requisito funcional diz o que o sistema faz.",
-                    "O diagrama de classes ja mostra como o sistema e organizado.", "O codigo e o como, nao o que.",
-                    "O caso de teste verifica um requisito, nao o define.", "O manual explica a instalacao."}, 0));
-        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaGeral, etica, Dificuldade.FACIL,
-                "Uma equipe vai publicar os dados de uma pesquisa feita com estudantes.",
-                "O que deve ser preservado na publicacao?", "Questao autoral",
-                new String[] {"Apenas o lucro do projeto", "Apenas o prazo de entrega",
-                    "A privacidade de quem participou da pesquisa", "A velocidade do sistema", "O custo do servidor"},
-                new String[] {"O lucro nao justifica expor pessoas.", "O prazo nao justifica expor pessoas.",
-                    "Os participantes nao podem ser identificados.", "Nao e uma questao etica.",
-                    "Nao e uma questao etica."}, 2));
-        QuestaoDiscursiva discursiva = questoes.cadastrarDiscursiva(professor, materia, competenciaEspecifica, bancos,
-                Dificuldade.DIFICIL, "", "Explique a diferenca entre chave primaria e chave estrangeira, com um exemplo de"
-                        + " duas tabelas.", "Questao autoral");
-        questoes.cadastrarDiscursiva(professor, materia, competenciaEspecifica, algoritmos, Dificuldade.MEDIO, "",
-                "Descreva quando usar uma lista encadeada em vez de um vetor.", "Questao em revisao");
-        for (ItemAvaliacao item : objetivas) {
-            questoes.aprovar(professor, materia, item);
-        }
-        questoes.aprovar(professor, materia, discursiva);
-
-        SimuladoController simulados = new SimuladoController(banco);
-        Simulado diagnostico = simulados.criarSimulado(professor, materia, "Diagnostico de Banco de Dados",
-                FinalidadeSimulado.DIAGNOSTICO);
-        for (ItemAvaliacao item : objetivas) {
-            simulados.adicionarQuestao(professor, materia, diagnostico, item);
-        }
-        simulados.adicionarQuestao(professor, materia, diagnostico, discursiva);
-        simulados.publicar(professor, materia, diagnostico);
-
-        responderDiagnostico(banco, materia, diagnostico, objetivas, discursiva);
-        corrigirAsPrimeiras(banco, professor, materia, diagnostico, discursiva);
-    }
-
-    /** Cada aluno responde, finaliza e manda a percepcao; a turma fica abaixo de 60% em Bancos de dados. */
     private void responderDiagnostico(BancoDados banco, Materia materia, Simulado diagnostico,
             ArrayList<ItemAvaliacao> objetivas, QuestaoDiscursiva discursiva) {
         SimuladoAlunoController respostas = new SimuladoAlunoController(banco);
@@ -306,7 +247,6 @@ public class DadosIniciais {
         }
     }
 
-    /** Tres discursivas ja corrigidas; as outras tres ficam para o professor corrigir na apresentacao. */
     private void corrigirAsPrimeiras(BancoDados banco, Usuario professor, Materia materia, Simulado diagnostico,
             QuestaoDiscursiva discursiva) {
         int[][] notas = {{9, 9, 8, 9}, {6, 5, 5, 7}, {5, 5, 4, 6}};
@@ -346,9 +286,6 @@ public class DadosIniciais {
         return null;
     }
 
-    // ------------------------------------------------------------------ grade
-
-    /** Grade dos dez modulos de Engenharia da Computacao. A materia que ja existe no periodo nao e repetida. */
     private void montarGrade(BancoDados banco, Curso curso, Professor professor) {
         String[][] grade = {
                 {"1", "Primeiro Modulo", "Matematica Basica", "Algoritmos e Programacao", "Arquitetura de Computadores", "Eletronica Digital", "Metodologia Cientifica", "Introducao a Ciencia do Ambiente"},
@@ -396,5 +333,54 @@ public class DadosIniciais {
             }
         }
         return false;
+    }
+
+    private void cadastrarObjetivasDeBanco(BancoDeQuestoesController questoes, Usuario professor, Materia materia,
+            CompetenciaEnade competenciaEspecifica, ObjetoConhecimento bancos, ArrayList<ItemAvaliacao> objetivas) {
+        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, bancos, Dificuldade.MEDIO,
+                "Um sistema de vendas guarda clientes e pedidos em duas tabelas.",
+                "Qual restricao garante que todo pedido pertence a um cliente cadastrado?", "Questao autoral",
+                new String[] {"PRIMARY KEY na tabela de pedidos", "UNIQUE no nome do cliente",
+                    "FOREIGN KEY de pedidos.cliente_id para clientes.id", "CHECK no valor do pedido",
+                    "DEFAULT na data do pedido"},
+                new String[] {"A chave primaria identifica o pedido, mas nao liga ao cliente.",
+                    "UNIQUE impede nomes repetidos, mas nao cria ligacao entre tabelas.",
+                    "A chave estrangeira so aceita um cliente que existe.",
+                    "CHECK restringe os valores da propria coluna.", "DEFAULT so preenche um valor ausente."}, 2));
+        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, bancos, Dificuldade.FACIL, "",
+                "Qual comando apaga linhas de uma tabela sem apagar a tabela?", "Questao autoral",
+                new String[] {"DROP TABLE", "DELETE FROM", "ALTER TABLE", "CREATE TABLE", "UPDATE"},
+                new String[] {"DROP TABLE apaga a tabela inteira.", "DELETE FROM remove as linhas escolhidas.",
+                    "ALTER TABLE muda a estrutura da tabela.", "CREATE TABLE cria uma tabela nova.",
+                    "UPDATE muda valores, nao remove linhas."}, 1));
+        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, bancos, Dificuldade.DIFICIL, "",
+                "Para listar cada curso com a quantidade de disciplinas, incluindo os cursos sem disciplina, usa-se:",
+                "Questao autoral",
+                new String[] {"INNER JOIN com COUNT(*)", "LEFT JOIN com COUNT(d.id) e GROUP BY",
+                    "WHERE sem GROUP BY", "ORDER BY pela quantidade", "SELECT DISTINCT dos cursos"},
+                new String[] {"O INNER JOIN deixa de fora os cursos sem disciplina.",
+                    "O LEFT JOIN mantem todos os cursos e COUNT(d.id) conta zero para os vazios.",
+                    "Sem GROUP BY nao ha contagem por curso.", "ORDER BY so ordena, nao conta.",
+                    "DISTINCT tira repeticoes, mas nao conta."}, 1));
+    }
+
+    private void cadastrarOutrasObjetivas(BancoDeQuestoesController questoes, Usuario professor, Materia materia,
+            CompetenciaEnade competenciaEspecifica, CompetenciaEnade competenciaGeral, ObjetoConhecimento engenharia,
+            ObjetoConhecimento etica, ArrayList<ItemAvaliacao> objetivas) {
+        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaEspecifica, engenharia, Dificuldade.MEDIO, "",
+                "Qual artefato descreve o que o sistema deve fazer, sem dizer como sera feito?", "Questao autoral",
+                new String[] {"Requisitos funcionais", "Diagrama de classes", "Codigo-fonte", "Caso de teste",
+                    "Manual de instalacao"},
+                new String[] {"O requisito funcional diz o que o sistema faz.",
+                    "O diagrama de classes ja mostra como o sistema e organizado.", "O codigo e o como, nao o que.",
+                    "O caso de teste verifica um requisito, nao o define.", "O manual explica a instalacao."}, 0));
+        objetivas.add(questoes.cadastrarObjetiva(professor, materia, competenciaGeral, etica, Dificuldade.FACIL,
+                "Uma equipe vai publicar os dados de uma pesquisa feita com estudantes.",
+                "O que deve ser preservado na publicacao?", "Questao autoral",
+                new String[] {"Apenas o lucro do projeto", "Apenas o prazo de entrega",
+                    "A privacidade de quem participou da pesquisa", "A velocidade do sistema", "O custo do servidor"},
+                new String[] {"O lucro nao justifica expor pessoas.", "O prazo nao justifica expor pessoas.",
+                    "Os participantes nao podem ser identificados.", "Nao e uma questao etica.",
+                    "Nao e uma questao etica."}, 2));
     }
 }

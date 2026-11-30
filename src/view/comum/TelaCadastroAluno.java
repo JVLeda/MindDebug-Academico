@@ -11,7 +11,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/** O proprio aluno cria a conta pela tela de entrada; a matricula e o login dele. */
 public class TelaCadastroAluno extends TelaBase {
     private TextField nome;
     private TextField email;

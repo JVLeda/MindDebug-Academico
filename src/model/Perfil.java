@@ -1,9 +1,5 @@
 package model;
 
-/**
- * Perfis de usuario do sistema. Cada subclasse de Usuario informa o seu.
- * O codigo e o mesmo id da tabela perfis do banco.
- */
 public enum Perfil {
     ADMINISTRADOR(1, "Administrador"),
     PROFESSOR(2, "Professor"),

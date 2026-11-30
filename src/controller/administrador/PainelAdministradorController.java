@@ -16,10 +16,6 @@ import model.Usuario;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Painel inicial do Administrador: indicadores do sistema e as ultimas acoes do log de auditoria.
- * So leitura; a contagem por perfil vem do banco (LEFT JOIN com GROUP BY), as demais da memoria.
- */
 public class PainelAdministradorController extends ControllerBase {
     private PerfilDao perfilDao = new PerfilDao();
     private LogAuditoriaDao logAuditoriaDao = new LogAuditoriaDao();
@@ -71,7 +67,6 @@ public class PainelAdministradorController extends ControllerBase {
         return quantidade;
     }
 
-    /** Simulados ENADE ja publicados (ou encerrados) em todas as disciplinas. */
     public int contarSimuladosAplicados() {
         int quantidade = 0;
         for (Materia materia : listarDisciplinas()) {
@@ -84,7 +79,6 @@ public class PainelAdministradorController extends ControllerBase {
         return quantidade;
     }
 
-    /** Planos de reforco abertos (concluido = false) ou concluidos (concluido = true). */
     public int contarPlanos(boolean concluido) {
         int quantidade = 0;
         for (Materia materia : listarDisciplinas()) {
@@ -97,11 +91,6 @@ public class PainelAdministradorController extends ControllerBase {
         return quantidade;
     }
 
-    /**
-     * Media do ganho (depois - antes, em pontos percentuais) dos planos com antes x depois medido.
-     * So agregados: o administrador nao ve o resultado de nenhum aluno. Sem planos medidos, devolve 0
-     * e o painel usa contarPlanosComGanhoMedido() para mostrar "sem dados".
-     */
     public double calcularGanhoMedioDosPlanos() {
         double soma = 0;
         int quantidade = 0;
@@ -131,7 +120,6 @@ public class PainelAdministradorController extends ControllerBase {
         return quantidade;
     }
 
-    /** As acoes mais recentes do log, da mais nova para a mais antiga. */
     public ArrayList<LogAuditoria> listarUltimasAcoes(Usuario usuarioLogado, int limite) {
         exigirGestaoDaEstrutura(usuarioLogado, "ver o log de auditoria");
         ArrayList<LogAuditoria> todas = logAuditoriaDao.listar();

@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.AlternativaItem;
 import model.CriterioRubrica;
@@ -21,16 +20,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 
-/**
- * Acesso aos simulados (simulados, questoes_simulado, participacoes_simulado, respostas_objetivas,
- * respostas_discursivas, notas_criterio e percepcoes_simulado). Cada resposta do aluno e gravada na hora.
- * A percepcao nao tem chave estrangeira para o aluno: so a participacao guarda que ele ja respondeu.
- */
 public class SimuladoDao extends AcessoBanco {
 
-    // ------------------------------------------------------------------ carga
-
-    /** Usado pelo BancoDao: monta os simulados com questoes, participacoes, respostas e percepcoes. */
     HashMap<Integer, Simulado> listar(Connection conexao, HashMap<Integer, Materia> materias,
             HashMap<Integer, ItemAvaliacao> itens, HashMap<Integer, AlternativaItem> alternativas,
             HashMap<Integer, Estudante> estudantes) throws SQLException {
@@ -68,6 +59,271 @@ public class SimuladoDao extends AcessoBanco {
         listarRespostas(conexao, participacoes, itens, alternativas);
         listarPercepcoes(conexao, simulados);
         return simulados;
+    }
+
+    public void inserir(Materia materia, Simulado simulado) {
+        Connection conexao = abrirConexao();
+        boolean gravou = false;
+        try {
+            conexao.setAutoCommit(false);
+            PreparedStatement comando = conexao.prepareStatement(
+                    "INSERT INTO simulados (materia_id, titulo, finalidade, situacao, data_criacao) VALUES (?, ?, ?, ?, ?)");
+            comando.setInt(1, materia.getId());
+            comando.setString(2, simulado.getTitulo());
+            comando.setString(3, simulado.getFinalidade().getNome());
+            comando.setString(4, simulado.getSituacao().getNome());
+            definirData(comando, 5, simulado.getDataCriacao());
+            comando.executeUpdate();
+            comando.close();
+            int idGerado = lerUltimoId(conexao, "simulados");
+            conexao.commit();
+            gravou = true;
+            simulado.setId(idGerado);
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao criar o simulado. Nada foi gravado. Detalhe: ", erro);
+        } finally {
+            encerrarTransacao(conexao, gravou);
+        }
+    }
+
+    // Sem questoes, MAX retorna nulo e getInt retorna zero.
+    public void adicionarQuestao(Simulado simulado, ItemAvaliacao item) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement consulta = conexao.prepareStatement(
+                    "SELECT MAX(ordem) FROM questoes_simulado WHERE simulado_id = ?");
+            consulta.setInt(1, simulado.getId());
+            int proxima = contar(consulta) + 1;
+            PreparedStatement comando = conexao.prepareStatement(
+                    "INSERT INTO questoes_simulado (simulado_id, item_id, ordem) VALUES (?, ?, ?)");
+            comando.setInt(1, simulado.getId());
+            comando.setInt(2, item.getId());
+            comando.setInt(3, proxima);
+            comando.executeUpdate();
+            comando.close();
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao colocar a questao no simulado: ", erro);
+        } finally {
+            fechar(conexao);
+        }
+    }
+
+    public void removerQuestao(Simulado simulado, ItemAvaliacao item) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement comando = conexao.prepareStatement(
+                    "DELETE FROM questoes_simulado WHERE simulado_id = ? AND item_id = ?");
+            comando.setInt(1, simulado.getId());
+            comando.setInt(2, item.getId());
+            comando.executeUpdate();
+            comando.close();
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao tirar a questao do simulado: ", erro);
+        } finally {
+            fechar(conexao);
+        }
+    }
+
+    public void atualizarSituacao(Simulado simulado, SituacaoSimulado situacao) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement comando = conexao.prepareStatement("UPDATE simulados SET situacao = ? WHERE id = ?");
+            comando.setString(1, situacao.getNome());
+            comando.setInt(2, simulado.getId());
+            if (comando.executeUpdate() == 0) {
+                throw new RegraDeNegocioException("Simulado nao encontrado no banco.");
+            }
+            comando.close();
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao mudar a situacao do simulado: ", erro);
+        } finally {
+            fechar(conexao);
+        }
+    }
+
+    public void iniciarParticipacao(Participacao participacao) {
+        Connection conexao = abrirConexao();
+        boolean gravou = false;
+        try {
+            conexao.setAutoCommit(false);
+            PreparedStatement comando = conexao.prepareStatement(
+                    "INSERT INTO participacoes_simulado (simulado_id, estudante_id, data_inicio) VALUES (?, ?, ?)");
+            comando.setInt(1, participacao.getSimulado().getId());
+            comando.setInt(2, participacao.getEstudante().getId());
+            definirData(comando, 3, participacao.getDataInicio());
+            comando.executeUpdate();
+            comando.close();
+            int idGerado = lerUltimoId(conexao, "participacoes_simulado");
+            conexao.commit();
+            gravou = true;
+            participacao.setId(idGerado);
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao iniciar o simulado: ", erro);
+        } finally {
+            encerrarTransacao(conexao, gravou);
+        }
+    }
+
+    public void registrarRespostaObjetiva(Participacao participacao, ItemAvaliacao item, AlternativaItem alternativa) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement comando = conexao.prepareStatement(
+                    "UPDATE respostas_objetivas SET alternativa_id = ? WHERE participacao_id = ? AND item_id = ?");
+            comando.setInt(1, alternativa.getId());
+            comando.setInt(2, participacao.getId());
+            comando.setInt(3, item.getId());
+            int alteradas = comando.executeUpdate();
+            comando.close();
+            if (alteradas == 0) {
+                PreparedStatement insercao = conexao.prepareStatement(
+                        "INSERT INTO respostas_objetivas (participacao_id, item_id, alternativa_id) VALUES (?, ?, ?)");
+                insercao.setInt(1, participacao.getId());
+                insercao.setInt(2, item.getId());
+                insercao.setInt(3, alternativa.getId());
+                insercao.executeUpdate();
+                insercao.close();
+            }
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao gravar a resposta: ", erro);
+        } finally {
+            fechar(conexao);
+        }
+    }
+
+    public void registrarRespostaDiscursiva(Participacao participacao, RespostaDiscursiva resposta) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement comando = conexao.prepareStatement(
+                    "UPDATE respostas_discursivas SET texto = ? WHERE participacao_id = ? AND item_id = ?");
+            comando.setString(1, resposta.getTexto());
+            comando.setInt(2, participacao.getId());
+            comando.setInt(3, resposta.getItem().getId());
+            int alteradas = comando.executeUpdate();
+            comando.close();
+            if (alteradas == 0) {
+                PreparedStatement insercao = conexao.prepareStatement(
+                        "INSERT INTO respostas_discursivas (participacao_id, item_id, texto) VALUES (?, ?, ?)");
+                insercao.setInt(1, participacao.getId());
+                insercao.setInt(2, resposta.getItem().getId());
+                insercao.setString(3, resposta.getTexto());
+                insercao.executeUpdate();
+                insercao.close();
+                resposta.setId(lerUltimoId(conexao, "respostas_discursivas"));
+            }
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao gravar a resposta: ", erro);
+        } finally {
+            fechar(conexao);
+        }
+    }
+
+    public void finalizar(Participacao participacao) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement comando = conexao.prepareStatement("UPDATE participacoes_simulado SET finalizada = TRUE WHERE id = ?");
+            comando.setInt(1, participacao.getId());
+            comando.executeUpdate();
+            comando.close();
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao finalizar o simulado: ", erro);
+        } finally {
+            fechar(conexao);
+        }
+    }
+
+    public void corrigirDiscursiva(RespostaDiscursiva resposta, HashMap<CriterioRubrica, Integer> notas, String comentario) {
+        Connection conexao = abrirConexao();
+        boolean gravou = false;
+        try {
+            conexao.setAutoCommit(false);
+            PreparedStatement limpar = conexao.prepareStatement("DELETE FROM notas_criterio WHERE resposta_id = ?");
+            limpar.setInt(1, resposta.getId());
+            limpar.executeUpdate();
+            limpar.close();
+            for (CriterioRubrica criterio : CriterioRubrica.values()) {
+                PreparedStatement insercao = conexao.prepareStatement(
+                        "INSERT INTO notas_criterio (resposta_id, criterio, nota) VALUES (?, ?, ?)");
+                insercao.setInt(1, resposta.getId());
+                insercao.setString(2, criterio.getCodigo());
+                insercao.setInt(3, notas.get(criterio));
+                insercao.executeUpdate();
+                insercao.close();
+            }
+            PreparedStatement comando = conexao.prepareStatement(
+                    "UPDATE respostas_discursivas SET corrigida = TRUE, comentario = ? WHERE id = ?");
+            definirTextoOuNulo(comando, 1, comentario);
+            comando.setInt(2, resposta.getId());
+            comando.executeUpdate();
+            comando.close();
+            conexao.commit();
+            gravou = true;
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao gravar a correcao. Nada foi gravado. Detalhe: ", erro);
+        } finally {
+            encerrarTransacao(conexao, gravou);
+        }
+    }
+
+    // A percepcao e anonima; a participacao registra que o aluno ja respondeu.
+    public void registrarPercepcao(Participacao participacao, PercepcaoSimulado percepcao) {
+        Connection conexao = abrirConexao();
+        boolean gravou = false;
+        try {
+            conexao.setAutoCommit(false);
+            PreparedStatement insercao = conexao.prepareStatement(
+                    "INSERT INTO percepcoes_simulado (simulado_id, dificuldade, tempo_suficiente, preparo, comentario) "
+                            + "VALUES (?, ?, ?, ?, ?)");
+            insercao.setInt(1, participacao.getSimulado().getId());
+            insercao.setInt(2, percepcao.getDificuldade());
+            insercao.setBoolean(3, percepcao.isTempoSuficiente());
+            insercao.setInt(4, percepcao.getPreparo());
+            definirTextoOuNulo(insercao, 5, percepcao.getComentario());
+            insercao.executeUpdate();
+            insercao.close();
+            int idGerado = lerUltimoId(conexao, "percepcoes_simulado");
+            PreparedStatement comando = conexao.prepareStatement(
+                    "UPDATE participacoes_simulado SET percepcao_enviada = TRUE WHERE id = ?");
+            comando.setInt(1, participacao.getId());
+            comando.executeUpdate();
+            comando.close();
+            conexao.commit();
+            gravou = true;
+            percepcao.setId(idGerado);
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao gravar a percepcao. Nada foi gravado. Detalhe: ", erro);
+        } finally {
+            encerrarTransacao(conexao, gravou);
+        }
+    }
+
+    void removerDaMateria(Materia materia) {
+        Connection conexao = abrirConexao();
+        try {
+            String participacoes = "SELECT p.id FROM participacoes_simulado p JOIN simulados s ON s.id = p.simulado_id "
+                    + "WHERE s.materia_id = ?";
+            String[] comandos = {
+                "DELETE FROM notas_criterio WHERE resposta_id IN (SELECT r.id FROM respostas_discursivas r WHERE r.participacao_id IN ("
+                        + participacoes + "))",
+                "DELETE FROM respostas_discursivas WHERE participacao_id IN (" + participacoes + ")",
+                "DELETE FROM respostas_objetivas WHERE participacao_id IN (" + participacoes + ")",
+                "DELETE FROM participacoes_simulado WHERE simulado_id IN (SELECT id FROM simulados WHERE materia_id = ?)",
+                "DELETE FROM percepcoes_simulado WHERE simulado_id IN (SELECT id FROM simulados WHERE materia_id = ?)",
+                "DELETE FROM questoes_simulado WHERE simulado_id IN (SELECT id FROM simulados WHERE materia_id = ?)",
+                "DELETE FROM simulados WHERE materia_id = ?",
+                "DELETE FROM alternativas_item WHERE item_id IN (SELECT id FROM itens_avaliacao WHERE materia_id = ?)",
+                "DELETE FROM itens_avaliacao WHERE materia_id = ?"
+            };
+            for (String sql : comandos) {
+                PreparedStatement comando = conexao.prepareStatement(sql);
+                comando.setInt(1, materia.getId());
+                comando.executeUpdate();
+                comando.close();
+            }
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao apagar os simulados: ", erro);
+        } finally {
+            fechar(conexao);
+        }
     }
 
     private HashMap<Integer, Participacao> listarParticipacoes(Connection conexao, HashMap<Integer, Simulado> simulados,
@@ -176,289 +432,5 @@ public class SimuladoDao extends AcessoBanco {
         }
         resultado.close();
         consulta.close();
-    }
-
-    // ------------------------------------------------------------------ simulado
-
-    public void inserir(Materia materia, Simulado simulado) {
-        Connection conexao = abrirConexao();
-        boolean gravou = false;
-        try {
-            conexao.setAutoCommit(false);
-            PreparedStatement comando = conexao.prepareStatement(
-                    "INSERT INTO simulados (materia_id, titulo, finalidade, situacao, data_criacao) VALUES (?, ?, ?, ?, ?)");
-            comando.setInt(1, materia.getId());
-            comando.setString(2, simulado.getTitulo());
-            comando.setString(3, simulado.getFinalidade().getNome());
-            comando.setString(4, simulado.getSituacao().getNome());
-            definirData(comando, 5, simulado.getDataCriacao());
-            comando.executeUpdate();
-            comando.close();
-            int idGerado = lerUltimoId(conexao, "simulados");
-            conexao.commit();
-            gravou = true;
-            simulado.setId(idGerado);
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao criar o simulado. Nada foi gravado. Detalhe: " + erro.getMessage());
-        } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
-        }
-    }
-
-    /** A questao entra no fim do simulado. Sem questoes, MAX devolve nulo, que o getInt le como zero. */
-    public void adicionarQuestao(Simulado simulado, ItemAvaliacao item) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement consulta = conexao.prepareStatement(
-                    "SELECT MAX(ordem) FROM questoes_simulado WHERE simulado_id = ?");
-            consulta.setInt(1, simulado.getId());
-            int proxima = contar(consulta) + 1;
-            PreparedStatement comando = conexao.prepareStatement(
-                    "INSERT INTO questoes_simulado (simulado_id, item_id, ordem) VALUES (?, ?, ?)");
-            comando.setInt(1, simulado.getId());
-            comando.setInt(2, item.getId());
-            comando.setInt(3, proxima);
-            comando.executeUpdate();
-            comando.close();
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao colocar a questao no simulado: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    public void removerQuestao(Simulado simulado, ItemAvaliacao item) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement comando = conexao.prepareStatement(
-                    "DELETE FROM questoes_simulado WHERE simulado_id = ? AND item_id = ?");
-            comando.setInt(1, simulado.getId());
-            comando.setInt(2, item.getId());
-            comando.executeUpdate();
-            comando.close();
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao tirar a questao do simulado: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    public void atualizarSituacao(Simulado simulado, SituacaoSimulado situacao) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement comando = conexao.prepareStatement("UPDATE simulados SET situacao = ? WHERE id = ?");
-            comando.setString(1, situacao.getNome());
-            comando.setInt(2, simulado.getId());
-            if (comando.executeUpdate() == 0) {
-                throw new RegraDeNegocioException("Simulado nao encontrado no banco.");
-            }
-            comando.close();
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao mudar a situacao do simulado: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    // ------------------------------------------------------------------ aplicacao
-
-    public void iniciarParticipacao(Participacao participacao) {
-        Connection conexao = abrirConexao();
-        boolean gravou = false;
-        try {
-            conexao.setAutoCommit(false);
-            PreparedStatement comando = conexao.prepareStatement(
-                    "INSERT INTO participacoes_simulado (simulado_id, estudante_id, data_inicio) VALUES (?, ?, ?)");
-            comando.setInt(1, participacao.getSimulado().getId());
-            comando.setInt(2, participacao.getEstudante().getId());
-            definirData(comando, 3, participacao.getDataInicio());
-            comando.executeUpdate();
-            comando.close();
-            int idGerado = lerUltimoId(conexao, "participacoes_simulado");
-            conexao.commit();
-            gravou = true;
-            participacao.setId(idGerado);
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao iniciar o simulado: " + erro.getMessage());
-        } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
-        }
-    }
-
-    /** Primeira resposta da questao: insere; nova escolha: troca a alternativa. */
-    public void registrarRespostaObjetiva(Participacao participacao, ItemAvaliacao item, AlternativaItem alternativa) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement comando = conexao.prepareStatement(
-                    "UPDATE respostas_objetivas SET alternativa_id = ? WHERE participacao_id = ? AND item_id = ?");
-            comando.setInt(1, alternativa.getId());
-            comando.setInt(2, participacao.getId());
-            comando.setInt(3, item.getId());
-            int alteradas = comando.executeUpdate();
-            comando.close();
-            if (alteradas == 0) {
-                PreparedStatement insercao = conexao.prepareStatement(
-                        "INSERT INTO respostas_objetivas (participacao_id, item_id, alternativa_id) VALUES (?, ?, ?)");
-                insercao.setInt(1, participacao.getId());
-                insercao.setInt(2, item.getId());
-                insercao.setInt(3, alternativa.getId());
-                insercao.executeUpdate();
-                insercao.close();
-            }
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao gravar a resposta: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    public void registrarRespostaDiscursiva(Participacao participacao, RespostaDiscursiva resposta) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement comando = conexao.prepareStatement(
-                    "UPDATE respostas_discursivas SET texto = ? WHERE participacao_id = ? AND item_id = ?");
-            comando.setString(1, resposta.getTexto());
-            comando.setInt(2, participacao.getId());
-            comando.setInt(3, resposta.getItem().getId());
-            int alteradas = comando.executeUpdate();
-            comando.close();
-            if (alteradas == 0) {
-                PreparedStatement insercao = conexao.prepareStatement(
-                        "INSERT INTO respostas_discursivas (participacao_id, item_id, texto) VALUES (?, ?, ?)");
-                insercao.setInt(1, participacao.getId());
-                insercao.setInt(2, resposta.getItem().getId());
-                insercao.setString(3, resposta.getTexto());
-                insercao.executeUpdate();
-                insercao.close();
-                resposta.setId(lerUltimoId(conexao, "respostas_discursivas"));
-            }
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao gravar a resposta: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    public void finalizar(Participacao participacao) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement comando = conexao.prepareStatement("UPDATE participacoes_simulado SET finalizada = TRUE WHERE id = ?");
-            comando.setInt(1, participacao.getId());
-            comando.executeUpdate();
-            comando.close();
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao finalizar o simulado: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    /** As notas de cada criterio e o comentario entram juntos, numa transacao. */
-    public void corrigirDiscursiva(RespostaDiscursiva resposta, HashMap<CriterioRubrica, Integer> notas, String comentario) {
-        Connection conexao = abrirConexao();
-        boolean gravou = false;
-        try {
-            conexao.setAutoCommit(false);
-            PreparedStatement limpar = conexao.prepareStatement("DELETE FROM notas_criterio WHERE resposta_id = ?");
-            limpar.setInt(1, resposta.getId());
-            limpar.executeUpdate();
-            limpar.close();
-            for (CriterioRubrica criterio : CriterioRubrica.values()) {
-                PreparedStatement insercao = conexao.prepareStatement(
-                        "INSERT INTO notas_criterio (resposta_id, criterio, nota) VALUES (?, ?, ?)");
-                insercao.setInt(1, resposta.getId());
-                insercao.setString(2, criterio.getCodigo());
-                insercao.setInt(3, notas.get(criterio));
-                insercao.executeUpdate();
-                insercao.close();
-            }
-            PreparedStatement comando = conexao.prepareStatement(
-                    "UPDATE respostas_discursivas SET corrigida = TRUE, comentario = ? WHERE id = ?");
-            definirTextoOuNulo(comando, 1, comentario);
-            comando.setInt(2, resposta.getId());
-            comando.executeUpdate();
-            comando.close();
-            conexao.commit();
-            gravou = true;
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao gravar a correcao. Nada foi gravado. Detalhe: " + erro.getMessage());
-        } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
-        }
-    }
-
-    /** A percepcao entra sem o aluno; na mesma transacao, a participacao registra que ele ja respondeu. */
-    public void registrarPercepcao(Participacao participacao, PercepcaoSimulado percepcao) {
-        Connection conexao = abrirConexao();
-        boolean gravou = false;
-        try {
-            conexao.setAutoCommit(false);
-            PreparedStatement insercao = conexao.prepareStatement(
-                    "INSERT INTO percepcoes_simulado (simulado_id, dificuldade, tempo_suficiente, preparo, comentario) "
-                            + "VALUES (?, ?, ?, ?, ?)");
-            insercao.setInt(1, participacao.getSimulado().getId());
-            insercao.setInt(2, percepcao.getDificuldade());
-            insercao.setBoolean(3, percepcao.isTempoSuficiente());
-            insercao.setInt(4, percepcao.getPreparo());
-            definirTextoOuNulo(insercao, 5, percepcao.getComentario());
-            insercao.executeUpdate();
-            insercao.close();
-            int idGerado = lerUltimoId(conexao, "percepcoes_simulado");
-            PreparedStatement comando = conexao.prepareStatement(
-                    "UPDATE participacoes_simulado SET percepcao_enviada = TRUE WHERE id = ?");
-            comando.setInt(1, participacao.getId());
-            comando.executeUpdate();
-            comando.close();
-            conexao.commit();
-            gravou = true;
-            percepcao.setId(idGerado);
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao gravar a percepcao. Nada foi gravado. Detalhe: " + erro.getMessage());
-        } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
-        }
-    }
-
-    /** Usado pelos testes de integracao: apaga os simulados da materia e tudo o que depende deles. */
-    void removerDaMateria(Materia materia) {
-        Connection conexao = abrirConexao();
-        try {
-            String participacoes = "SELECT p.id FROM participacoes_simulado p JOIN simulados s ON s.id = p.simulado_id "
-                    + "WHERE s.materia_id = ?";
-            String[] comandos = {
-                "DELETE FROM notas_criterio WHERE resposta_id IN (SELECT r.id FROM respostas_discursivas r WHERE r.participacao_id IN ("
-                        + participacoes + "))",
-                "DELETE FROM respostas_discursivas WHERE participacao_id IN (" + participacoes + ")",
-                "DELETE FROM respostas_objetivas WHERE participacao_id IN (" + participacoes + ")",
-                "DELETE FROM participacoes_simulado WHERE simulado_id IN (SELECT id FROM simulados WHERE materia_id = ?)",
-                "DELETE FROM percepcoes_simulado WHERE simulado_id IN (SELECT id FROM simulados WHERE materia_id = ?)",
-                "DELETE FROM questoes_simulado WHERE simulado_id IN (SELECT id FROM simulados WHERE materia_id = ?)",
-                "DELETE FROM simulados WHERE materia_id = ?",
-                "DELETE FROM alternativas_item WHERE item_id IN (SELECT id FROM itens_avaliacao WHERE materia_id = ?)",
-                "DELETE FROM itens_avaliacao WHERE materia_id = ?"
-            };
-            for (String sql : comandos) {
-                PreparedStatement comando = conexao.prepareStatement(sql);
-                comando.setInt(1, materia.getId());
-                comando.executeUpdate();
-                comando.close();
-            }
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao apagar os simulados: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
     }
 }

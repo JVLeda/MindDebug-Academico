@@ -19,10 +19,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Monitores que atendem a disciplina (RF4A), sem repetir o mesmo monitor. O professor da disciplina
- * e o administrador (enturmacao, RF05J) podem vincular um monitor existente ou cadastrar um novo.
- */
 public class TelaMonitoresDaMateria extends TelaBase {
     private ListView<Monitor> monitoresDaMateria;
     private ComboBox<Monitor> todosOsMonitores;
@@ -70,67 +66,12 @@ public class TelaMonitoresDaMateria extends TelaBase {
         return conteudo;
     }
 
-    /** RF03 do Aluno: o professor (ou o administrador) responde as candidaturas da disciplina. */
-    private VBox montarCandidaturas() {
-        candidaturas = new TabelaSimples<>();
-        candidaturas.adicionarColuna("Aluno", "aluno");
-        candidaturas.adicionarColuna("Data", "data");
-        candidaturas.adicionarColuna("Motivacao", "motivacao");
-        candidaturas.adicionarColuna("Situacao", "status");
-        candidaturas.setPrefHeight(160);
-        Button recusar = new Button("Recusar");
-        recusar.setOnAction(new AcaoRecusarCandidatura(this));
-        Button aprovar = new Button("Aprovar");
-        aprovar.getStyleClass().add("botao-principal");
-        aprovar.setOnAction(new AcaoAprovarCandidatura(this));
-        HBox botoes = new HBox(8);
-        botoes.getChildren().addAll(recusar, aprovar);
-        Label explicacao = new Label("Aprovar registra a resposta; a conta de monitor e criada pelo administrador.");
-        explicacao.getStyleClass().add("texto-secundario");
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(candidaturas, botoes, explicacao);
-        return caixa;
-    }
-
     public void aprovarCandidatura() {
         responderCandidatura(true);
     }
 
     public void recusarCandidatura() {
         responderCandidatura(false);
-    }
-
-    private void responderCandidatura(boolean aprovar) {
-        LinhaCandidatura linha = candidaturas.getSelecionado();
-        if (linha == null) {
-            mostrarErro("Escolha uma candidatura na tabela.");
-            return;
-        }
-        try {
-            getSistema().getCandidaturas().avaliar(getUsuarioLogado(), getMateriaAberta(), linha.getCandidatura(), aprovar);
-            atualizar();
-            mostrarSucesso("Candidatura de " + linha.getAluno() + ": " + linha.getCandidatura().getStatus() + ".");
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
-    }
-
-    private Formulario montarFormularioNovo() {
-        nome = new TextField();
-        login = new TextField();
-        senha = new PasswordField();
-        tipo = new TextField("Bolsista");
-        Button cadastrar = new Button("Cadastrar e vincular");
-        cadastrar.getStyleClass().add("botao-principal");
-        cadastrar.setOnAction(new AcaoCadastrarMonitor(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Nome", nome);
-        formulario.adicionarCampo("Login", login);
-        formulario.adicionarCampo("Senha provisoria", senha);
-        formulario.adicionarCampo("Tipo", tipo);
-        formulario.adicionarBotoes(cadastrar);
-        return formulario;
     }
 
     public void vincular() {
@@ -181,6 +122,61 @@ public class TelaMonitoresDaMateria extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    // RF03 do Aluno: professor ou administrador responde as candidaturas da disciplina.
+    private VBox montarCandidaturas() {
+        candidaturas = new TabelaSimples<>();
+        candidaturas.adicionarColuna("Aluno", "aluno");
+        candidaturas.adicionarColuna("Data", "data");
+        candidaturas.adicionarColuna("Motivacao", "motivacao");
+        candidaturas.adicionarColuna("Situacao", "status");
+        candidaturas.setPrefHeight(160);
+        Button recusar = new Button("Recusar");
+        recusar.setOnAction(new AcaoRecusarCandidatura(this));
+        Button aprovar = new Button("Aprovar");
+        aprovar.getStyleClass().add("botao-principal");
+        aprovar.setOnAction(new AcaoAprovarCandidatura(this));
+        HBox botoes = new HBox(8);
+        botoes.getChildren().addAll(recusar, aprovar);
+        Label explicacao = new Label("Aprovar registra a resposta; a conta de monitor e criada pelo administrador.");
+        explicacao.getStyleClass().add("texto-secundario");
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(candidaturas, botoes, explicacao);
+        return caixa;
+    }
+
+    private void responderCandidatura(boolean aprovar) {
+        LinhaCandidatura linha = candidaturas.getSelecionado();
+        if (linha == null) {
+            mostrarErro("Escolha uma candidatura na tabela.");
+            return;
+        }
+        try {
+            getSistema().getCandidaturas().avaliar(getUsuarioLogado(), getMateriaAberta(), linha.getCandidatura(), aprovar);
+            atualizar();
+            mostrarSucesso("Candidatura de " + linha.getAluno() + ": " + linha.getCandidatura().getStatus() + ".");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+    }
+
+    private Formulario montarFormularioNovo() {
+        nome = new TextField();
+        login = new TextField();
+        senha = new PasswordField();
+        tipo = new TextField("Bolsista");
+        Button cadastrar = new Button("Cadastrar e vincular");
+        cadastrar.getStyleClass().add("botao-principal");
+        cadastrar.setOnAction(new AcaoCadastrarMonitor(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Nome", nome);
+        formulario.adicionarCampo("Login", login);
+        formulario.adicionarCampo("Senha provisoria", senha);
+        formulario.adicionarCampo("Tipo", tipo);
+        formulario.adicionarBotoes(cadastrar);
+        return formulario;
     }
 
     private void atualizar() {

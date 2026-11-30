@@ -19,15 +19,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * Aceite da fase 3 no banco real: o administrador cria e edita curso, periodo letivo, disciplina e conta,
- * enturma um aluno e muda a matriz de permissoes; tudo e conferido depois de carregar o banco de novo,
- * e cada acao fica no log de auditoria. Junto com AceiteFase1IntegracaoTest e MenuEIndicadoresTest,
- * cobre o roteiro da prova 2 de ES (e-mail repetido, curso salvo apos reiniciar, troca de professor,
- * aluno sem acesso a administracao).
- * Usa a sigla TESTE14 e logins TESTE14_; no fim apaga tudo e devolve a matriz de permissoes original.
- */
-public class AceiteFase3IntegracaoTest {
+public class AdministradorIntegracaoTest {
     private static final String SIGLA = "TESTE14";
     private static final String[] LOGINS = {"TESTE14_aluno", "TESTE14_prof", "TESTE14_admin"};
 
@@ -182,7 +174,6 @@ public class AceiteFase3IntegracaoTest {
         return new SimpleDateFormat("dd/MM/yyyy").format(data);
     }
 
-    /** Ordem: disciplinas (levam os participantes), contas e o log delas, e por fim o curso. */
     private static void limpar() {
         CursoDao cursoDao = new CursoDao();
         UsuarioDao usuarioDao = new UsuarioDao();

@@ -18,10 +18,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/**
- * Grupos de estudo da disciplina, com alunos e monitores (RF7A). Clique num grupo para ver e
- * mudar os integrantes. So o professor da disciplina altera os grupos (RN01J).
- */
 public class TelaGruposEstudo extends TelaBase {
     private ListView<GrupoEstudo> grupos;
     private ListView<Estudante> alunosDaMateria;
@@ -57,76 +53,6 @@ public class TelaGruposEstudo extends TelaBase {
         conteudo.getChildren().addAll(topo, cartao("Integrantes do grupo selecionado", montarIntegrantes()));
         atualizarGrupos();
         return conteudo;
-    }
-
-    private Formulario montarFormulario() {
-        nome = new TextField();
-        aula = new ComboBox<>();
-        aula.getItems().setAll(getMateriaAberta().getAulas());
-        aula.setPromptText("opcional");
-        monitor = new ComboBox<>();
-        monitor.getItems().setAll(getMateriaAberta().getMonitores());
-        monitor.setPromptText("opcional");
-        Button criar = new Button("Criar grupo");
-        criar.getStyleClass().add("botao-principal");
-        criar.setOnAction(new AcaoCriarGrupo(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Nome ou trabalho", nome);
-        formulario.adicionarCampo("Aula", aula);
-        formulario.adicionarCampo("Monitor", monitor);
-        formulario.adicionarBotoes(criar);
-        return formulario;
-    }
-
-    private GridPane montarIntegrantes() {
-        alunosDaMateria = lista();
-        alunosDoGrupo = lista();
-        monitoresDaMateria = lista();
-        monitoresDoGrupo = lista();
-        alunosDaMateria.getItems().setAll(getMateriaAberta().getEstudantes());
-        monitoresDaMateria.getItems().setAll(getMateriaAberta().getMonitores());
-
-        Button adicionarAluno = new Button("Adicionar aluno >");
-        adicionarAluno.setOnAction(new AcaoAdicionarAlunoAoGrupo(this));
-        Button removerAluno = new Button("< Remover aluno");
-        removerAluno.setOnAction(new AcaoRemoverAlunoDoGrupo(this));
-        Button adicionarMonitor = new Button("Adicionar monitor >");
-        adicionarMonitor.setOnAction(new AcaoAdicionarMonitorAoGrupo(this));
-        Button removerMonitor = new Button("< Remover monitor");
-        removerMonitor.setOnAction(new AcaoRemoverMonitorDoGrupo(this));
-
-        VBox botoesAlunos = new VBox(8);
-        botoesAlunos.getChildren().addAll(adicionarAluno, removerAluno);
-        VBox botoesMonitores = new VBox(8);
-        botoesMonitores.getChildren().addAll(adicionarMonitor, removerMonitor);
-
-        GridPane grade = new GridPane();
-        grade.setHgap(12);
-        grade.setVgap(6);
-        grade.add(rotulo("Alunos da disciplina"), 0, 0);
-        grade.add(rotulo("Alunos do grupo"), 2, 0);
-        grade.add(alunosDaMateria, 0, 1);
-        grade.add(botoesAlunos, 1, 1);
-        grade.add(alunosDoGrupo, 2, 1);
-        grade.add(rotulo("Monitores da disciplina"), 0, 2);
-        grade.add(rotulo("Monitores do grupo"), 2, 2);
-        grade.add(monitoresDaMateria, 0, 3);
-        grade.add(botoesMonitores, 1, 3);
-        grade.add(monitoresDoGrupo, 2, 3);
-        return grade;
-    }
-
-    private <T> ListView<T> lista() {
-        ListView<T> lista = new ListView<>();
-        lista.setPrefSize(280, 150);
-        return lista;
-    }
-
-    private Label rotulo(String texto) {
-        Label rotulo = new Label(texto);
-        rotulo.getStyleClass().add("rotulo");
-        return rotulo;
     }
 
     public void criar() {
@@ -205,7 +131,6 @@ public class TelaGruposEstudo extends TelaBase {
         }
     }
 
-    /** Chamado ao clicar num grupo da lista. */
     public void atualizarIntegrantes() {
         GrupoEstudo grupo = grupoSelecionado();
         if (grupo == null) {
@@ -216,6 +141,76 @@ public class TelaGruposEstudo extends TelaBase {
         alunosDoGrupo.getItems().setAll(grupo.getEstudantes());
         monitoresDoGrupo.getItems().setAll(grupo.getMonitores());
         grupos.refresh();
+    }
+
+    private Formulario montarFormulario() {
+        nome = new TextField();
+        aula = new ComboBox<>();
+        aula.getItems().setAll(getMateriaAberta().getAulas());
+        aula.setPromptText("opcional");
+        monitor = new ComboBox<>();
+        monitor.getItems().setAll(getMateriaAberta().getMonitores());
+        monitor.setPromptText("opcional");
+        Button criar = new Button("Criar grupo");
+        criar.getStyleClass().add("botao-principal");
+        criar.setOnAction(new AcaoCriarGrupo(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Nome ou trabalho", nome);
+        formulario.adicionarCampo("Aula", aula);
+        formulario.adicionarCampo("Monitor", monitor);
+        formulario.adicionarBotoes(criar);
+        return formulario;
+    }
+
+    private GridPane montarIntegrantes() {
+        alunosDaMateria = lista();
+        alunosDoGrupo = lista();
+        monitoresDaMateria = lista();
+        monitoresDoGrupo = lista();
+        alunosDaMateria.getItems().setAll(getMateriaAberta().getEstudantes());
+        monitoresDaMateria.getItems().setAll(getMateriaAberta().getMonitores());
+
+        Button adicionarAluno = new Button("Adicionar aluno >");
+        adicionarAluno.setOnAction(new AcaoAdicionarAlunoAoGrupo(this));
+        Button removerAluno = new Button("< Remover aluno");
+        removerAluno.setOnAction(new AcaoRemoverAlunoDoGrupo(this));
+        Button adicionarMonitor = new Button("Adicionar monitor >");
+        adicionarMonitor.setOnAction(new AcaoAdicionarMonitorAoGrupo(this));
+        Button removerMonitor = new Button("< Remover monitor");
+        removerMonitor.setOnAction(new AcaoRemoverMonitorDoGrupo(this));
+
+        VBox botoesAlunos = new VBox(8);
+        botoesAlunos.getChildren().addAll(adicionarAluno, removerAluno);
+        VBox botoesMonitores = new VBox(8);
+        botoesMonitores.getChildren().addAll(adicionarMonitor, removerMonitor);
+
+        GridPane grade = new GridPane();
+        grade.setHgap(12);
+        grade.setVgap(6);
+        grade.add(rotulo("Alunos da disciplina"), 0, 0);
+        grade.add(rotulo("Alunos do grupo"), 2, 0);
+        grade.add(alunosDaMateria, 0, 1);
+        grade.add(botoesAlunos, 1, 1);
+        grade.add(alunosDoGrupo, 2, 1);
+        grade.add(rotulo("Monitores da disciplina"), 0, 2);
+        grade.add(rotulo("Monitores do grupo"), 2, 2);
+        grade.add(monitoresDaMateria, 0, 3);
+        grade.add(botoesMonitores, 1, 3);
+        grade.add(monitoresDoGrupo, 2, 3);
+        return grade;
+    }
+
+    private <T> ListView<T> lista() {
+        ListView<T> lista = new ListView<>();
+        lista.setPrefSize(280, 150);
+        return lista;
+    }
+
+    private Label rotulo(String texto) {
+        Label rotulo = new Label(texto);
+        rotulo.getStyleClass().add("rotulo");
+        return rotulo;
     }
 
     private void atualizarGrupos() {

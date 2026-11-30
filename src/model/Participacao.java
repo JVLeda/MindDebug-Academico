@@ -5,10 +5,6 @@ import excecao.RegraDeNegocioException;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * A participacao de um aluno num simulado: as respostas, gravadas uma a uma, e se ja finalizou.
- * Enquanto nao finaliza, o aluno pode trocar a resposta. O resultado e so dele (relatorio privado).
- */
 public class Participacao extends Entidade {
     private Simulado simulado;
     private Estudante estudante;
@@ -48,7 +44,6 @@ public class Participacao extends Entidade {
         return resposta;
     }
 
-    /** Usado pelo DAO ao carregar: coloca a resposta sem as regras de aplicacao. */
     public void carregarResposta(RespostaObjetiva resposta) {
         respostasObjetivas.add(resposta);
     }
@@ -62,7 +57,6 @@ public class Participacao extends Entidade {
         finalizada = true;
     }
 
-    /** Usado pelo DAO ao carregar uma participacao ja finalizada. */
     public void marcarFinalizada() {
         finalizada = true;
     }
@@ -89,7 +83,6 @@ public class Participacao extends Entidade {
         return null;
     }
 
-    /** Quantas questoes ainda estao sem resposta. */
     public int contarSemResposta() {
         int faltam = 0;
         for (ItemAvaliacao item : simulado.getItens()) {
@@ -100,7 +93,7 @@ public class Participacao extends Entidade {
         return faltam;
     }
 
-    /** Percentual de acertos nas questoes objetivas da lista; -1 se a lista nao tem objetivas. */
+    // O percentual e -1 quando nao ha respostas para calcular.
     public double percentualNos(ArrayList<ItemAvaliacao> itens) {
         int objetivas = 0;
         int acertos = 0;
@@ -121,12 +114,6 @@ public class Participacao extends Entidade {
 
     public double percentualDeAcertos() {
         return percentualNos(simulado.getItens());
-    }
-
-    private void exigirAberta() {
-        if (finalizada) {
-            throw new RegraDeNegocioException("O simulado ja foi finalizado; as respostas nao mudam mais.");
-        }
     }
 
     public Simulado getSimulado() {
@@ -155,5 +142,11 @@ public class Participacao extends Entidade {
 
     public ArrayList<RespostaDiscursiva> getRespostasDiscursivas() {
         return respostasDiscursivas;
+    }
+
+    private void exigirAberta() {
+        if (finalizada) {
+            throw new RegraDeNegocioException("O simulado ja foi finalizado; as respostas nao mudam mais.");
+        }
     }
 }

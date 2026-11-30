@@ -21,7 +21,6 @@ public class Periodo extends Entidade {
         this.nome = nome;
     }
 
-    /** Recebe os dados de outro periodo ja gravado no banco (usado na edicao). */
     public void copiarDadosDe(Periodo outro) {
         numero = outro.numero;
         nome = outro.nome;

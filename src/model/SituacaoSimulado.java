@@ -1,6 +1,5 @@
 package model;
 
-/** Rascunho (o professor monta), Publicado (os alunos respondem) e Encerrado (so consulta). */
 public enum SituacaoSimulado {
     RASCUNHO("Rascunho"),
     PUBLICADO("Publicado"),

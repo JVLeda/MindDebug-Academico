@@ -1,10 +1,5 @@
 package model;
 
-/**
- * Permissoes que o administrador pode ligar ou desligar para cada perfil.
- * Cada permissao pertence a um modulo do sistema e libera uma acao.
- * O codigo e o mesmo id da tabela permissoes do banco.
- */
 public enum Permissao {
     GERENCIAR_ESTRUTURA(1, "Estrutura academica", "Gerenciar", "Cadastrar cursos, periodos, disciplinas e contas de usuario"),
     CADASTRAR_MONITOR(2, "Monitores", "Cadastrar", "Cadastrar monitores"),

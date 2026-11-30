@@ -14,11 +14,6 @@ import javafx.scene.layout.VBox;
 import model.Materia;
 import model.Usuario;
 
-/**
- * Base de todas as telas (heranca, aulas 1.5 e 1.6). Cada tela informa o titulo e monta
- * o proprio conteudo; a base coloca o titulo, a barra de mensagens e a area de confirmacao
- * no topo, e da acesso ao usuario logado, a disciplina aberta e aos controllers.
- */
 public abstract class TelaBase {
     protected JanelaPrincipal janela;
     private BarraMensagem mensagem;
@@ -30,7 +25,6 @@ public abstract class TelaBase {
 
     public abstract String getTitulo();
 
-    /** Monta os campos, listas e botoes da tela. E chamado uma vez, quando a tela e aberta. */
     protected abstract Node montarConteudo();
 
     public Parent montarTela() {
@@ -76,7 +70,6 @@ public abstract class TelaBase {
         mensagem.mostrarAviso(texto);
     }
 
-    /** Acao destrutiva: a pergunta nomeia o item e so a acao de confirmar executa. */
     public void pedirConfirmacao(String pergunta, EventHandler<ActionEvent> acaoConfirmar) {
         mensagem.limpar();
         areaConfirmacao.getChildren().setAll(new CaixaConfirmacao(this, pergunta, acaoConfirmar));
@@ -88,7 +81,6 @@ public abstract class TelaBase {
         areaConfirmacao.setManaged(false);
     }
 
-    /** Dois blocos lado a lado: o principal ocupa o espaco que sobra e o lateral fica do tamanho dele. */
     protected HBox ladoALado(Node principal, Region lateral) {
         lateral.setMinWidth(Region.USE_PREF_SIZE);
         HBox linha = new HBox(16);
@@ -97,7 +89,6 @@ public abstract class TelaBase {
         return linha;
     }
 
-    /** Agrupa um bloco da tela num cartao branco com titulo. */
     protected VBox cartao(String titulo, Node conteudo) {
         Label rotulo = new Label(titulo);
         rotulo.getStyleClass().add("titulo-cartao");

@@ -2,10 +2,7 @@ package model;
 
 import java.util.Date;
 
-/**
- * Candidatura de um aluno a monitor de uma disciplina (RF03 do Aluno). O professor da disciplina
- * aprova ou recusa; a conta de monitor da pessoa aprovada e criada pelo administrador.
- */
+// RF03 do Aluno: professor aprova a candidatura; administrador cria a conta de monitor.
 public class CandidaturaMonitoria extends Entidade {
     public static final String PENDENTE = "Pendente";
     public static final String APROVADA = "Aprovada";

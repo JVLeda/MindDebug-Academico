@@ -18,10 +18,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Gestao de Enturmacao (RF05J): alunos e monitores de cada turma (disciplina do periodo).
- * O professor responsavel aparece em cima e e trocado na Gestao de Disciplinas.
- */
 public class TelaEnturmacao extends TelaBase {
     private ComboBox<Curso> cursos;
     private ComboBox<Periodo> periodos;

@@ -9,10 +9,6 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Tabela com um campo de busca em cima. A busca compara o texto digitado com o toString()
- * de cada linha, sem diferenciar maiusculas.
- */
 public class TabelaComBusca<T> extends VBox {
     private TextField campoBusca;
     private TabelaSimples<T> tabela;

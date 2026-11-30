@@ -13,10 +13,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Horarios designados dos monitores (RF05H), modulo do Monitor. O professor da disciplina ou o
- * administrador designa; o monitor consulta os proprios horarios. Horarios do mesmo monitor nao se sobrepoem.
- */
 public class HorarioMonitorController extends ControllerBase {
     private HorarioMonitorDao horarioDao = new HorarioMonitorDao();
 
@@ -24,7 +20,6 @@ public class HorarioMonitorController extends ControllerBase {
         super(banco);
     }
 
-    /** Horarios de todos os monitores na disciplina. */
     public ArrayList<HorarioMonitor> listarDaMateria(Materia materia) {
         ArrayList<HorarioMonitor> horarios = new ArrayList<>();
         if (materia == null) {
@@ -36,7 +31,6 @@ public class HorarioMonitorController extends ControllerBase {
         return horarios;
     }
 
-    /** Horarios do monitor logado em todas as disciplinas que ele atende. */
     public ArrayList<HorarioMonitor> listarMeusHorarios(Usuario usuarioLogado) {
         ArrayList<Monitor> monitores = new ArrayList<>();
         for (Usuario usuario : banco.getUsuarios()) {

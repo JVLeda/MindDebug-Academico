@@ -5,7 +5,6 @@ import model.Chat;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/** Chat geral ou chat da equipe da disciplina aberta. */
 public class TelaChat extends TelaBase {
     private String titulo;
     private Chat chat;

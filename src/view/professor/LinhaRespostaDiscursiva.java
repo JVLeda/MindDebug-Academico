@@ -3,7 +3,6 @@ package view.professor;
 import model.Participacao;
 import model.RespostaDiscursiva;
 
-/** Uma resposta discursiva para o professor corrigir. */
 public class LinhaRespostaDiscursiva {
     private Participacao participacao;
     private RespostaDiscursiva resposta;

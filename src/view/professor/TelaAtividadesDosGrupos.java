@@ -20,10 +20,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Atividades dos grupos de estudo (RF6A): o professor atribui a atividade ao grupo com prazo,
- * acompanha as entregas dos alunos e da nota de 0 a 10 com comentario.
- */
 public class TelaAtividadesDosGrupos extends TelaBase {
     private Validador validador = new Validador();
     private ComboBox<GrupoEstudo> grupos;
@@ -72,52 +68,6 @@ public class TelaAtividadesDosGrupos extends TelaBase {
         return conteudo;
     }
 
-    private Formulario montarNovaAtividade() {
-        titulo = new TextField();
-        descricao = new TextArea();
-        descricao.setPrefRowCount(3);
-        descricao.setPrefColumnCount(24);
-        descricao.setWrapText(true);
-        prazo = new TextField();
-        prazo.setPromptText("dd/mm/aaaa");
-        Button atribuir = new Button("Atribuir ao grupo");
-        atribuir.getStyleClass().add("botao-principal");
-        atribuir.setOnAction(new AcaoAtribuirAtividade(this));
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Titulo", titulo);
-        formulario.adicionarCampo("Descricao", descricao);
-        formulario.adicionarCampo("Prazo", prazo);
-        formulario.adicionarBotoes(atribuir);
-        return formulario;
-    }
-
-    private VBox montarEntregas() {
-        atividadeEscolhida = new Label("Clique numa atividade para ver as entregas.");
-        atividadeEscolhida.getStyleClass().add("texto-secundario");
-        entregas = new TabelaSimples<>();
-        entregas.adicionarColuna("Aluno", "aluno");
-        entregas.adicionarColuna("Data", "data");
-        entregas.adicionarColuna("Resposta", "resposta");
-        entregas.adicionarColuna("Avaliacao", "avaliacao");
-        entregas.setPrefHeight(180);
-
-        nota = new TextField();
-        nota.setPromptText("0 a 10");
-        nota.setPrefColumnCount(4);
-        comentario = new TextField();
-        Button avaliar = new Button("Avaliar entrega selecionada");
-        avaliar.getStyleClass().add("botao-principal");
-        avaliar.setOnAction(new AcaoAvaliarEntrega(this));
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Nota", nota);
-        formulario.adicionarCampo("Comentario", comentario);
-        formulario.adicionarBotoes(avaliar);
-
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(atividadeEscolhida, entregas, formulario);
-        return caixa;
-    }
-
     public void atualizarAtividades() {
         ArrayList<LinhaAtividade> linhas = new ArrayList<>();
         if (grupos.getValue() != null) {
@@ -129,7 +79,6 @@ public class TelaAtividadesDosGrupos extends TelaBase {
         atualizarEntregas();
     }
 
-    /** Chamado ao clicar numa atividade da tabela. */
     public void atualizarEntregas() {
         Atividade atividade = atividadeSelecionada();
         ArrayList<LinhaEntrega> linhas = new ArrayList<>();
@@ -195,6 +144,52 @@ public class TelaAtividadesDosGrupos extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private Formulario montarNovaAtividade() {
+        titulo = new TextField();
+        descricao = new TextArea();
+        descricao.setPrefRowCount(3);
+        descricao.setPrefColumnCount(24);
+        descricao.setWrapText(true);
+        prazo = new TextField();
+        prazo.setPromptText("dd/mm/aaaa");
+        Button atribuir = new Button("Atribuir ao grupo");
+        atribuir.getStyleClass().add("botao-principal");
+        atribuir.setOnAction(new AcaoAtribuirAtividade(this));
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Titulo", titulo);
+        formulario.adicionarCampo("Descricao", descricao);
+        formulario.adicionarCampo("Prazo", prazo);
+        formulario.adicionarBotoes(atribuir);
+        return formulario;
+    }
+
+    private VBox montarEntregas() {
+        atividadeEscolhida = new Label("Clique numa atividade para ver as entregas.");
+        atividadeEscolhida.getStyleClass().add("texto-secundario");
+        entregas = new TabelaSimples<>();
+        entregas.adicionarColuna("Aluno", "aluno");
+        entregas.adicionarColuna("Data", "data");
+        entregas.adicionarColuna("Resposta", "resposta");
+        entregas.adicionarColuna("Avaliacao", "avaliacao");
+        entregas.setPrefHeight(180);
+
+        nota = new TextField();
+        nota.setPromptText("0 a 10");
+        nota.setPrefColumnCount(4);
+        comentario = new TextField();
+        Button avaliar = new Button("Avaliar entrega selecionada");
+        avaliar.getStyleClass().add("botao-principal");
+        avaliar.setOnAction(new AcaoAvaliarEntrega(this));
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Nota", nota);
+        formulario.adicionarCampo("Comentario", comentario);
+        formulario.adicionarBotoes(avaliar);
+
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(atividadeEscolhida, entregas, formulario);
+        return caixa;
     }
 
     private Atividade atividadeSelecionada() {

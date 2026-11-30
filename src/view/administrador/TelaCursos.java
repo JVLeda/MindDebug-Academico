@@ -16,10 +16,6 @@ import view.JanelaPrincipal;
 import view.TabelaSimples;
 import view.TelaBase;
 
-/**
- * Gestao de Cursos (RF04J): cadastro, edicao e exclusao. Curso com disciplinas nao e excluido
- * (prova 2 de ES). O mesmo formulario serve para criar e para editar o curso escolhido na tabela.
- */
 public class TelaCursos extends TelaBase {
     private Validador validador = new Validador();
     private TabelaSimples<Curso> cursos;
@@ -63,36 +59,6 @@ public class TelaCursos extends TelaBase {
         atualizar();
         novo();
         return conteudo;
-    }
-
-    private VBox montarFormulario() {
-        modo = new Label();
-        modo.getStyleClass().add("texto-secundario");
-        nome = new TextField();
-        sigla = new TextField();
-        nivel = new ComboBox<>();
-        nivel.getItems().addAll(NivelCurso.values());
-        area = new TextField();
-        cargaHoraria = new TextField();
-        coordenador = new TextField();
-        Button limpar = new Button("Novo curso");
-        limpar.setOnAction(new AcaoNovoCurso(this));
-        Button salvar = new Button("Salvar");
-        salvar.getStyleClass().add("botao-principal");
-        salvar.setOnAction(new AcaoSalvarCurso(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Nome", nome);
-        formulario.adicionarCampo("Sigla", sigla);
-        formulario.adicionarCampo("Nivel", nivel);
-        formulario.adicionarCampo("Area do conhecimento", area);
-        formulario.adicionarCampo("Carga horaria", cargaHoraria);
-        formulario.adicionarCampo("Coordenador", coordenador);
-        formulario.adicionarBotoes(limpar, salvar);
-
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(modo, formulario);
-        return caixa;
     }
 
     public void salvar() {
@@ -162,6 +128,36 @@ public class TelaCursos extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private VBox montarFormulario() {
+        modo = new Label();
+        modo.getStyleClass().add("texto-secundario");
+        nome = new TextField();
+        sigla = new TextField();
+        nivel = new ComboBox<>();
+        nivel.getItems().addAll(NivelCurso.values());
+        area = new TextField();
+        cargaHoraria = new TextField();
+        coordenador = new TextField();
+        Button limpar = new Button("Novo curso");
+        limpar.setOnAction(new AcaoNovoCurso(this));
+        Button salvar = new Button("Salvar");
+        salvar.getStyleClass().add("botao-principal");
+        salvar.setOnAction(new AcaoSalvarCurso(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Nome", nome);
+        formulario.adicionarCampo("Sigla", sigla);
+        formulario.adicionarCampo("Nivel", nivel);
+        formulario.adicionarCampo("Area do conhecimento", area);
+        formulario.adicionarCampo("Carga horaria", cargaHoraria);
+        formulario.adicionarCampo("Coordenador", coordenador);
+        formulario.adicionarBotoes(limpar, salvar);
+
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(modo, formulario);
+        return caixa;
     }
 
     private void atualizar() {

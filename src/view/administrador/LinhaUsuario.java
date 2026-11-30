@@ -2,7 +2,6 @@ package view.administrador;
 
 import model.Usuario;
 
-/** Uma linha das tabelas de usuarios. A busca usa o toString: nome, login, e-mail e perfil. */
 public class LinhaUsuario {
     private Usuario usuario;
 

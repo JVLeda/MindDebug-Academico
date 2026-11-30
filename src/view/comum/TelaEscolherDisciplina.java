@@ -13,7 +13,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/** Escolha de curso, periodo e disciplina. Ao abrir, o aluno passa a participar da disciplina. */
 public class TelaEscolherDisciplina extends TelaBase {
     private ComboBox<Curso> cursos;
     private ComboBox<Periodo> periodos;

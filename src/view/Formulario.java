@@ -8,10 +8,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 
-/**
- * Formulario em duas colunas: rotulo a esquerda e campo a direita, uma linha por campo.
- * Os botoes ficam na ultima linha, alinhados a direita, com o principal por ultimo.
- */
 public class Formulario extends GridPane {
     private int linha;
 

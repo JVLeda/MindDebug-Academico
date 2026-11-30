@@ -2,10 +2,7 @@ package model;
 
 import java.util.ArrayList;
 
-/**
- * Matriz ENADE carregada do banco: fontes, competencias e objetos de conhecimento.
- * Cada registro guarda a edicao; uma edicao nova nao muda os simulados de edicoes anteriores.
- */
+// Trocar a edicao da matriz nao altera simulados de edicoes anteriores.
 public class MatrizEnade {
     private ArrayList<FonteNormativa> fontes = new ArrayList<>();
     private ArrayList<CompetenciaEnade> competencias = new ArrayList<>();

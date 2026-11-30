@@ -16,11 +16,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Cursos, periodos letivos, disciplinas e o professor de cada disciplina, modulo do Administrador (RF04J).
- * Na edicao, os dados novos vao primeiro para uma copia gravada no banco; o objeto em memoria
- * so muda depois que o banco aceitou. Toda acao gravada entra no log de auditoria.
- */
 public class EstruturaAcademicaController extends ControllerBase {
     private CursoDao cursoDao = new CursoDao();
     private PeriodoDao periodoDao = new PeriodoDao();
@@ -37,8 +32,6 @@ public class EstruturaAcademicaController extends ControllerBase {
     public ArrayList<Curso> listarCursosVisiveis(Usuario usuarioLogado) {
         return usuarioLogado.filtrarCursosVisiveis(banco.getCursos());
     }
-
-    // ------------------------------------------------------------------ cursos
 
     public Curso criarCurso(Usuario usuarioLogado, String nome, String sigla, String area, int cargaHoraria, String coordenador) {
         return criarCurso(usuarioLogado, nome, sigla, NivelCurso.GRADUACAO, area, cargaHoraria, coordenador);
@@ -69,7 +62,7 @@ public class EstruturaAcademicaController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Alterar curso", curso.toString());
     }
 
-    /** Curso com materias ou com alunos nao e excluido; os periodos vazios saem junto. */
+    // Curso com materias ou alunos nao e excluido; periodos vazios saem junto.
     public void removerCurso(Usuario usuarioLogado, Curso curso) {
         exigirGestaoDaEstrutura(usuarioLogado, "remover curso");
         if (curso == null) {
@@ -85,8 +78,6 @@ public class EstruturaAcademicaController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Remover curso", curso.toString());
     }
 
-    // ------------------------------------------------------------------ periodos letivos
-
     public Periodo criarPeriodo(Usuario usuarioLogado, Curso curso, int numero, String nome) {
         exigirGestaoDaEstrutura(usuarioLogado, "criar periodo");
         exigirCurso(curso);
@@ -95,7 +86,6 @@ public class EstruturaAcademicaController extends ControllerBase {
         return gravarPeriodoNovo(usuarioLogado, curso, periodo);
     }
 
-    /** Periodo com ano, semestre, datas de inicio e termino e situacao (ativo ou inativo). */
     public Periodo criarPeriodoLetivo(Usuario usuarioLogado, Curso curso, int numero, String nome, int ano,
             int semestre, String dataInicio, String dataFim, boolean ativo) {
         exigirGestaoDaEstrutura(usuarioLogado, "criar periodo");
@@ -119,7 +109,6 @@ public class EstruturaAcademicaController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Alterar periodo", curso.getSigla() + " - " + descreverPeriodo(periodo));
     }
 
-    /** Periodo com materias nao e excluido. */
     public void removerPeriodo(Usuario usuarioLogado, Curso curso, Periodo periodo) {
         exigirGestaoDaEstrutura(usuarioLogado, "remover periodo");
         exigirPeriodoDoCurso(curso, periodo);
@@ -131,14 +120,11 @@ public class EstruturaAcademicaController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Remover periodo", curso.getSigla() + " - " + descreverPeriodo(periodo));
     }
 
-    // ------------------------------------------------------------------ disciplinas
-
     public Materia criarMateria(Usuario usuarioLogado, Periodo periodo, String nome, Professor professor) {
         exigirGestaoDaEstrutura(usuarioLogado, "criar disciplina");
         return gravarMateriaNova(usuarioLogado, periodo, nome, "", 0, professor);
     }
 
-    /** Disciplina com codigo e carga horaria, como na tela de Gestao de Disciplinas. */
     public Materia criarMateria(Usuario usuarioLogado, Periodo periodo, String nome, String codigo, int cargaHoraria,
             Professor professor) {
         exigirGestaoDaEstrutura(usuarioLogado, "criar disciplina");
@@ -166,7 +152,6 @@ public class EstruturaAcademicaController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Alterar disciplina", materia.getCodigo() + " - " + materia.getNome());
     }
 
-    /** Disciplina com aulas, materiais ou mensagens nao e apagada; o banco recusa e avisa. */
     public void removerMateria(Usuario usuarioLogado, Periodo periodo, Materia materia) {
         exigirGestaoDaEstrutura(usuarioLogado, "remover disciplina");
         if (periodo == null || materia == null || !periodo.getMaterias().contains(materia)) {
@@ -177,7 +162,6 @@ public class EstruturaAcademicaController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Remover disciplina", materia.getNome());
     }
 
-    /** Cada disciplina tem um unico professor por vez: designar outro substitui o anterior (prova 2 de ES). */
     public void designarProfessorNaMateria(Usuario usuarioLogado, Materia materia, Professor professor) {
         exigirGestaoDaEstrutura(usuarioLogado, "designar professor");
         if (materia == null) {
@@ -198,8 +182,6 @@ public class EstruturaAcademicaController extends ControllerBase {
         materiaDao.definirProfessor(materia, null);
         registrarAuditoria(usuarioLogado, "Remover professor", materia.getNome());
     }
-
-    // ------------------------------------------------------------------ apoio
 
     private Curso montarCurso(String nome, String sigla, NivelCurso nivel, String area, int cargaHoraria,
             String coordenador) {
@@ -279,7 +261,6 @@ public class EstruturaAcademicaController extends ControllerBase {
         }
     }
 
-    /** Sigla nao se repete entre cursos; na edicao, o proprio curso nao conta. */
     private void validarSiglaLivre(String sigla, Curso emEdicao) {
         for (Curso curso : banco.getCursos()) {
             if (curso != emEdicao && curso.getSigla().equalsIgnoreCase(sigla)) {

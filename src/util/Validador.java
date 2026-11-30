@@ -14,6 +14,13 @@ public class Validador {
         return valor.trim();
     }
 
+    public String textoOpcional(String valor) {
+        if (valor == null) {
+            return "";
+        }
+        return valor.trim();
+    }
+
     public String email(String valor) {
         valor = texto(valor, "Email").toLowerCase();
         if (!valor.contains("@") || !valor.contains(".")) {
@@ -30,7 +37,6 @@ public class Validador {
         return valor;
     }
 
-    /** Converte o texto digitado num campo numerico; texto vazio ou com letras e recusado. */
     public int inteiro(String valor, String campo) {
         String texto = texto(valor, campo);
         try {
@@ -40,7 +46,7 @@ public class Validador {
         }
     }
 
-    /** Numero com casas decimais; aceita virgula ou ponto (7,5 ou 7.5). */
+    // Aceita virgula ou ponto como separador decimal.
     public double decimal(String valor, String campo) {
         String texto = texto(valor, campo).replace(',', '.');
         try {
@@ -57,7 +63,6 @@ public class Validador {
         return valor;
     }
 
-    /** Escala de 1 a 5, usada na percepcao do simulado (dificuldade e preparo). */
     public int escala(int valor, String campo) {
         if (valor < 1 || valor > 5) {
             throw new DadoInvalidoException(campo + " deve estar entre 1 e 5.");

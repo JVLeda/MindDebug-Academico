@@ -13,7 +13,6 @@ import view.JanelaPrincipal;
 import view.TabelaSimples;
 import view.TelaBase;
 
-/** Materiais da disciplina: links e nomes de arquivos compartilhados com a turma. */
 public class TelaMateriais extends TelaBase {
     private TabelaSimples<Material> materiais;
     private TextField titulo;

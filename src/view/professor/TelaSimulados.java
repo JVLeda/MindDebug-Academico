@@ -23,10 +23,6 @@ import view.TelaBase;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Simulados ENADE da disciplina: o professor cria, escolhe as questoes aprovadas, publica para a turma,
- * encerra e corrige as respostas discursivas pela rubrica (quatro criterios de 0 a 10).
- */
 public class TelaSimulados extends TelaBase {
     private Validador validador = new Validador();
     private TabelaSimples<LinhaSimulado> simulados;
@@ -77,80 +73,6 @@ public class TelaSimulados extends TelaBase {
         return conteudo;
     }
 
-    private Formulario montarNovo() {
-        titulo = new TextField();
-        finalidade = new ComboBox<>();
-        finalidade.getItems().setAll(FinalidadeSimulado.values());
-        finalidade.getSelectionModel().selectFirst();
-        Button criar = new Button("Criar simulado");
-        criar.getStyleClass().add("botao-principal");
-        criar.setOnAction(new AcaoCriarSimulado(this));
-        Label aviso = new Label("Depois de publicado, as questoes e a finalidade nao mudam.");
-        aviso.getStyleClass().add("texto-secundario");
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Titulo", titulo);
-        formulario.adicionarCampo("Finalidade", finalidade);
-        formulario.adicionarLinhaInteira(aviso);
-        formulario.adicionarBotoes(criar);
-        return formulario;
-    }
-
-    private VBox montarQuestoes() {
-        simuladoEscolhido = new Label();
-        simuladoEscolhido.getStyleClass().add("texto-secundario");
-        questoesDoSimulado = new TabelaSimples<>();
-        questoesDoSimulado.adicionarColuna("Tipo", "tipo");
-        questoesDoSimulado.adicionarColuna("Objeto de conhecimento", "objeto");
-        questoesDoSimulado.adicionarColuna("Competencia", "competencia");
-        questoesDoSimulado.adicionarColuna("Dificuldade", "dificuldade");
-        questoesDoSimulado.adicionarColuna("Enunciado", "enunciado");
-        questoesDoSimulado.setPrefHeight(180);
-        disponiveis = new ComboBox<>();
-        disponiveis.setPrefWidth(520);
-        Button adicionar = new Button("Adicionar");
-        adicionar.getStyleClass().add("botao-principal");
-        adicionar.setOnAction(new AcaoAdicionarQuestaoAoSimulado(this));
-        Button retirar = new Button("Retirar questao selecionada");
-        retirar.setOnAction(new AcaoRetirarQuestaoDoSimulado(this));
-        HBox botoes = new HBox(8);
-        botoes.getChildren().add(retirar);
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Questao aprovada", disponiveis);
-        formulario.adicionarBotoes(adicionar);
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(simuladoEscolhido, questoesDoSimulado, botoes, formulario);
-        return caixa;
-    }
-
-    private VBox montarCorrecao() {
-        respostas = new TabelaSimples<>();
-        respostas.adicionarColuna("Aluno", "aluno");
-        respostas.adicionarColuna("Questao", "questao");
-        respostas.adicionarColuna("Situacao", "situacao");
-        respostas.adicionarColuna("Nota", "nota");
-        respostas.setPrefHeight(160);
-        respostas.setOnMouseClicked(new AcaoSelecionarRespostaDiscursiva(this));
-        textoDaResposta = new Label("Clique numa resposta para ler o texto do aluno.");
-        textoDaResposta.setWrapText(true);
-        Formulario formulario = new Formulario();
-        CriterioRubrica[] criterios = CriterioRubrica.values();
-        for (int i = 0; i < criterios.length; i++) {
-            notas[i] = new TextField();
-            notas[i].setPromptText("0 a 10");
-            notas[i].setPrefColumnCount(4);
-            formulario.adicionarCampo(criterios[i].getNome(), notas[i]);
-        }
-        comentario = new TextField();
-        formulario.adicionarCampo("Comentario", comentario);
-        Button salvar = new Button("Salvar correcao");
-        salvar.getStyleClass().add("botao-principal");
-        salvar.setOnAction(new AcaoCorrigirDiscursiva(this));
-        formulario.adicionarBotoes(salvar);
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(respostas, textoDaResposta, formulario);
-        return caixa;
-    }
-
     public void atualizarSimulados() {
         Simulado escolhido = simuladoSelecionado();
         ArrayList<LinhaSimulado> linhas = new ArrayList<>();
@@ -169,7 +91,6 @@ public class TelaSimulados extends TelaBase {
         atualizarDetalhes();
     }
 
-    /** Chamado ao clicar num simulado: mostra as questoes dele e as discursivas para corrigir. */
     public void atualizarDetalhes() {
         Simulado simulado = simuladoSelecionado();
         ArrayList<LinhaQuestao> linhas = new ArrayList<>();
@@ -276,7 +197,6 @@ public class TelaSimulados extends TelaBase {
         }
     }
 
-    /** Chamado ao clicar numa resposta discursiva: mostra o texto e a correcao ja feita. */
     public void mostrarResposta() {
         LinhaRespostaDiscursiva linha = respostas.getSelecionado();
         CriterioRubrica[] criterios = CriterioRubrica.values();
@@ -319,6 +239,80 @@ public class TelaSimulados extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private Formulario montarNovo() {
+        titulo = new TextField();
+        finalidade = new ComboBox<>();
+        finalidade.getItems().setAll(FinalidadeSimulado.values());
+        finalidade.getSelectionModel().selectFirst();
+        Button criar = new Button("Criar simulado");
+        criar.getStyleClass().add("botao-principal");
+        criar.setOnAction(new AcaoCriarSimulado(this));
+        Label aviso = new Label("Depois de publicado, as questoes e a finalidade nao mudam.");
+        aviso.getStyleClass().add("texto-secundario");
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Titulo", titulo);
+        formulario.adicionarCampo("Finalidade", finalidade);
+        formulario.adicionarLinhaInteira(aviso);
+        formulario.adicionarBotoes(criar);
+        return formulario;
+    }
+
+    private VBox montarQuestoes() {
+        simuladoEscolhido = new Label();
+        simuladoEscolhido.getStyleClass().add("texto-secundario");
+        questoesDoSimulado = new TabelaSimples<>();
+        questoesDoSimulado.adicionarColuna("Tipo", "tipo");
+        questoesDoSimulado.adicionarColuna("Objeto de conhecimento", "objeto");
+        questoesDoSimulado.adicionarColuna("Competencia", "competencia");
+        questoesDoSimulado.adicionarColuna("Dificuldade", "dificuldade");
+        questoesDoSimulado.adicionarColuna("Enunciado", "enunciado");
+        questoesDoSimulado.setPrefHeight(180);
+        disponiveis = new ComboBox<>();
+        disponiveis.setPrefWidth(520);
+        Button adicionar = new Button("Adicionar");
+        adicionar.getStyleClass().add("botao-principal");
+        adicionar.setOnAction(new AcaoAdicionarQuestaoAoSimulado(this));
+        Button retirar = new Button("Retirar questao selecionada");
+        retirar.setOnAction(new AcaoRetirarQuestaoDoSimulado(this));
+        HBox botoes = new HBox(8);
+        botoes.getChildren().add(retirar);
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Questao aprovada", disponiveis);
+        formulario.adicionarBotoes(adicionar);
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(simuladoEscolhido, questoesDoSimulado, botoes, formulario);
+        return caixa;
+    }
+
+    private VBox montarCorrecao() {
+        respostas = new TabelaSimples<>();
+        respostas.adicionarColuna("Aluno", "aluno");
+        respostas.adicionarColuna("Questao", "questao");
+        respostas.adicionarColuna("Situacao", "situacao");
+        respostas.adicionarColuna("Nota", "nota");
+        respostas.setPrefHeight(160);
+        respostas.setOnMouseClicked(new AcaoSelecionarRespostaDiscursiva(this));
+        textoDaResposta = new Label("Clique numa resposta para ler o texto do aluno.");
+        textoDaResposta.setWrapText(true);
+        Formulario formulario = new Formulario();
+        CriterioRubrica[] criterios = CriterioRubrica.values();
+        for (int i = 0; i < criterios.length; i++) {
+            notas[i] = new TextField();
+            notas[i].setPromptText("0 a 10");
+            notas[i].setPrefColumnCount(4);
+            formulario.adicionarCampo(criterios[i].getNome(), notas[i]);
+        }
+        comentario = new TextField();
+        formulario.adicionarCampo("Comentario", comentario);
+        Button salvar = new Button("Salvar correcao");
+        salvar.getStyleClass().add("botao-principal");
+        salvar.setOnAction(new AcaoCorrigirDiscursiva(this));
+        formulario.adicionarBotoes(salvar);
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(respostas, textoDaResposta, formulario);
+        return caixa;
     }
 
     private Simulado simuladoSelecionado() {

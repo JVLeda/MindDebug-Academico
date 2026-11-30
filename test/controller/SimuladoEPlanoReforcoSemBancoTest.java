@@ -39,11 +39,7 @@ import model.Usuario;
 import java.util.Date;
 import java.util.HashMap;
 
-/**
- * Regras da fase 5 (banco de questoes, simulado ENADE e plano de reforco) conferidas sem o MySQL.
- * Os objetos sao montados direto no modelo, com ids afastados; toda recusa testada acontece antes do DAO.
- */
-public class Fase5SemBancoTest {
+public class SimuladoEPlanoReforcoSemBancoTest {
     private static int proximoId = 990000;
 
     private static BancoDados banco;
@@ -103,8 +99,6 @@ public class Fase5SemBancoTest {
         matriz.adicionarObjeto(outroObjeto);
         banco.setMatrizEnade(matriz);
     }
-
-    // ------------------------------------------------------------------ modelo
 
     private static void testarQuestoes() {
         QuestaoObjetiva questao = new QuestaoObjetiva(professor, competenciaEspecifica, objetoEspecifico, Dificuldade.MEDIO,
@@ -167,6 +161,10 @@ public class Fase5SemBancoTest {
         }
         verificar(encerrouRascunho, "rascunho nao e encerrado");
 
+        testarSimuladoPublicado(simulado, aprovada);
+    }
+
+    private static void testarSimuladoPublicado(Simulado simulado, QuestaoObjetiva aprovada) {
         simulado.publicar();
         boolean mudouPublicado = false;
         try {
@@ -260,8 +258,6 @@ public class Fase5SemBancoTest {
         verificar(deNovo, "plano concluido nao e concluido de novo");
     }
 
-    // ------------------------------------------------------------------ controllers (recusas antes do DAO)
-
     private static void testarBancoDeQuestoesController() {
         BancoDeQuestoesController questoes = new BancoDeQuestoesController(banco);
         verificar(questoes.listarObjetos(ComponenteEnade.ESPECIFICO).size() == 2
@@ -297,6 +293,10 @@ public class Fase5SemBancoTest {
         }
         verificar(faltando, "objetiva com menos de cinco alternativas e recusada");
 
+        testarClassificacaoEAprovacao(questoes);
+    }
+
+    private static void testarClassificacaoEAprovacao(BancoDeQuestoesController questoes) {
         boolean semDificuldade = false;
         try {
             questoes.cadastrarDiscursiva(professor, materia, competenciaEspecifica, objetoEspecifico, null, "",
@@ -354,6 +354,10 @@ public class Fase5SemBancoTest {
         }
         verificar(repetido, "titulo repetido na disciplina e recusado");
 
+        testarMontagemDoSimulado(simulados);
+    }
+
+    private static void testarMontagemDoSimulado(SimuladoController simulados) {
         Simulado rascunho = new Simulado("Rascunho do teste", FinalidadeSimulado.SIMULADO_COMPLETO, new Date());
         rascunho.setId(novoId());
         materia.getSimulados().add(rascunho);
@@ -386,6 +390,10 @@ public class Fase5SemBancoTest {
         verificar(simulados.listarQuestoesDisponiveis(materia, rascunho).size() == 1,
                 "so as questoes aprovadas aparecem para montar o simulado");
 
+        testarCorrecaoDoSimulado(simulados);
+    }
+
+    private static void testarCorrecaoDoSimulado(SimuladoController simulados) {
         QuestaoDiscursiva questao = discursiva();
         questao.aprovar();
         Simulado comDiscursiva = simuladoPublicadoCom(questao, "Simulado com discursiva");
@@ -451,6 +459,10 @@ public class Fase5SemBancoTest {
         }
         verificar(iniciouRascunho, "simulado em rascunho nao e respondido");
 
+        testarRespostasDoAluno(simulados);
+    }
+
+    private static void testarRespostasDoAluno(SimuladoAlunoController simulados) {
         Simulado comDiscursiva = buscarSimulado("Simulado com discursiva");
         Participacao finalizada = comDiscursiva.buscarParticipacaoDe(aluno);
         verificar(simulados.iniciar(aluno, materia, comDiscursiva) == finalizada, "iniciar de novo devolve a mesma participacao");
@@ -493,6 +505,11 @@ public class Fase5SemBancoTest {
         }
         verificar(textoNaObjetiva, "questao objetiva nao recebe texto");
 
+        testarRelatorioEPercepcao(simulados, participacao, aberto, finalizada, comDiscursiva);
+    }
+
+    private static void testarRelatorioEPercepcao(SimuladoAlunoController simulados, Participacao participacao,
+            Simulado aberto, Participacao finalizada, Simulado comDiscursiva) {
         boolean percepcaoAntes = false;
         try {
             simulados.enviarPercepcao(aluno, participacao, 3, true, 3, "");
@@ -582,6 +599,10 @@ public class Fase5SemBancoTest {
         }
         verificar(semObjeto, "diagnostico precisa ter questao do objeto");
 
+        testarVinculosDoPlano(planos, diagnostico);
+    }
+
+    private static void testarVinculosDoPlano(PlanoReforcoController planos, Simulado diagnostico) {
         boolean aulaDeFora = false;
         try {
             planos.abrirPlano(professor, materia, diagnostico, objetoEspecifico, new Aula("Fora", "01/04/2026", ""), null,
@@ -620,7 +641,6 @@ public class Fase5SemBancoTest {
         verificar(alunoViu, "aluno nao ve os planos da turma");
     }
 
-    /** Valor-limite da meta de 60%: exatamente 60% nao entra na sugestao; 57% (4 de 7) entra. */
     private static void testarMetaDoPlano() {
         PlanoReforcoController planos = new PlanoReforcoController(banco);
         Simulado naMeta = simuladoComAcertos(5, 3, "Simulado com 60%");
@@ -630,7 +650,6 @@ public class Fase5SemBancoTest {
         verificar(planos.listarObjetosAbaixoDaMeta(abaixo).contains(outroObjeto), "57% entra na sugestao de reforco");
     }
 
-    /** Simulado publicado so com questoes de outroObjeto; o aluno acerta as primeiras e erra as outras. */
     private static Simulado simuladoComAcertos(int questoes, int acertos, String titulo) {
         Simulado simulado = new Simulado(titulo, FinalidadeSimulado.DIAGNOSTICO, new Date());
         simulado.setId(novoId());
@@ -694,8 +713,6 @@ public class Fase5SemBancoTest {
         verificar(painel.contarPlanos(false) == 1 && painel.contarPlanos(true) == 0, "painel conta os planos abertos");
         verificar(painel.contarPlanosComGanhoMedido() == 0, "sem plano concluido, sem ganho medido");
     }
-
-    // ------------------------------------------------------------------ apoio
 
     private static QuestaoObjetiva objetiva(ObjetoConhecimento objeto, int indiceCorreta) {
         QuestaoObjetiva questao = new QuestaoObjetiva(professor, competenciaEspecifica, objeto, Dificuldade.MEDIO, "",

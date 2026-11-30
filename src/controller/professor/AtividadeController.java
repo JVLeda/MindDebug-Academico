@@ -13,10 +13,6 @@ import model.Usuario;
 
 import java.util.Date;
 
-/**
- * Atividades dos grupos de estudo (RF6A), modulo do Professor: o professor da disciplina atribui
- * a atividade ao grupo, acompanha as entregas e da nota de 0 a 10 com comentario.
- */
 public class AtividadeController extends ControllerBase {
     private AtividadeDao atividadeDao = new AtividadeDao();
 
@@ -42,7 +38,7 @@ public class AtividadeController extends ControllerBase {
         return atividade;
     }
 
-    /** Atividade com entregas nao e apagada. */
+    // Atividade com entregas nao pode ser excluida.
     public void remover(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo, Atividade atividade) {
         exigirProfessorDaMateria(usuarioLogado, materia, "remover atividade");
         exigirGrupoDaMateria(materia, grupo);

@@ -26,11 +26,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * O aluno responde o simulado ENADE uma questao por vez; cada resposta e gravada na hora e pode ser
- * trocada ate finalizar. Depois de finalizar, ve o proprio relatorio com a justificativa de cada alternativa
- * e pode mandar a percepcao anonima. O resultado e so dele.
- */
 public class TelaMeusSimulados extends TelaBase {
     private TabelaSimples<LinhaMeuSimulado> simulados;
     private VBox areaQuestao;
@@ -96,94 +91,6 @@ public class TelaMeusSimulados extends TelaBase {
         return conteudo;
     }
 
-    private VBox montarQuestao() {
-        posicao = new Label();
-        posicao.getStyleClass().add("texto-secundario");
-        textoBase = new Label();
-        textoBase.setWrapText(true);
-        enunciado = new Label();
-        enunciado.setWrapText(true);
-        enunciado.getStyleClass().add("enunciado");
-
-        areaAlternativas = new VBox(8);
-        for (int i = 0; i < 5; i++) {
-            alternativas[i] = new RadioButton();
-            alternativas[i].setWrapText(true);
-            alternativas[i].setMnemonicParsing(false);
-            alternativas[i].getStyleClass().add("alternativa");
-            alternativas[i].setToggleGroup(grupoAlternativas);
-            alternativas[i].setOnAction(new AcaoEscolherAlternativa(this, i));
-            areaAlternativas.getChildren().add(alternativas[i]);
-        }
-
-        discursiva = new TextArea();
-        discursiva.setPrefRowCount(6);
-        discursiva.setWrapText(true);
-        Button gravar = new Button("Gravar resposta");
-        gravar.getStyleClass().add("botao-principal");
-        gravar.setOnAction(new AcaoGravarRespostaDiscursiva(this));
-        areaDiscursiva = new VBox(8);
-        areaDiscursiva.getChildren().addAll(discursiva, gravar);
-
-        situacaoResposta = new Label();
-        situacaoResposta.getStyleClass().add("texto-secundario");
-        Button anterior = new Button("Anterior");
-        anterior.setOnAction(new AcaoQuestaoAnterior(this));
-        Button proxima = new Button("Proxima");
-        proxima.setOnAction(new AcaoProximaQuestao(this));
-        Button finalizar = new Button("Finalizar simulado");
-        finalizar.getStyleClass().add("botao-principal");
-        finalizar.setOnAction(new AcaoFinalizarSimulado(this));
-        HBox navegacao = new HBox(8);
-        navegacao.getChildren().addAll(anterior, proxima, finalizar);
-
-        VBox caixa = new VBox(12);
-        caixa.getChildren().addAll(posicao, textoBase, enunciado, areaAlternativas, areaDiscursiva, situacaoResposta, navegacao);
-        return caixa;
-    }
-
-    private VBox montarRelatorio() {
-        resumo = new Label();
-        resumo.setWrapText(true);
-        relatorio = new TabelaSimples<>();
-        relatorio.adicionarColuna("N.", "numero");
-        relatorio.adicionarColuna("Objeto de conhecimento", "objeto");
-        relatorio.adicionarColuna("Sua resposta", "suaResposta");
-        relatorio.adicionarColuna("Correta", "correta");
-        relatorio.adicionarColuna("Resultado", "resultado");
-        relatorio.adicionarColuna("Por que", "justificativa");
-        relatorio.setPrefHeight(240);
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(resumo, relatorio);
-        return caixa;
-    }
-
-    private VBox montarPercepcao() {
-        dificuldade = new ComboBox<>();
-        preparo = new ComboBox<>();
-        for (int i = 1; i <= 5; i++) {
-            dificuldade.getItems().add(i);
-            preparo.getItems().add(i);
-        }
-        tempoSuficiente = new CheckBox("O tempo foi suficiente");
-        comentario = new TextField();
-        Button enviar = new Button("Enviar percepcao");
-        enviar.getStyleClass().add("botao-principal");
-        enviar.setOnAction(new AcaoEnviarPercepcao(this));
-        Label explicacao = new Label("A percepcao e gravada sem o seu nome. O professor so ve o resumo da turma"
-                + " quando houver pelo menos " + Simulado.MINIMO_PERCEPCOES + " respostas.");
-        explicacao.setWrapText(true);
-        explicacao.getStyleClass().add("texto-secundario");
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Dificuldade (1 a 5)", dificuldade);
-        formulario.adicionarCampo("Meu preparo (1 a 5)", preparo);
-        formulario.adicionarLinhaInteira(tempoSuficiente);
-        formulario.adicionarCampo("Comentario", comentario);
-        formulario.adicionarLinhaInteira(explicacao);
-        formulario.adicionarBotoes(enviar);
-        return new VBox(formulario);
-    }
-
     public void atualizarSimulados() {
         ArrayList<LinhaMeuSimulado> linhas = new ArrayList<>();
         try {
@@ -218,51 +125,6 @@ public class TelaMeusSimulados extends TelaBase {
         }
     }
 
-    private void mostrarQuestao() {
-        ArrayList<ItemAvaliacao> itens = participacao.getSimulado().getItens();
-        ItemAvaliacao item = itens.get(indice);
-        posicao.setText("Questao " + (indice + 1) + " de " + itens.size() + " - " + item.getObjeto() + " - "
-                + item.getDificuldade().getNome());
-        textoBase.setText(item.getTextoBase());
-        textoBase.setVisible(item.getTextoBase().length() > 0);
-        textoBase.setManaged(item.getTextoBase().length() > 0);
-        enunciado.setText(item.getEnunciado());
-        boolean objetiva = item.isObjetiva();
-        areaAlternativas.setVisible(objetiva);
-        areaAlternativas.setManaged(objetiva);
-        areaDiscursiva.setVisible(!objetiva);
-        areaDiscursiva.setManaged(!objetiva);
-        grupoAlternativas.selectToggle(null);
-        discursiva.setText("");
-        if (objetiva) {
-            RespostaObjetiva resposta = participacao.buscarRespostaObjetiva(item);
-            for (int i = 0; i < 5; i++) {
-                AlternativaItem alternativa = item.getAlternativas().get(i);
-                alternativas[i].setText(alternativa.toString());
-                if (resposta != null && resposta.getAlternativa() == alternativa) {
-                    alternativas[i].setSelected(true);
-                }
-            }
-        } else {
-            RespostaDiscursiva resposta = participacao.buscarRespostaDiscursiva(item);
-            if (resposta != null) {
-                discursiva.setText(resposta.getTexto());
-            }
-        }
-        atualizarSituacaoDaResposta(item);
-    }
-
-    private void atualizarSituacaoDaResposta(ItemAvaliacao item) {
-        boolean respondida = participacao.buscarRespostaObjetiva(item) != null
-                || participacao.buscarRespostaDiscursiva(item) != null;
-        String texto = "Sem resposta.";
-        if (respondida) {
-            texto = "Resposta gravada. Voce pode trocar ate finalizar.";
-        }
-        situacaoResposta.setText(texto + " Faltam " + participacao.contarSemResposta() + " questao(oes).");
-    }
-
-    /** Chamado ao clicar numa alternativa: a escolha e gravada na hora. */
     public void escolherAlternativa(int posicaoDaAlternativa) {
         ItemAvaliacao item = participacao.getSimulado().getItens().get(indice);
         try {
@@ -334,21 +196,6 @@ public class TelaMeusSimulados extends TelaBase {
         }
     }
 
-    private void mostrarRelatorio() {
-        Simulado simulado = participacao.getSimulado();
-        resumo.setText(simulado.getTitulo() + ": " + Formato.percentual(participacao.percentualDeAcertos())
-                + " de acertos nas questoes objetivas. Desempenho no simulado da disciplina, nao e o Conceito Enade.");
-        ArrayList<LinhaRelatorioQuestao> linhas = new ArrayList<>();
-        for (int i = 0; i < simulado.getItens().size(); i++) {
-            linhas.add(new LinhaRelatorioQuestao(i + 1, simulado.getItens().get(i), participacao));
-        }
-        relatorio.setItens(linhas);
-        mostrarSo(areaRelatorio);
-        boolean podeMandarPercepcao = !participacao.isPercepcaoEnviada();
-        areaPercepcao.setVisible(podeMandarPercepcao);
-        areaPercepcao.setManaged(podeMandarPercepcao);
-    }
-
     public void enviarPercepcao() {
         if (dificuldade.getValue() == null || preparo.getValue() == null) {
             mostrarErro("Escolha a dificuldade e o seu preparo, de 1 a 5.");
@@ -365,7 +212,143 @@ public class TelaMeusSimulados extends TelaBase {
         }
     }
 
-    /** Deixa visivel so a area pedida (questao ou relatorio); a percepcao segue o relatorio. */
+    private VBox montarQuestao() {
+        posicao = new Label();
+        posicao.getStyleClass().add("texto-secundario");
+        textoBase = new Label();
+        textoBase.setWrapText(true);
+        enunciado = new Label();
+        enunciado.setWrapText(true);
+        enunciado.getStyleClass().add("enunciado");
+
+        montarAlternativas();
+        discursiva = new TextArea();
+        discursiva.setPrefRowCount(6);
+        discursiva.setWrapText(true);
+        Button gravar = new Button("Gravar resposta");
+        gravar.getStyleClass().add("botao-principal");
+        gravar.setOnAction(new AcaoGravarRespostaDiscursiva(this));
+        areaDiscursiva = new VBox(8);
+        areaDiscursiva.getChildren().addAll(discursiva, gravar);
+
+        situacaoResposta = new Label();
+        situacaoResposta.getStyleClass().add("texto-secundario");
+        Button anterior = new Button("Anterior");
+        anterior.setOnAction(new AcaoQuestaoAnterior(this));
+        Button proxima = new Button("Proxima");
+        proxima.setOnAction(new AcaoProximaQuestao(this));
+        Button finalizar = new Button("Finalizar simulado");
+        finalizar.getStyleClass().add("botao-principal");
+        finalizar.setOnAction(new AcaoFinalizarSimulado(this));
+        HBox navegacao = new HBox(8);
+        navegacao.getChildren().addAll(anterior, proxima, finalizar);
+
+        VBox caixa = new VBox(12);
+        caixa.getChildren().addAll(posicao, textoBase, enunciado, areaAlternativas, areaDiscursiva, situacaoResposta, navegacao);
+        return caixa;
+    }
+
+    private VBox montarRelatorio() {
+        resumo = new Label();
+        resumo.setWrapText(true);
+        relatorio = new TabelaSimples<>();
+        relatorio.adicionarColuna("N.", "numero");
+        relatorio.adicionarColuna("Objeto de conhecimento", "objeto");
+        relatorio.adicionarColuna("Sua resposta", "suaResposta");
+        relatorio.adicionarColuna("Correta", "correta");
+        relatorio.adicionarColuna("Resultado", "resultado");
+        relatorio.adicionarColuna("Por que", "justificativa");
+        relatorio.setPrefHeight(240);
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(resumo, relatorio);
+        return caixa;
+    }
+
+    private VBox montarPercepcao() {
+        dificuldade = new ComboBox<>();
+        preparo = new ComboBox<>();
+        for (int i = 1; i <= 5; i++) {
+            dificuldade.getItems().add(i);
+            preparo.getItems().add(i);
+        }
+        tempoSuficiente = new CheckBox("O tempo foi suficiente");
+        comentario = new TextField();
+        Button enviar = new Button("Enviar percepcao");
+        enviar.getStyleClass().add("botao-principal");
+        enviar.setOnAction(new AcaoEnviarPercepcao(this));
+        Label explicacao = new Label("A percepcao e gravada sem o seu nome. O professor so ve o resumo da turma"
+                + " quando houver pelo menos " + Simulado.MINIMO_PERCEPCOES + " respostas.");
+        explicacao.setWrapText(true);
+        explicacao.getStyleClass().add("texto-secundario");
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Dificuldade (1 a 5)", dificuldade);
+        formulario.adicionarCampo("Meu preparo (1 a 5)", preparo);
+        formulario.adicionarLinhaInteira(tempoSuficiente);
+        formulario.adicionarCampo("Comentario", comentario);
+        formulario.adicionarLinhaInteira(explicacao);
+        formulario.adicionarBotoes(enviar);
+        return new VBox(formulario);
+    }
+
+    private void mostrarQuestao() {
+        ArrayList<ItemAvaliacao> itens = participacao.getSimulado().getItens();
+        ItemAvaliacao item = itens.get(indice);
+        posicao.setText("Questao " + (indice + 1) + " de " + itens.size() + " - " + item.getObjeto() + " - "
+                + item.getDificuldade().getNome());
+        textoBase.setText(item.getTextoBase());
+        textoBase.setVisible(item.getTextoBase().length() > 0);
+        textoBase.setManaged(item.getTextoBase().length() > 0);
+        enunciado.setText(item.getEnunciado());
+        boolean objetiva = item.isObjetiva();
+        areaAlternativas.setVisible(objetiva);
+        areaAlternativas.setManaged(objetiva);
+        areaDiscursiva.setVisible(!objetiva);
+        areaDiscursiva.setManaged(!objetiva);
+        grupoAlternativas.selectToggle(null);
+        discursiva.setText("");
+        if (objetiva) {
+            RespostaObjetiva resposta = participacao.buscarRespostaObjetiva(item);
+            for (int i = 0; i < 5; i++) {
+                AlternativaItem alternativa = item.getAlternativas().get(i);
+                alternativas[i].setText(alternativa.toString());
+                if (resposta != null && resposta.getAlternativa() == alternativa) {
+                    alternativas[i].setSelected(true);
+                }
+            }
+        } else {
+            RespostaDiscursiva resposta = participacao.buscarRespostaDiscursiva(item);
+            if (resposta != null) {
+                discursiva.setText(resposta.getTexto());
+            }
+        }
+        atualizarSituacaoDaResposta(item);
+    }
+
+    private void atualizarSituacaoDaResposta(ItemAvaliacao item) {
+        boolean respondida = participacao.buscarRespostaObjetiva(item) != null
+                || participacao.buscarRespostaDiscursiva(item) != null;
+        String texto = "Sem resposta.";
+        if (respondida) {
+            texto = "Resposta gravada. Voce pode trocar ate finalizar.";
+        }
+        situacaoResposta.setText(texto + " Faltam " + participacao.contarSemResposta() + " questao(oes).");
+    }
+
+    private void mostrarRelatorio() {
+        Simulado simulado = participacao.getSimulado();
+        resumo.setText(simulado.getTitulo() + ": " + Formato.percentual(participacao.percentualDeAcertos())
+                + " de acertos nas questoes objetivas. Desempenho no simulado da disciplina, nao e o Conceito Enade.");
+        ArrayList<LinhaRelatorioQuestao> linhas = new ArrayList<>();
+        for (int i = 0; i < simulado.getItens().size(); i++) {
+            linhas.add(new LinhaRelatorioQuestao(i + 1, simulado.getItens().get(i), participacao));
+        }
+        relatorio.setItens(linhas);
+        mostrarSo(areaRelatorio);
+        boolean podeMandarPercepcao = !participacao.isPercepcaoEnviada();
+        areaPercepcao.setVisible(podeMandarPercepcao);
+        areaPercepcao.setManaged(podeMandarPercepcao);
+    }
+
     private void mostrarSo(VBox area) {
         areaQuestao.setVisible(area == areaQuestao);
         areaQuestao.setManaged(area == areaQuestao);
@@ -373,5 +356,18 @@ public class TelaMeusSimulados extends TelaBase {
         areaRelatorio.setManaged(area == areaRelatorio);
         areaPercepcao.setVisible(false);
         areaPercepcao.setManaged(false);
+    }
+
+    private void montarAlternativas() {
+        areaAlternativas = new VBox(8);
+        for (int i = 0; i < 5; i++) {
+            alternativas[i] = new RadioButton();
+            alternativas[i].setWrapText(true);
+            alternativas[i].setMnemonicParsing(false);
+            alternativas[i].getStyleClass().add("alternativa");
+            alternativas[i].setToggleGroup(grupoAlternativas);
+            alternativas[i].setOnAction(new AcaoEscolherAlternativa(this, i));
+            areaAlternativas.getChildren().add(alternativas[i]);
+        }
     }
 }

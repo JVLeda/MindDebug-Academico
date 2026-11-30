@@ -9,7 +9,6 @@ import model.Materia;
 import model.Material;
 import model.Usuario;
 
-/** Materiais de apoio da materia: arquivos e links. */
 public class MaterialController extends ControllerBase {
     private MaterialDao materialDao = new MaterialDao();
 

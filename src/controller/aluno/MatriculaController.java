@@ -11,7 +11,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/** Entrada do aluno (e do monitor) numa disciplina, modulo do Aluno. */
 public class MatriculaController extends ControllerBase {
     private ParticipanteDao participanteDao = new ParticipanteDao();
 
@@ -19,10 +18,6 @@ public class MatriculaController extends ControllerBase {
         super(banco);
     }
 
-    /**
-     * Ao abrir uma disciplina, o aluno ou monitor passa a participar dela.
-     * Administrador e professor nao entram na tabela de participantes.
-     */
     public void entrarNaMateria(Usuario usuarioLogado, Materia materia) {
         if (usuarioLogado == null || materia == null) {
             throw new DadoInvalidoException("Escolha uma disciplina.");
@@ -36,7 +31,6 @@ public class MatriculaController extends ControllerBase {
         materia.adicionarParticipante(usuarioLogado);
     }
 
-    /** Aluno e monitor sao gravados em participantes; administrador e professor, nao. */
     private boolean gravaComoParticipante(Usuario usuario) {
         ArrayList<Estudante> estudantes = new ArrayList<>();
         ArrayList<Monitor> monitores = new ArrayList<>();

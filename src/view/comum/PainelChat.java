@@ -11,10 +11,6 @@ import model.Chat;
 import model.Mensagem;
 import view.TelaBase;
 
-/**
- * Mensagens de um chat com o campo de envio. E usado pelo chat geral, pelo chat da equipe
- * e pelo chat de cada aula. Quem pode apagar a mensagem de outra pessoa e decidido no controller.
- */
 public class PainelChat extends VBox {
     private TelaBase tela;
     private Chat chat;

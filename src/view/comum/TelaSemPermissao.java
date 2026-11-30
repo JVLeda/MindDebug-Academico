@@ -5,7 +5,6 @@ import javafx.scene.control.Label;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/** Aparece se uma funcionalidade for aberta por um perfil que nao tem acesso a ela. */
 public class TelaSemPermissao extends TelaBase {
 
     public TelaSemPermissao(JanelaPrincipal janela) {

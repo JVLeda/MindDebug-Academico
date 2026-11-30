@@ -3,7 +3,6 @@ package view.professor;
 import model.PlanoReforco;
 import view.Formato;
 
-/** Uma linha da tabela de planos de reforco, com o antes x depois. */
 public class LinhaPlanoReforco {
     private PlanoReforco plano;
 

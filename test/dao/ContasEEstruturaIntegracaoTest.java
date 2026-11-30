@@ -13,13 +13,7 @@ import model.Periodo;
 import model.Professor;
 import model.Usuario;
 
-/**
- * Testes de aceite da fase 1, no banco real: e-mail repetido bloqueado, curso com materias nao exclui,
- * um professor por materia, troca de senha obrigatoria (RN02J) e usuario desativado sem acesso.
- * Cada cadastro e conferido depois de carregar o banco de novo, como se o programa fosse fechado e reaberto.
- * Usa o curso de sigla TESTE13 e usuarios com login TESTE13_, apagados no fim.
- */
-public class AceiteFase1IntegracaoTest {
+public class ContasEEstruturaIntegracaoTest {
     private static final String SIGLA = "TESTE13";
     private static final String[] LOGINS = {"TESTE13_prof1", "TESTE13_prof2", "TESTE13_monitor", "TESTE13_admin"};
 

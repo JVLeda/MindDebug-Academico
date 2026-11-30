@@ -8,7 +8,6 @@ import view.Formato;
 
 import java.util.Date;
 
-/** Uma linha das atividades do aluno: o grupo, a atividade e a situacao da entrega dele. */
 public class LinhaMinhaAtividade {
     private GrupoEstudo grupo;
     private Atividade atividade;

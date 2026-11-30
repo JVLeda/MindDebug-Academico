@@ -32,7 +32,6 @@ public class GrupoEstudo extends Entidade {
         return estudantes;
     }
 
-    /** Aluno ou monitor do grupo (RF10A, RF02H): quem conversa no chat e ve as atividades. */
     public boolean temIntegrante(Usuario usuario) {
         for (Estudante estudante : estudantes) {
             if (estudante.ehOMesmoUsuario(usuario)) {

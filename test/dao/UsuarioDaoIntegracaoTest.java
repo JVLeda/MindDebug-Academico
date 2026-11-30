@@ -11,10 +11,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Teste de integracao: precisa do MySQL ativo e grava no banco configurado em util.Conexao.
- * Os usuarios do teste tem login comecando com TESTE_ e sao apagados no fim, mesmo se o teste falhar.
- */
 public class UsuarioDaoIntegracaoTest {
     private static final String[] LOGINS_DE_TESTE = {"TESTE_prof", "TESTE_monitor", "TESTE_aluno", "TESTE_falha"};
 

@@ -15,17 +15,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a grupos_estudo e as tabelas associativas grupos_estudo_alunos e grupos_estudo_monitores.
- * O nome do grupo e unico dentro da materia.
- */
 public class GrupoEstudoDao extends AcessoBanco {
     private ChatDao chatDao = new ChatDao();
     private static final String CONSULTA = "SELECT id, materia_id, nome, aula_id FROM grupos_estudo ";
 
-    // ------------------------------------------------------------------ consultas
-
-    /** Grupos da materia com alunos e monitores. A aula do grupo vem do AulaDao. */
     public ArrayList<GrupoEstudo> listarDaMateria(Materia materia) {
         HashMap<Integer, Aula> aulas = new HashMap<>();
         for (Aula aula : new AulaDao().listarDaMateria(materia)) {
@@ -52,13 +45,12 @@ public class GrupoEstudoDao extends AcessoBanco {
             listarMembros(conexao, mapa, estudantes, monitores);
             return grupos;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar grupos de estudo: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar grupos de estudo: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada grupo, com os membros, dentro da sua materia e devolve os grupos pelo id. */
     HashMap<Integer, GrupoEstudo> listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, Aula> aulas,
             HashMap<Integer, Estudante> estudantes, HashMap<Integer, Monitor> monitores) throws SQLException {
         HashMap<Integer, GrupoEstudo> mapa = new HashMap<>();
@@ -78,43 +70,6 @@ public class GrupoEstudoDao extends AcessoBanco {
         return mapa;
     }
 
-    private GrupoEstudo criarGrupo(ResultSet resultado, HashMap<Integer, Aula> aulas) throws SQLException {
-        GrupoEstudo grupo = new GrupoEstudo(resultado.getString("nome"), aulas.get(resultado.getInt("aula_id")), null);
-        grupo.setId(resultado.getInt("id"));
-        return grupo;
-    }
-
-    /** Le os alunos e os monitores e coloca cada um no grupo que esta no mapa. */
-    private void listarMembros(Connection conexao, HashMap<Integer, GrupoEstudo> grupos,
-            HashMap<Integer, Estudante> estudantes, HashMap<Integer, Monitor> monitores) throws SQLException {
-        PreparedStatement consulta = conexao.prepareStatement(
-                "SELECT grupo_id, estudante_id FROM grupos_estudo_alunos ORDER BY grupo_id, estudante_id");
-        ResultSet resultado = consulta.executeQuery();
-        while (resultado.next()) {
-            GrupoEstudo grupo = grupos.get(resultado.getInt("grupo_id"));
-            if (grupo != null) {
-                grupo.adicionarEstudante(estudantes.get(resultado.getInt("estudante_id")));
-            }
-        }
-        resultado.close();
-        consulta.close();
-
-        consulta = conexao.prepareStatement(
-                "SELECT grupo_id, monitor_id FROM grupos_estudo_monitores ORDER BY grupo_id, monitor_id");
-        resultado = consulta.executeQuery();
-        while (resultado.next()) {
-            GrupoEstudo grupo = grupos.get(resultado.getInt("grupo_id"));
-            if (grupo != null) {
-                grupo.adicionarMonitor(monitores.get(resultado.getInt("monitor_id")));
-            }
-        }
-        resultado.close();
-        consulta.close();
-    }
-
-    // ------------------------------------------------------------------ gravacao
-
-    /** Cadastra o grupo, os membros que ele ja tem e o chat do grupo, numa transacao. */
     public void inserir(Materia materia, GrupoEstudo grupo) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -146,14 +101,10 @@ public class GrupoEstudoDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao criar o grupo de estudo. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Usado pelo BancoDao, dentro da transacao dele. */
     void inserirComId(Connection conexao, Materia materia, GrupoEstudo grupo) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO grupos_estudo (id, materia_id, nome, aula_id) VALUES (?, ?, ?, ?)");
@@ -182,7 +133,6 @@ public class GrupoEstudoDao extends AcessoBanco {
         removerMembro("grupos_estudo_monitores", "monitor_id", grupo, monitor.getId());
     }
 
-    /** Apaga o chat (com as mensagens), os membros e o grupo numa transacao. Grupo com atividades nao e apagado. */
     public void remover(GrupoEstudo grupo) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -208,16 +158,44 @@ public class GrupoEstudoDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao excluir o grupo de estudo: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao excluir o grupo de estudo: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    // ------------------------------------------------------------------ apoio
+    private GrupoEstudo criarGrupo(ResultSet resultado, HashMap<Integer, Aula> aulas) throws SQLException {
+        GrupoEstudo grupo = new GrupoEstudo(resultado.getString("nome"), aulas.get(resultado.getInt("aula_id")), null);
+        grupo.setId(resultado.getInt("id"));
+        return grupo;
+    }
+
+    private void listarMembros(Connection conexao, HashMap<Integer, GrupoEstudo> grupos,
+            HashMap<Integer, Estudante> estudantes, HashMap<Integer, Monitor> monitores) throws SQLException {
+        PreparedStatement consulta = conexao.prepareStatement(
+                "SELECT grupo_id, estudante_id FROM grupos_estudo_alunos ORDER BY grupo_id, estudante_id");
+        ResultSet resultado = consulta.executeQuery();
+        while (resultado.next()) {
+            GrupoEstudo grupo = grupos.get(resultado.getInt("grupo_id"));
+            if (grupo != null) {
+                grupo.adicionarEstudante(estudantes.get(resultado.getInt("estudante_id")));
+            }
+        }
+        resultado.close();
+        consulta.close();
+
+        consulta = conexao.prepareStatement(
+                "SELECT grupo_id, monitor_id FROM grupos_estudo_monitores ORDER BY grupo_id, monitor_id");
+        resultado = consulta.executeQuery();
+        while (resultado.next()) {
+            GrupoEstudo grupo = grupos.get(resultado.getInt("grupo_id"));
+            if (grupo != null) {
+                grupo.adicionarMonitor(monitores.get(resultado.getInt("monitor_id")));
+            }
+        }
+        resultado.close();
+        consulta.close();
+    }
 
     private void inserirMembros(Connection conexao, int grupoId, GrupoEstudo grupo) throws SQLException {
         for (Estudante estudante : grupo.getEstudantes()) {
@@ -250,7 +228,7 @@ public class GrupoEstudoDao extends AcessoBanco {
             }
             inserirMembro(conexao, tabela, coluna, grupo.getId(), membroId);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao incluir no grupo de estudo: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao incluir no grupo de estudo: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -266,7 +244,7 @@ public class GrupoEstudoDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao retirar do grupo de estudo: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao retirar do grupo de estudo: ", erro);
         } finally {
             fechar(conexao);
         }

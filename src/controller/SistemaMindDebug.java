@@ -25,11 +25,6 @@ import controller.professor.PlanoReforcoController;
 import controller.professor.SimuladoController;
 import dao.BancoDados;
 
-/**
- * Ponto de entrada das telas: grava os dados de demonstracao num banco vazio e
- * entrega o controller de cada modulo. As telas chamam direto o controller do ator,
- * por exemplo getAulas().criarAula(...).
- */
 public class SistemaMindDebug {
     private AutenticacaoController autenticacao;
     private UsuarioController usuarios;

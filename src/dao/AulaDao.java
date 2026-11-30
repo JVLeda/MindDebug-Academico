@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.Materia;
@@ -13,14 +12,10 @@ import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/** Acesso a tabela aulas. Cada aula tem o seu proprio chat, criado junto com ela. */
 public class AulaDao extends AcessoBanco {
     private static final String CONSULTA =
             "SELECT id, materia_id, titulo, data_aula, descricao, media_esperada FROM aulas ";
 
-    // ------------------------------------------------------------------ consultas
-
-    /** Aulas da materia, sem feedbacks; os feedbacks ficam com o FeedbackDao. */
     public ArrayList<Aula> listarDaMateria(Materia materia) {
         Connection conexao = abrirConexao();
         try {
@@ -35,13 +30,12 @@ public class AulaDao extends AcessoBanco {
             consulta.close();
             return aulas;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar aulas: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar aulas: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada aula dentro da sua materia. */
     HashMap<Integer, Aula> listar(Connection conexao, HashMap<Integer, Materia> materias) throws SQLException {
         HashMap<Integer, Aula> mapa = new HashMap<>();
         PreparedStatement consulta = conexao.prepareStatement(CONSULTA + "ORDER BY id");
@@ -59,20 +53,6 @@ public class AulaDao extends AcessoBanco {
         return mapa;
     }
 
-    private Aula criarAula(ResultSet resultado) throws SQLException {
-        Aula aula = new Aula(
-                resultado.getString("titulo"),
-                textoDaData(resultado.getDate("data_aula")),
-                textoOuVazio(resultado.getString("descricao"))
-        );
-        aula.setId(resultado.getInt("id"));
-        aula.setMediaEsperada(resultado.getDouble("media_esperada"));
-        return aula;
-    }
-
-    // ------------------------------------------------------------------ gravacao
-
-    /** Cadastra a aula e, na mesma transacao, o chat dela. */
     public void inserir(Materia materia, Aula aula) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -95,16 +75,12 @@ public class AulaDao extends AcessoBanco {
             gravou = true;
             aula.setId(idGerado);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao cadastrar a aula. Nada foi gravado. Detalhe: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao cadastrar a aula. Nada foi gravado. Detalhe: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Usado pelo BancoDao, dentro da transacao dele. O chat e regravado pelo ChatDao. */
     void inserirComId(Connection conexao, Materia materia, Aula aula) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO aulas (id, materia_id, titulo, data_aula, descricao, media_esperada) VALUES (?, ?, ?, ?, ?, ?)");
@@ -128,13 +104,12 @@ public class AulaDao extends AcessoBanco {
                 throw new RegraDeNegocioException("Aula nao encontrada no banco.");
             }
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao atualizar a aula: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao atualizar a aula: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Apaga a aula, o chat e as ligacoes com a matriz ENADE. Aula com feedbacks, mensagens ou outros registros nao e apagada. */
     public void remover(Aula aula) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -153,16 +128,23 @@ public class AulaDao extends AcessoBanco {
         } catch (SQLIntegrityConstraintViolationException erro) {
             throw new RegraDeNegocioException("A aula tem feedbacks, mensagens ou outros registros e nao pode ser excluida.");
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao excluir a aula: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao excluir a aula: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Preenche titulo, data, descricao e media esperada a partir da posicao dada. */
+    private Aula criarAula(ResultSet resultado) throws SQLException {
+        Aula aula = new Aula(
+                resultado.getString("titulo"),
+                textoDaData(resultado.getDate("data_aula")),
+                textoOuVazio(resultado.getString("descricao"))
+        );
+        aula.setId(resultado.getInt("id"));
+        aula.setMediaEsperada(resultado.getDouble("media_esperada"));
+        return aula;
+    }
+
     private void preencherAula(PreparedStatement comando, int inicio, Aula aula) throws SQLException {
         comando.setString(inicio, aula.getTitulo());
         definirData(comando, inicio + 1, converterTextoEmData(aula.getData()));

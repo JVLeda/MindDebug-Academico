@@ -11,7 +11,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/** Confere os dados de demonstracao montados em memoria, sem usar o banco. */
 public class DadosIniciaisTest {
     public static void main(String[] args) {
         BancoDados banco = new BancoDados();
@@ -37,16 +36,7 @@ public class DadosIniciaisTest {
         }
         verificar(materias == 56, "56 materias na grade, sem repetir as de demonstracao: " + materias);
 
-        Materia algoritmos = curso.getPeriodos().get(0).getMaterias().get(0);
-        verificar(algoritmos.getNome().equals("Algoritmos e Programacao"), "primeira disciplina do primeiro periodo");
-        verificar(algoritmos.getAulas().size() == 3 && algoritmos.getAulas().get(0).getFeedbacks().size() == 6
-                && algoritmos.getAulas().get(1).getFeedbacks().size() == 6, "tres aulas, duas com feedback dos seis alunos");
-        verificar(algoritmos.getMateriais().size() == 2, "dois materiais");
-        verificar(algoritmos.getChatGeral().getMensagens().size() == 1
-                && algoritmos.getChatEquipe().getMensagens().size() == 1, "uma mensagem em cada chat");
-        verificar(algoritmos.getEstudantes().size() == 6 && algoritmos.getMonitores().size() == 1,
-                "seis alunos e um monitor na disciplina");
-
+        Materia algoritmos = conferirAlgoritmos(curso);
         Materia bancoDeDados = curso.getPeriodos().get(3).getMaterias().get(0);
         Materia engenharia = curso.getPeriodos().get(3).getMaterias().get(1);
         verificar(bancoDeDados.getNome().equals("Banco de Dados") && engenharia.getNome().equals("Engenharia de Software"),
@@ -72,6 +62,24 @@ public class DadosIniciaisTest {
         verificar(bancoDeDados.getSimulados().isEmpty() && bancoDeDados.getItens().isEmpty(),
                 "sem a matriz ENADE do banco, o simulado de demonstracao nao e montado");
 
+        conferirIds(banco);
+    }
+
+    private static Materia conferirAlgoritmos(Curso curso) {
+        Materia algoritmos = curso.getPeriodos().get(0).getMaterias().get(0);
+        verificar(algoritmos.getNome().equals("Algoritmos e Programacao"), "primeira disciplina do primeiro periodo");
+        verificar(algoritmos.getAulas().size() == 3 && algoritmos.getAulas().get(0).getFeedbacks().size() == 6
+                && algoritmos.getAulas().get(1).getFeedbacks().size() == 6, "tres aulas, duas com feedback dos seis alunos");
+        verificar(algoritmos.getMateriais().size() == 2, "dois materiais");
+        verificar(algoritmos.getChatGeral().getMensagens().size() == 1
+                && algoritmos.getChatEquipe().getMensagens().size() == 1, "uma mensagem em cada chat");
+        verificar(algoritmos.getEstudantes().size() == 6 && algoritmos.getMonitores().size() == 1,
+                "seis alunos e um monitor na disciplina");
+
+        return algoritmos;
+    }
+
+    private static void conferirIds(BancoDados banco) {
         ArrayList<Integer> ids = new ArrayList<>();
         for (Usuario usuario : banco.getUsuarios()) {
             verificar(usuario.getId() > 0 && !ids.contains(usuario.getId()), "id unico para " + usuario.getLogin());

@@ -3,7 +3,6 @@ package view.professor;
 import model.Simulado;
 import view.Formato;
 
-/** Uma linha da tabela de simulados do professor. */
 public class LinhaSimulado {
     private Simulado simulado;
 

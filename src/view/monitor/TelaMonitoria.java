@@ -14,10 +14,6 @@ import view.JanelaPrincipal;
 import view.TabelaSimples;
 import view.TelaBase;
 
-/**
- * Pedidos de monitoria da disciplina, modulo do Monitor. O aluno faz o pedido; monitor, professor
- * e administrador aceitam ou recusam. Cada perfil ve so os blocos que pode usar (polimorfismo em Usuario).
- */
 public class TelaMonitoria extends TelaBase {
     private TabelaSimples<PedidoMonitoria> pedidos;
     private ComboBox<Aula> aula;
@@ -62,48 +58,6 @@ public class TelaMonitoria extends TelaBase {
         return conteudo;
     }
 
-    private Formulario montarAtendimento() {
-        monitorDoAtendimento = new ComboBox<>();
-        monitorDoAtendimento.getItems().setAll(getMateriaAberta().getMonitores());
-        monitorDoAtendimento.setPromptText("quem atende");
-        Button recusar = new Button("Recusar");
-        recusar.setOnAction(new AcaoRecusarPedido(this));
-        Button aceitar = new Button("Aceitar pedido");
-        aceitar.getStyleClass().add("botao-principal");
-        aceitar.setOnAction(new AcaoAceitarPedido(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Monitor do atendimento", monitorDoAtendimento);
-        formulario.adicionarBotoes(recusar, aceitar);
-        return formulario;
-    }
-
-    private Formulario montarPedido() {
-        aula = new ComboBox<>();
-        aula.getItems().setAll(getMateriaAberta().getAulas());
-        aula.getSelectionModel().selectFirst();
-        monitorDoPedido = new ComboBox<>();
-        monitorDoPedido.getItems().setAll(getMateriaAberta().getMonitores());
-        monitorDoPedido.getSelectionModel().selectFirst();
-        duvida = new TextField();
-        data = new TextField();
-        data.setPromptText("dd/mm/aaaa");
-        horario = new TextField();
-        horario.setPromptText("HH:mm");
-        Button solicitar = new Button("Pedir monitoria");
-        solicitar.getStyleClass().add("botao-principal");
-        solicitar.setOnAction(new AcaoSolicitarMonitoria(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Aula", aula);
-        formulario.adicionarCampo("Monitor", monitorDoPedido);
-        formulario.adicionarCampo("Duvida", duvida);
-        formulario.adicionarCampo("Data", data);
-        formulario.adicionarCampo("Horario", horario);
-        formulario.adicionarBotoes(solicitar);
-        return formulario;
-    }
-
     public void solicitar() {
         try {
             PedidoMonitoria pedido = getSistema().getSolicitacoes().solicitarMonitoria(getUsuarioLogado(),
@@ -145,6 +99,48 @@ public class TelaMonitoria extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private Formulario montarAtendimento() {
+        monitorDoAtendimento = new ComboBox<>();
+        monitorDoAtendimento.getItems().setAll(getMateriaAberta().getMonitores());
+        monitorDoAtendimento.setPromptText("quem atende");
+        Button recusar = new Button("Recusar");
+        recusar.setOnAction(new AcaoRecusarPedido(this));
+        Button aceitar = new Button("Aceitar pedido");
+        aceitar.getStyleClass().add("botao-principal");
+        aceitar.setOnAction(new AcaoAceitarPedido(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Monitor do atendimento", monitorDoAtendimento);
+        formulario.adicionarBotoes(recusar, aceitar);
+        return formulario;
+    }
+
+    private Formulario montarPedido() {
+        aula = new ComboBox<>();
+        aula.getItems().setAll(getMateriaAberta().getAulas());
+        aula.getSelectionModel().selectFirst();
+        monitorDoPedido = new ComboBox<>();
+        monitorDoPedido.getItems().setAll(getMateriaAberta().getMonitores());
+        monitorDoPedido.getSelectionModel().selectFirst();
+        duvida = new TextField();
+        data = new TextField();
+        data.setPromptText("dd/mm/aaaa");
+        horario = new TextField();
+        horario.setPromptText("HH:mm");
+        Button solicitar = new Button("Pedir monitoria");
+        solicitar.getStyleClass().add("botao-principal");
+        solicitar.setOnAction(new AcaoSolicitarMonitoria(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Aula", aula);
+        formulario.adicionarCampo("Monitor", monitorDoPedido);
+        formulario.adicionarCampo("Duvida", duvida);
+        formulario.adicionarCampo("Data", data);
+        formulario.adicionarCampo("Horario", horario);
+        formulario.adicionarBotoes(solicitar);
+        return formulario;
     }
 
     private void atualizar() {

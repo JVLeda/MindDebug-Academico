@@ -13,10 +13,6 @@ import model.PedidoMonitoria;
 import model.Permissao;
 import model.Usuario;
 
-/**
- * Pedidos de monitoria, modulo do Monitor: o aluno solicita, o monitor (ou o professor da materia)
- * aceita ou recusa.
- */
 public class SolicitacaoController extends ControllerBase {
     private PedidoMonitoriaDao pedidoMonitoriaDao = new PedidoMonitoriaDao();
 

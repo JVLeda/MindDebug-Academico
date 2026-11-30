@@ -24,11 +24,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Banco de questoes da disciplina (nova funcionalidade): cada questao e classificada pela matriz ENADE
- * (componente, competencia e objeto de conhecimento) e pela dificuldade. A objetiva tem cinco alternativas
- * com justificativa; so a questao aprovada entra num simulado.
- */
 public class TelaBancoDeQuestoes extends TelaBase {
     private static final String OBJETIVA = "Objetiva";
     private static final String DISCURSIVA = "Discursiva";
@@ -67,111 +62,13 @@ public class TelaBancoDeQuestoes extends TelaBase {
         return conteudo;
     }
 
-    private VBox montarLista() {
-        questoes = new TabelaSimples<>();
-        questoes.adicionarColuna("Tipo", "tipo");
-        questoes.adicionarColuna("Objeto de conhecimento", "objeto");
-        questoes.adicionarColuna("Competencia", "competencia");
-        questoes.adicionarColuna("Dificuldade", "dificuldade");
-        questoes.adicionarColuna("Situacao", "situacao");
-        questoes.adicionarColuna("Enunciado", "enunciado");
-        questoes.setPrefHeight(220);
-        questoes.setOnMouseClicked(new AcaoSelecionarQuestao(this));
-
-        detalhe = new Label("Clique numa questao para ver as alternativas e as justificativas.");
-        detalhe.setWrapText(true);
-        detalhe.getStyleClass().add("texto-secundario");
-
-        Button aprovar = new Button("Aprovar");
-        aprovar.getStyleClass().add("botao-principal");
-        aprovar.setOnAction(new AcaoAprovarQuestao(this));
-        Button rascunho = new Button("Voltar para rascunho");
-        rascunho.setOnAction(new AcaoVoltarQuestaoParaRascunho(this));
-        Button remover = new Button("Remover");
-        remover.getStyleClass().add("botao-perigo");
-        remover.setOnAction(new AcaoRemoverQuestao(this));
-        HBox botoes = new HBox(8);
-        botoes.getChildren().addAll(remover, rascunho, aprovar);
-
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(questoes, botoes, detalhe);
-        return caixa;
-    }
-
-    private VBox montarNovaQuestao() {
-        tipo = new ComboBox<>();
-        tipo.getItems().addAll(OBJETIVA, DISCURSIVA);
-        tipo.setOnAction(new AcaoEscolherTipoDaQuestao(this));
-        componente = new ComboBox<>();
-        componente.getItems().setAll(ComponenteEnade.values());
-        componente.setOnAction(new AcaoEscolherComponenteDaQuestao(this));
-        competencia = new ComboBox<>();
-        competencia.setPrefWidth(520);
-        objeto = new ComboBox<>();
-        objeto.setPrefWidth(520);
-        dificuldade = new ComboBox<>();
-        dificuldade.getItems().setAll(Dificuldade.values());
-        textoBase = new TextArea();
-        textoBase.setPrefRowCount(3);
-        textoBase.setWrapText(true);
-        textoBase.setPromptText("Situacao-problema, texto ou caso usado pela questao (opcional)");
-        enunciado = new TextArea();
-        enunciado.setPrefRowCount(2);
-        enunciado.setWrapText(true);
-        fonte = new TextField();
-        fonte.setPromptText("Autoria ou referencia (opcional)");
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Tipo", tipo);
-        formulario.adicionarCampo("Componente", componente);
-        formulario.adicionarCampo("Competencia", competencia);
-        formulario.adicionarCampo("Objeto", objeto);
-        formulario.adicionarCampo("Dificuldade", dificuldade);
-        formulario.adicionarCampo("Texto-base", textoBase);
-        formulario.adicionarCampo("Enunciado", enunciado);
-        formulario.adicionarCampo("Fonte", fonte);
-
-        areaAlternativas = new VBox(8);
-        Label instrucao = new Label("Alternativas: escreva o texto e a justificativa de cada uma e marque a correta.");
-        instrucao.getStyleClass().add("texto-secundario");
-        areaAlternativas.getChildren().add(instrucao);
-        for (int i = 0; i < 5; i++) {
-            char letra = (char) ('A' + i);
-            corretas[i] = new RadioButton(letra + ")");
-            corretas[i].setToggleGroup(grupoCorreta);
-            alternativas[i] = new TextField();
-            alternativas[i].setPromptText("Texto da alternativa " + letra);
-            alternativas[i].setPrefColumnCount(26);
-            justificativas[i] = new TextField();
-            justificativas[i].setPromptText("Por que esta alternativa esta certa ou errada");
-            justificativas[i].setPrefColumnCount(30);
-            HBox linha = new HBox(8);
-            linha.getChildren().addAll(corretas[i], alternativas[i], justificativas[i]);
-            areaAlternativas.getChildren().add(linha);
-        }
-
-        Button cadastrar = new Button("Cadastrar questao");
-        cadastrar.getStyleClass().add("botao-principal");
-        cadastrar.setOnAction(new AcaoCadastrarQuestao(this));
-        Formulario botoes = new Formulario();
-        botoes.adicionarBotoes(cadastrar);
-
-        VBox caixa = new VBox(12);
-        caixa.getChildren().addAll(formulario, areaAlternativas, botoes);
-        tipo.getSelectionModel().selectFirst();
-        componente.getSelectionModel().select(ComponenteEnade.ESPECIFICO);
-        atualizarMatriz();
-        return caixa;
-    }
-
-    /** Ao trocar o componente, as listas mostram so as competencias e os objetos dele. */
     public void atualizarMatriz() {
         ComponenteEnade escolhido = componente.getValue();
         competencia.getItems().setAll(getSistema().getBancoDeQuestoes().listarCompetencias(escolhido));
         objeto.getItems().setAll(getSistema().getBancoDeQuestoes().listarObjetos(escolhido));
     }
 
-    /** A discursiva nao tem alternativas. */
+    // Questao discursiva nao tem alternativas.
     public void atualizarTipo() {
         boolean objetiva = OBJETIVA.equals(tipo.getValue());
         areaAlternativas.setVisible(objetiva);
@@ -187,7 +84,6 @@ public class TelaBancoDeQuestoes extends TelaBase {
         mostrarDetalhe();
     }
 
-    /** Chamado ao clicar numa questao da tabela. */
     public void mostrarDetalhe() {
         ItemAvaliacao item = questaoSelecionada();
         if (item == null) {
@@ -287,6 +183,64 @@ public class TelaBancoDeQuestoes extends TelaBase {
         }
     }
 
+    private VBox montarLista() {
+        questoes = new TabelaSimples<>();
+        questoes.adicionarColuna("Tipo", "tipo");
+        questoes.adicionarColuna("Objeto de conhecimento", "objeto");
+        questoes.adicionarColuna("Competencia", "competencia");
+        questoes.adicionarColuna("Dificuldade", "dificuldade");
+        questoes.adicionarColuna("Situacao", "situacao");
+        questoes.adicionarColuna("Enunciado", "enunciado");
+        questoes.setPrefHeight(220);
+        questoes.setOnMouseClicked(new AcaoSelecionarQuestao(this));
+
+        detalhe = new Label("Clique numa questao para ver as alternativas e as justificativas.");
+        detalhe.setWrapText(true);
+        detalhe.getStyleClass().add("texto-secundario");
+
+        Button aprovar = new Button("Aprovar");
+        aprovar.getStyleClass().add("botao-principal");
+        aprovar.setOnAction(new AcaoAprovarQuestao(this));
+        Button rascunho = new Button("Voltar para rascunho");
+        rascunho.setOnAction(new AcaoVoltarQuestaoParaRascunho(this));
+        Button remover = new Button("Remover");
+        remover.getStyleClass().add("botao-perigo");
+        remover.setOnAction(new AcaoRemoverQuestao(this));
+        HBox botoes = new HBox(8);
+        botoes.getChildren().addAll(remover, rascunho, aprovar);
+
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(questoes, botoes, detalhe);
+        return caixa;
+    }
+
+    private VBox montarNovaQuestao() {
+        montarCamposDaQuestao();
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Tipo", tipo);
+        formulario.adicionarCampo("Componente", componente);
+        formulario.adicionarCampo("Competencia", competencia);
+        formulario.adicionarCampo("Objeto", objeto);
+        formulario.adicionarCampo("Dificuldade", dificuldade);
+        formulario.adicionarCampo("Texto-base", textoBase);
+        formulario.adicionarCampo("Enunciado", enunciado);
+        formulario.adicionarCampo("Fonte", fonte);
+
+        montarAlternativas();
+        Button cadastrar = new Button("Cadastrar questao");
+        cadastrar.getStyleClass().add("botao-principal");
+        cadastrar.setOnAction(new AcaoCadastrarQuestao(this));
+        Formulario botoes = new Formulario();
+        botoes.adicionarBotoes(cadastrar);
+
+        VBox caixa = new VBox(12);
+        caixa.getChildren().addAll(formulario, areaAlternativas, botoes);
+        tipo.getSelectionModel().selectFirst();
+        componente.getSelectionModel().select(ComponenteEnade.ESPECIFICO);
+        atualizarMatriz();
+        return caixa;
+    }
+
     private void limparFormulario() {
         textoBase.setText("");
         enunciado.setText("");
@@ -304,5 +258,50 @@ public class TelaBancoDeQuestoes extends TelaBase {
             return null;
         }
         return linha.getItem();
+    }
+
+    private void montarAlternativas() {
+        areaAlternativas = new VBox(8);
+        Label instrucao = new Label("Alternativas: escreva o texto e a justificativa de cada uma e marque a correta.");
+        instrucao.getStyleClass().add("texto-secundario");
+        areaAlternativas.getChildren().add(instrucao);
+        for (int i = 0; i < 5; i++) {
+            char letra = (char) ('A' + i);
+            corretas[i] = new RadioButton(letra + ")");
+            corretas[i].setToggleGroup(grupoCorreta);
+            alternativas[i] = new TextField();
+            alternativas[i].setPromptText("Texto da alternativa " + letra);
+            alternativas[i].setPrefColumnCount(26);
+            justificativas[i] = new TextField();
+            justificativas[i].setPromptText("Por que esta alternativa esta certa ou errada");
+            justificativas[i].setPrefColumnCount(30);
+            HBox linha = new HBox(8);
+            linha.getChildren().addAll(corretas[i], alternativas[i], justificativas[i]);
+            areaAlternativas.getChildren().add(linha);
+        }
+    }
+
+    private void montarCamposDaQuestao() {
+        tipo = new ComboBox<>();
+        tipo.getItems().addAll(OBJETIVA, DISCURSIVA);
+        tipo.setOnAction(new AcaoEscolherTipoDaQuestao(this));
+        componente = new ComboBox<>();
+        componente.getItems().setAll(ComponenteEnade.values());
+        componente.setOnAction(new AcaoEscolherComponenteDaQuestao(this));
+        competencia = new ComboBox<>();
+        competencia.setPrefWidth(520);
+        objeto = new ComboBox<>();
+        objeto.setPrefWidth(520);
+        dificuldade = new ComboBox<>();
+        dificuldade.getItems().setAll(Dificuldade.values());
+        textoBase = new TextArea();
+        textoBase.setPrefRowCount(3);
+        textoBase.setWrapText(true);
+        textoBase.setPromptText("Situacao-problema, texto ou caso usado pela questao (opcional)");
+        enunciado = new TextArea();
+        enunciado.setPrefRowCount(2);
+        enunciado.setWrapText(true);
+        fonte = new TextField();
+        fonte.setPromptText("Autoria ou referencia (opcional)");
     }
 }

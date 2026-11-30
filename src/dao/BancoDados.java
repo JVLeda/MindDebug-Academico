@@ -15,7 +15,6 @@ public class BancoDados implements Serializable {
     private MatrizPermissoes matriz = new MatrizPermissoes();
     private MatrizEnade matrizEnade = new MatrizEnade();
 
-    /** Ids dos objetos montados em memoria antes de ir para o banco (so os dados iniciais). */
     public int gerarId() {
         return proximoId++;
     }
@@ -61,7 +60,6 @@ public class BancoDados implements Serializable {
         return cursos;
     }
 
-    /** Matriz de permissoes vigente, lida do banco ao abrir o sistema. */
     public MatrizPermissoes getMatriz() {
         return matriz;
     }
@@ -70,7 +68,6 @@ public class BancoDados implements Serializable {
         this.matriz = matriz;
     }
 
-    /** Matriz ENADE (fontes, competencias e objetos de conhecimento), lida do banco ao abrir o sistema. */
     public MatrizEnade getMatrizEnade() {
         return matrizEnade;
     }

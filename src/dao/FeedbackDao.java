@@ -12,15 +12,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a tabela feedbacks. Cada aluno tem no maximo um feedback por aula:
- * se registrar de novo, a nota e o comentario sao trocados (como em Aula.registrarFeedback).
- * O estudante_id fica no banco; o anonimato e tratado na exibicao.
- */
+// RN3A: a identidade fica no banco; as telas mostram apenas a media da turma.
 public class FeedbackDao extends AcessoBanco {
     private static final String CONSULTA = "SELECT id, aula_id, estudante_id, nota, comentario FROM feedbacks ";
-
-    // ------------------------------------------------------------------ consultas
 
     public ArrayList<Feedback> listarDaAula(Aula aula) {
         HashMap<Integer, Estudante> estudantes = new UsuarioDao().estudantesPorId();
@@ -38,13 +32,12 @@ public class FeedbackDao extends AcessoBanco {
             consulta.close();
             return feedbacks;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar feedbacks: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar feedbacks: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Media das notas da aula calculada pelo banco. Sem feedbacks, devolve 0, como Aula.calcularMedia. */
     public double calcularMedia(Aula aula) {
         Connection conexao = abrirConexao();
         try {
@@ -57,13 +50,12 @@ public class FeedbackDao extends AcessoBanco {
             consulta.close();
             return media;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao calcular a media da aula: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao calcular a media da aula: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada feedback dentro da sua aula. */
     void listar(Connection conexao, HashMap<Integer, Aula> aulas, HashMap<Integer, Estudante> estudantes)
             throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(CONSULTA + "ORDER BY id");
@@ -79,18 +71,6 @@ public class FeedbackDao extends AcessoBanco {
         consulta.close();
     }
 
-    private Feedback criarFeedback(ResultSet resultado, Estudante estudante) throws SQLException {
-        Feedback feedback = new Feedback(estudante, resultado.getInt("nota"), resultado.getString("comentario"));
-        feedback.setId(resultado.getInt("id"));
-        return feedback;
-    }
-
-    // ------------------------------------------------------------------ gravacao
-
-    /**
-     * Grava o feedback do aluno na aula. Se ele ja tinha um, troca nota e comentario.
-     * A nota precisa estar entre 0 e 10 (CHECK da tabela); fora disso, nada e gravado.
-     */
     public void registrar(Aula aula, Feedback feedback) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -116,14 +96,10 @@ public class FeedbackDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao registrar o feedback. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Tambem usado pelo BancoDao, dentro da transacao dele. */
     void inserir(Connection conexao, Aula aula, Feedback feedback) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO feedbacks (aula_id, estudante_id, nota, comentario) VALUES (?, ?, ?, ?)");
@@ -135,10 +111,7 @@ public class FeedbackDao extends AcessoBanco {
         comando.close();
     }
 
-    /**
-     * Fica restrito ao pacote dao, sem uso pelas telas: nenhum perfil apaga feedback.
-     * Serve para os testes de integracao limparem o que criaram.
-     */
+    // RN01J: nenhum perfil apaga feedback; a remocao serve apenas a limpeza dos testes.
     void removerDaAula(Aula aula) {
         Connection conexao = abrirConexao();
         try {
@@ -147,10 +120,16 @@ public class FeedbackDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao apagar: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao apagar: ", erro);
         } finally {
             fechar(conexao);
         }
+    }
+
+    private Feedback criarFeedback(ResultSet resultado, Estudante estudante) throws SQLException {
+        Feedback feedback = new Feedback(estudante, resultado.getInt("nota"), resultado.getString("comentario"));
+        feedback.setId(resultado.getInt("id"));
+        return feedback;
     }
 
     private int buscarIdDoFeedback(Connection conexao, Aula aula, Estudante estudante) throws SQLException {

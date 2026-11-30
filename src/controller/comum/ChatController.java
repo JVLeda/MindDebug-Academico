@@ -17,7 +17,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/** Mensagens nos chats da materia (geral e equipe), da aula e do grupo de estudo, usados por todos os atores. */
 public class ChatController extends ControllerBase {
     private ChatDao chatDao = new ChatDao();
 
@@ -42,10 +41,6 @@ public class ChatController extends ControllerBase {
         chat.apagar(mensagem);
     }
 
-    /**
-     * O chat nao sabe a quem pertence; procura a materia, a aula ou o grupo dono dele para gravar no chat certo.
-     * No chat do grupo (RF10A, RF02H) so conversam os integrantes e o professor da disciplina.
-     */
     private void gravarMensagem(Chat chat, Usuario autor, Mensagem mensagem) {
         for (Materia materia : listarTodasAsMaterias()) {
             if (materia.getChatGeral() == chat) {

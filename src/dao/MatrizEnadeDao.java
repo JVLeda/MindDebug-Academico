@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.CompetenciaEnade;
@@ -15,13 +14,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 
-/**
- * Acesso a matriz ENADE (fontes_normativas, competencias_enade e objetos_conhecimento), que e gravada
- * como dado fixo do sistema, e a tabela aulas_objetos, que liga cada aula aos objetos trabalhados nela.
- */
 public class MatrizEnadeDao extends AcessoBanco {
 
-    /** Usado pelo BancoDao: monta a matriz inteira. */
     MatrizEnade carregar(Connection conexao) throws SQLException {
         MatrizEnade matriz = new MatrizEnade();
         HashMap<Integer, FonteNormativa> fontes = new HashMap<>();
@@ -68,7 +62,6 @@ public class MatrizEnadeDao extends AcessoBanco {
         return matriz;
     }
 
-    /** Usado pelo BancoDao: coloca em cada aula os objetos ligados a ela. */
     void listarObjetosDasAulas(Connection conexao, HashMap<Integer, Aula> aulas, HashMap<Integer, ObjetoConhecimento> objetos)
             throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement("SELECT aula_id, objeto_id FROM aulas_objetos ORDER BY objeto_id");
@@ -100,7 +93,7 @@ public class MatrizEnadeDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao ligar a aula ao objeto: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao ligar a aula ao objeto: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -115,13 +108,12 @@ public class MatrizEnadeDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao desligar a aula do objeto: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao desligar a aula do objeto: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelos testes de integracao e pela remocao da aula. */
     void removerVinculosDaAula(Connection conexao, Aula aula) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement("DELETE FROM aulas_objetos WHERE aula_id = ?");
         comando.setInt(1, aula.getId());
