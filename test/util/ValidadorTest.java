@@ -12,6 +12,24 @@ public class ValidadorTest {
         testarSemestre();
         testarMediaEsperada();
         testarData();
+        testarInteiro();
+    }
+
+    private static void testarInteiro() {
+        Validador validador = new Validador();
+        assertEquals(3600, validador.inteiro(" 3600 ", "Carga horaria"), "Texto com numero deve virar inteiro.");
+        assertTrue(recusaInteiro(validador, "36a0"), "Texto com letra deve ser recusado.");
+        assertTrue(recusaInteiro(validador, ""), "Campo numerico vazio deve ser recusado.");
+        assertTrue(recusaInteiro(validador, null), "Campo numerico nulo deve ser recusado.");
+    }
+
+    private static boolean recusaInteiro(Validador validador, String texto) {
+        try {
+            validador.inteiro(texto, "Carga horaria");
+            return false;
+        } catch (DadoInvalidoException esperado) {
+            return true;
+        }
     }
 
     private static void testarNota() {

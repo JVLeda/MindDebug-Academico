@@ -26,6 +26,16 @@ public abstract class Usuario extends Entidade {
 
     public abstract Perfil getPerfil();
 
+    /** Itens do menu lateral que o perfil ve sempre. O padrao e so abrir uma disciplina. */
+    public ArrayList<ItemMenu> getItensDeMenu() {
+        ArrayList<ItemMenu> itens = new ArrayList<>();
+        itens.add(ItemMenu.ABRIR_DISCIPLINA);
+        return itens;
+    }
+
+    /** Itens do menu lateral que aparecem depois que uma disciplina e aberta. */
+    public abstract ArrayList<ItemMenu> getItensDaMateria();
+
     public boolean autenticar(String login, String senha) {
         return ativo && this.login.equalsIgnoreCase(login) && this.senha.equals(senha);
     }

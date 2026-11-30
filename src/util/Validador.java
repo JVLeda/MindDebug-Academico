@@ -30,6 +30,16 @@ public class Validador {
         return valor;
     }
 
+    /** Converte o texto digitado num campo numerico; texto vazio ou com letras e recusado. */
+    public int inteiro(String valor, String campo) {
+        String texto = texto(valor, campo);
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException erro) {
+            throw new DadoInvalidoException(campo + " deve ser um numero inteiro.");
+        }
+    }
+
     public int nota(int valor) {
         if (valor < 0 || valor > 10) {
             throw new DadoInvalidoException("Nota deve estar entre 0 e 10.");

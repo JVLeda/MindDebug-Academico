@@ -133,6 +133,76 @@ public class Materia extends Entidade {
         return chatEquipe;
     }
 
+    // Indicadores do dashboard. Media geral e media dos quizzes so contam aulas que ja tem dados.
+
+    public boolean temAulaComFeedback() {
+        for (Aula aula : aulas) {
+            if (!aula.getFeedbacks().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public double calcularMediaGeral() {
+        double soma = 0;
+        int quantidade = 0;
+        for (Aula aula : aulas) {
+            if (!aula.getFeedbacks().isEmpty()) {
+                soma += aula.calcularMedia();
+                quantidade++;
+            }
+        }
+        if (quantidade == 0) {
+            return 0;
+        }
+        return soma / quantidade;
+    }
+
+    public int contarAulasComReforco() {
+        int quantidade = 0;
+        for (Aula aula : aulas) {
+            if (aula.precisaAcaoDeReforco()) {
+                quantidade++;
+            }
+        }
+        return quantidade;
+    }
+
+    public int contarAulasComStatus(StatusAula status) {
+        int quantidade = 0;
+        for (Aula aula : aulas) {
+            if (aula.getStatusAula() == status) {
+                quantidade++;
+            }
+        }
+        return quantidade;
+    }
+
+    public boolean temTentativaDeQuiz() {
+        for (Aula aula : aulas) {
+            if (aula.getQuantidadeTentativasQuiz() > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public double calcularMediaDosQuizzes() {
+        double soma = 0;
+        int quantidade = 0;
+        for (Aula aula : aulas) {
+            if (aula.getQuantidadeTentativasQuiz() > 0) {
+                soma += aula.calcularMediaAcertosQuiz();
+                quantidade++;
+            }
+        }
+        if (quantidade == 0) {
+            return 0;
+        }
+        return soma / quantidade;
+    }
+
     @Override
     public String toString() {
         return nome;

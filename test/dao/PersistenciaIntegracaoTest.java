@@ -1,6 +1,6 @@
 package dao;
 
-import controller.MindDebugController;
+import controller.SistemaMindDebug;
 import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.Curso;
@@ -33,55 +33,55 @@ public class PersistenciaIntegracaoTest {
         limpar();
         try {
             BancoDados banco = new BancoDao().carregar();
-            MindDebugController controller = new MindDebugController(banco);
+            SistemaMindDebug sistema = new SistemaMindDebug(banco);
             Usuario admin = banco.buscarUsuarioPorLogin("admin");
-            Professor professor = controller.listarProfessores().get(0);
+            Professor professor = sistema.getUsuarios().listarProfessores().get(0);
 
-            Curso curso = controller.criarCurso(admin, "Curso de Persistencia", SIGLA, "Teste", 3000, "Coordenacao");
-            Periodo periodo = controller.criarPeriodo(admin, curso, 1, "Periodo de teste");
-            Materia materia = controller.criarMateria(admin, periodo, "Materia Principal", professor);
-            Materia semProfessor = controller.criarMateria(admin, periodo, "Materia Sem Professor", professor);
-            Materia removida = controller.criarMateria(admin, periodo, "Materia Removida", professor);
-            controller.removerProfessorDaMateria(admin, semProfessor);
-            controller.removerMateria(admin, periodo, removida);
+            Curso curso = sistema.getEstrutura().criarCurso(admin, "Curso de Persistencia", SIGLA, "Teste", 3000, "Coordenacao");
+            Periodo periodo = sistema.getEstrutura().criarPeriodo(admin, curso, 1, "Periodo de teste");
+            Materia materia = sistema.getEstrutura().criarMateria(admin, periodo, "Materia Principal", professor);
+            Materia semProfessor = sistema.getEstrutura().criarMateria(admin, periodo, "Materia Sem Professor", professor);
+            Materia removida = sistema.getEstrutura().criarMateria(admin, periodo, "Materia Removida", professor);
+            sistema.getEstrutura().removerProfessorDaMateria(admin, semProfessor);
+            sistema.getEstrutura().removerMateria(admin, periodo, removida);
 
-            Estudante aluno = controller.cadastrarEstudante("Aluno de Teste", "teste11_aluno@teste.local",
+            Estudante aluno = sistema.getUsuarios().cadastrarEstudante("Aluno de Teste", "teste11_aluno@teste.local",
                     "TESTE11_aluno", "1234", curso);
-            Monitor monitor = controller.cadastrarMonitor(professor, "Monitor de Teste", "TESTE11_monitor",
+            Monitor monitor = sistema.getUsuarios().cadastrarMonitor(professor, "Monitor de Teste", "TESTE11_monitor",
                     "teste11_monitor@teste.local", "1234", "Bolsista");
-            controller.adicionarMonitorNaMateria(professor, materia, monitor);
-            controller.entrarNaMateria(aluno, materia);
-            controller.alterarMinhaSenha(aluno, "4321");
+            sistema.getMonitoresDaMateria().adicionarMonitorNaMateria(professor, materia, monitor);
+            sistema.getMatriculas().entrarNaMateria(aluno, materia);
+            sistema.getAutenticacao().alterarMinhaSenha(aluno, "4321");
 
-            Aula aula = controller.criarAula(professor, materia, "Aula Gravada", "10/03/2026");
-            Aula aulaRemovida = controller.criarAula(professor, materia, "Aula Removida", "11/03/2026");
-            controller.removerAula(professor, materia, aulaRemovida);
-            controller.registrarFeedback(aluno, aula, 7, "Bom");
-            controller.registrarFeedback(aluno, aula, 9, "Revisei e melhorou");
+            Aula aula = sistema.getAulas().criarAula(professor, materia, "Aula Gravada", "10/03/2026");
+            Aula aulaRemovida = sistema.getAulas().criarAula(professor, materia, "Aula Removida", "11/03/2026");
+            sistema.getAulas().removerAula(professor, materia, aulaRemovida);
+            sistema.getFeedbacks().registrarFeedback(aluno, aula, 7, "Bom");
+            sistema.getFeedbacks().registrarFeedback(aluno, aula, 9, "Revisei e melhorou");
 
-            controller.adicionarMaterial(materia, professor, "Slides", "Link", "https://exemplo.local/slides");
-            controller.enviarMensagem(materia.getChatGeral(), aluno, "Mensagem no chat geral");
-            controller.enviarMensagem(aula.getChat(), aluno, "Mensagem no chat da aula");
-            controller.enviarMensagem(materia.getChatEquipe(), professor, "Mensagem que sera apagada");
+            sistema.getMateriais().adicionarMaterial(materia, professor, "Slides", "Link", "https://exemplo.local/slides");
+            sistema.getChats().enviarMensagem(materia.getChatGeral(), aluno, "Mensagem no chat geral");
+            sistema.getChats().enviarMensagem(aula.getChat(), aluno, "Mensagem no chat da aula");
+            sistema.getChats().enviarMensagem(materia.getChatEquipe(), professor, "Mensagem que sera apagada");
             Mensagem apagada = materia.getChatEquipe().getMensagens().get(0);
-            controller.apagarMensagem(materia.getChatEquipe(), professor, apagada);
+            sistema.getChats().apagarMensagem(materia.getChatEquipe(), professor, apagada);
 
-            GrupoEstudo grupo = controller.criarGrupoEstudo(professor, materia, "Grupo Gravado", aula, monitor);
-            controller.adicionarAlunoAoGrupo(professor, materia, grupo, aluno);
-            PedidoMonitoria pedido = controller.solicitarMonitoria(aluno, materia, aula, monitor, "Duvida gravada",
+            GrupoEstudo grupo = sistema.getGrupos().criarGrupoEstudo(professor, materia, "Grupo Gravado", aula, monitor);
+            sistema.getGrupos().adicionarAlunoAoGrupo(professor, materia, grupo, aluno);
+            PedidoMonitoria pedido = sistema.getSolicitacoes().solicitarMonitoria(aluno, materia, aula, monitor, "Duvida gravada",
                     "12/03/2026", "15:30");
-            controller.aceitarMonitoria(monitor, pedido, null);
+            sistema.getSolicitacoes().aceitarMonitoria(monitor, pedido, null);
 
-            Quiz quiz = controller.criarQuiz(professor, materia, aula, "Quiz Gravado", "Revisao");
+            Quiz quiz = sistema.getQuizzes().criarQuiz(professor, materia, aula, "Quiz Gravado", "Revisao");
             String[] textos = {"A", "B", "C", "D"};
             String[] explicacoes = {"Nao", "Nao", "Sim", "Nao"};
-            PerguntaQuiz pergunta = controller.adicionarPerguntaAoQuiz(professor, materia, quiz, "Pergunta gravada",
+            PerguntaQuiz pergunta = sistema.getQuizzes().adicionarPerguntaAoQuiz(professor, materia, quiz, "Pergunta gravada",
                     "Facil", textos, explicacoes, 2);
-            TentativaQuiz tentativa = controller.iniciarTentativaQuiz(aluno, materia, quiz);
-            controller.registrarRespostaQuiz(aluno, tentativa, pergunta, pergunta.getAlternativas().get(2));
-            controller.finalizarTentativaQuiz(aluno, tentativa);
+            TentativaQuiz tentativa = sistema.getQuizzes().iniciarTentativaQuiz(aluno, materia, quiz);
+            sistema.getQuizzes().registrarRespostaQuiz(aluno, tentativa, pergunta, pergunta.getAlternativas().get(2));
+            sistema.getQuizzes().finalizarTentativaQuiz(aluno, tentativa);
 
-            recusasNaoMudamAMemoria(controller, admin, periodo, materia, aluno, banco);
+            recusasNaoMudamAMemoria(sistema, admin, periodo, materia, aluno, banco);
             conferirDepoisDeRecarregar(aula, aluno, monitor, professor);
         } finally {
             limpar();
@@ -90,11 +90,11 @@ public class PersistenciaIntegracaoTest {
     }
 
     /** Quando o banco recusa a operacao, os objetos em memoria continuam como estavam. */
-    private static void recusasNaoMudamAMemoria(MindDebugController controller, Usuario admin, Periodo periodo,
+    private static void recusasNaoMudamAMemoria(SistemaMindDebug sistema, Usuario admin, Periodo periodo,
             Materia materia, Estudante aluno, BancoDados banco) {
         boolean recusou = false;
         try {
-            controller.removerMateria(admin, periodo, materia);
+            sistema.getEstrutura().removerMateria(admin, periodo, materia);
         } catch (RegraDeNegocioException esperado) {
             recusou = true;
         }
@@ -102,7 +102,7 @@ public class PersistenciaIntegracaoTest {
 
         recusou = false;
         try {
-            controller.removerUsuario(admin, aluno);
+            sistema.getUsuarios().removerUsuario(admin, aluno);
         } catch (RegraDeNegocioException esperado) {
             recusou = true;
         }

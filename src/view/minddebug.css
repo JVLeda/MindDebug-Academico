@@ -1,0 +1,273 @@
+/* Tema do MindDebug: "Command Center Academico" (paleta do guia visual do plano). */
+
+.root {
+    -fx-font-size: 13px;
+    -fx-text-fill: #102a43;
+    -fx-background-color: #f1f5f8;
+}
+
+/* ---------- Botao generico (os estilos especificos abaixo o substituem) ---------- */
+
+.button {
+    -fx-background-color: white;
+    -fx-border-color: #c8d6e1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #f1f5f8;
+}
+
+/* ---------- Telas de entrada (login, cadastro, primeira troca de senha) ---------- */
+
+.fundo-entrada {
+    -fx-background-color: #102a43;
+    -fx-padding: 24;
+}
+
+.cartao-entrada {
+    -fx-padding: 6;
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 18, 0, 0, 4);
+}
+
+.cartao-entrada .rolagem-tela,
+.cartao-entrada .rolagem-tela > .viewport,
+.cartao-entrada .tela {
+    -fx-background-color: white;
+}
+
+/* ---------- Cabecalho e menu lateral ---------- */
+
+.cabecalho {
+    -fx-background-color: white;
+    -fx-padding: 14 24 14 24;
+    -fx-border-color: transparent transparent #e1e9ef transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.saudacao {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.disciplina-aberta {
+    -fx-text-fill: #0f766e;
+}
+
+.perfil {
+    -fx-background-color: #e6f7f5;
+    -fx-text-fill: #0f766e;
+    -fx-background-radius: 12;
+    -fx-padding: 4 10 4 10;
+}
+
+.menu-lateral {
+    -fx-background-color: #102a43;
+    -fx-padding: 20 12 20 12;
+    -fx-spacing: 4;
+    -fx-pref-width: 230;
+}
+
+.logo-menu {
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 8 16 8;
+}
+
+.secao-menu {
+    -fx-text-fill: #8fb3cc;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 14 8 4 8;
+}
+
+.button.item-menu {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #d9e6ef;
+    -fx-alignment: center-left;
+    -fx-padding: 8 10 8 10;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.button.item-menu:hover {
+    -fx-background-color: #16324a;
+}
+
+.button.item-menu-ativo {
+    -fx-background-color: #1c4764;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent transparent #21c7b7;
+    -fx-border-width: 0 0 0 3;
+}
+
+/* ---------- Area de conteudo ---------- */
+
+.rolagem-tela,
+.rolagem-tela > .viewport {
+    -fx-background-color: #f1f5f8;
+    -fx-background: #f1f5f8;
+}
+
+.tela {
+    -fx-padding: 24;
+    -fx-spacing: 16;
+}
+
+.titulo-tela {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.texto-secundario {
+    -fx-text-fill: #647687;
+}
+
+.cartao {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e1e9ef;
+    -fx-border-radius: 8;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+    -fx-effect: dropshadow(gaussian, rgba(16, 42, 67, 0.08), 8, 0, 0, 2);
+}
+
+.titulo-cartao {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.rotulo {
+    -fx-text-fill: #647687;
+}
+
+/* ---------- Indicadores ---------- */
+
+.indicador {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e1e9ef;
+    -fx-border-radius: 8;
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 4;
+    -fx-pref-width: 170;
+}
+
+.valor-indicador {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f766e;
+}
+
+/* ---------- Botoes e campos ---------- */
+
+.button.botao-principal {
+    -fx-background-color: #21c7b7;
+    -fx-border-color: #21c7b7;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button.botao-principal:hover {
+    -fx-background-color: #0f9f8f;
+}
+
+.button.botao-perigo {
+    -fx-background-color: #d64545;
+    -fx-border-color: #d64545;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button.botao-perigo:hover {
+    -fx-background-color: #b83232;
+}
+
+.button.botao-cabecalho {
+    -fx-padding: 4 12 4 12;
+}
+
+.text-field, .password-field, .text-area, .combo-box {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+
+/* ---------- Mensagens ---------- */
+
+.mensagem-sucesso {
+    -fx-background-color: #e7f6ee;
+    -fx-text-fill: #1e6b46;
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 6;
+}
+
+.mensagem-erro {
+    -fx-background-color: #fdecec;
+    -fx-text-fill: #a12b2b;
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 6;
+}
+
+.mensagem-aviso {
+    -fx-background-color: #fff8e8;
+    -fx-text-fill: #8a5300;
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 6;
+}
+
+.caixa-confirmacao {
+    -fx-background-color: #fff8e8;
+    -fx-border-color: #d97706;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10 14 10 14;
+    -fx-alignment: center-left;
+}
+
+/* ---------- Status das aulas: cor fixa, sempre com o nome do status ---------- */
+
+.chart-bar.status-critico { -fx-bar-fill: #d64545; }
+.chart-bar.status-regular { -fx-bar-fill: #e0a31f; }
+.chart-bar.status-satisfatorio { -fx-bar-fill: #2f9e6b; }
+.chart-bar.status-sem-dados { -fx-bar-fill: #9aa8b4; }
+
+.chart-pie.default-color0 { -fx-pie-color: #d64545; }
+.chart-pie.default-color1 { -fx-pie-color: #e0a31f; }
+.chart-pie.default-color2 { -fx-pie-color: #2f9e6b; }
+.chart-pie.default-color3 { -fx-pie-color: #9aa8b4; }
+.pie-legend-symbol.default-color0 { -fx-background-color: #d64545; }
+.pie-legend-symbol.default-color1 { -fx-background-color: #e0a31f; }
+.pie-legend-symbol.default-color2 { -fx-background-color: #2f9e6b; }
+.pie-legend-symbol.default-color3 { -fx-background-color: #9aa8b4; }
+
+.legenda {
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 4;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+}
+
+.legenda-critico { -fx-background-color: #d64545; }
+.legenda-regular { -fx-background-color: #e0a31f; }
+.legenda-satisfatorio { -fx-background-color: #2f9e6b; }
+.legenda-sem-dados { -fx-background-color: #9aa8b4; }
+
+/* ---------- Quiz ---------- */
+
+.alternativa {
+    -fx-alignment: center-left;
+    -fx-pref-width: 520;
+}
+
+.enunciado {
+    -fx-font-size: 15px;
+}

@@ -299,6 +299,14 @@ public class ControllersPorAtorTest {
         }
         verificar(recusou, "nova senha igual a atual e recusada");
 
+        recusou = false;
+        try {
+            new AutenticacaoController(banco).alterarMinhaSenha(aluno, "abcd", "abce");
+        } catch (DadoInvalidoException esperado) {
+            recusou = true;
+        }
+        verificar(recusou && aluno.autenticar("2026001", "1234"), "confirmacao diferente da nova senha e recusada e a senha nao muda");
+
         verificar(administradorNaoMexeNoConteudoPedagogico(), "RN01J: administrador nao altera conteudo de professor e aluno");
         verificar(usuarioDesativadoNaoEntra(), "usuario desativado nao entra no sistema");
     }
