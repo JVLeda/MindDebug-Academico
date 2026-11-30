@@ -12,6 +12,7 @@ public class Materia extends Entidade {
     private ArrayList<Material> materiais = new ArrayList<>();
     private ArrayList<GrupoEstudo> grupos = new ArrayList<>();
     private ArrayList<PedidoMonitoria> pedidosMonitoria = new ArrayList<>();
+    private ArrayList<CandidaturaMonitoria> candidaturas = new ArrayList<>();
     private Chat chatGeral = new Chat("Chat geral");
     private Chat chatEquipe = new Chat("Chat de equipe");
 
@@ -126,6 +127,16 @@ public class Materia extends Entidade {
 
     public ArrayList<GrupoEstudo> getGrupos() {
         return grupos;
+    }
+
+    public void adicionarCandidatura(CandidaturaMonitoria candidatura) {
+        if (candidatura != null && !candidaturas.contains(candidatura)) {
+            candidaturas.add(candidatura);
+        }
+    }
+
+    public ArrayList<CandidaturaMonitoria> getCandidaturas() {
+        return candidaturas;
     }
 
     public ArrayList<PedidoMonitoria> getPedidosMonitoria() {

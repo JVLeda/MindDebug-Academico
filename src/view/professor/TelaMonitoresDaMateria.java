@@ -4,15 +4,20 @@ import excecao.MindDebugException;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import model.CandidaturaMonitoria;
 import model.Monitor;
 import view.Formulario;
 import view.JanelaPrincipal;
+import view.TabelaSimples;
 import view.TelaBase;
+
+import java.util.ArrayList;
 
 /**
  * Monitores que atendem a disciplina (RF4A), sem repetir o mesmo monitor. O professor da disciplina
@@ -25,6 +30,7 @@ public class TelaMonitoresDaMateria extends TelaBase {
     private TextField login;
     private PasswordField senha;
     private TextField tipo;
+    private TabelaSimples<LinhaCandidatura> candidaturas;
 
     public TelaMonitoresDaMateria(JanelaPrincipal janela) {
         super(janela);
@@ -57,9 +63,56 @@ public class TelaMonitoresDaMateria extends TelaBase {
         formularios.getChildren().addAll(cartao("Vincular monitor ja cadastrado", formularioVincular),
                 cartao("Cadastrar novo monitor", montarFormularioNovo()));
 
-        HBox conteudo = ladoALado(cartao("Monitores desta disciplina", lista), formularios);
+        HBox monitores = ladoALado(cartao("Monitores desta disciplina", lista), formularios);
+        VBox conteudo = new VBox(16);
+        conteudo.getChildren().addAll(monitores, cartao("Candidaturas a monitoria", montarCandidaturas()));
         atualizar();
         return conteudo;
+    }
+
+    /** RF03 do Aluno: o professor (ou o administrador) responde as candidaturas da disciplina. */
+    private VBox montarCandidaturas() {
+        candidaturas = new TabelaSimples<>();
+        candidaturas.adicionarColuna("Aluno", "aluno");
+        candidaturas.adicionarColuna("Data", "data");
+        candidaturas.adicionarColuna("Motivacao", "motivacao");
+        candidaturas.adicionarColuna("Situacao", "status");
+        candidaturas.setPrefHeight(160);
+        Button recusar = new Button("Recusar");
+        recusar.setOnAction(new AcaoRecusarCandidatura(this));
+        Button aprovar = new Button("Aprovar");
+        aprovar.getStyleClass().add("botao-principal");
+        aprovar.setOnAction(new AcaoAprovarCandidatura(this));
+        HBox botoes = new HBox(8);
+        botoes.getChildren().addAll(recusar, aprovar);
+        Label explicacao = new Label("Aprovar registra a resposta; a conta de monitor e criada pelo administrador.");
+        explicacao.getStyleClass().add("texto-secundario");
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(candidaturas, botoes, explicacao);
+        return caixa;
+    }
+
+    public void aprovarCandidatura() {
+        responderCandidatura(true);
+    }
+
+    public void recusarCandidatura() {
+        responderCandidatura(false);
+    }
+
+    private void responderCandidatura(boolean aprovar) {
+        LinhaCandidatura linha = candidaturas.getSelecionado();
+        if (linha == null) {
+            mostrarErro("Escolha uma candidatura na tabela.");
+            return;
+        }
+        try {
+            getSistema().getCandidaturas().avaliar(getUsuarioLogado(), getMateriaAberta(), linha.getCandidatura(), aprovar);
+            atualizar();
+            mostrarSucesso("Candidatura de " + linha.getAluno() + ": " + linha.getCandidatura().getStatus() + ".");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
     }
 
     private Formulario montarFormularioNovo() {
@@ -131,6 +184,11 @@ public class TelaMonitoresDaMateria extends TelaBase {
     }
 
     private void atualizar() {
+        ArrayList<LinhaCandidatura> linhas = new ArrayList<>();
+        for (CandidaturaMonitoria candidatura : getMateriaAberta().getCandidaturas()) {
+            linhas.add(new LinhaCandidatura(candidatura));
+        }
+        candidaturas.setItens(linhas);
         monitoresDaMateria.getItems().setAll(getMateriaAberta().getMonitores());
         todosOsMonitores.getItems().setAll(getSistema().getUsuarios().listarMonitores());
         todosOsMonitores.getSelectionModel().selectFirst();

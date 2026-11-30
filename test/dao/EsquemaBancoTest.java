@@ -14,7 +14,7 @@ public class EsquemaBancoTest {
         String[] nomes = EsquemaBanco.nomesDasTabelas();
         String[] comandos = EsquemaBanco.comandosDeCriacao();
 
-        verificar(nomes.length == 27, "O esquema deve ter 27 tabelas. Atual: " + nomes.length);
+        verificar(nomes.length == 31, "O esquema deve ter 31 tabelas. Atual: " + nomes.length);
         verificar(nomes.length == comandos.length, "Cada tabela deve ter um comando de criacao.");
         for (int i = 0; i < nomes.length; i++) {
             verificar(comandos[i].startsWith("CREATE TABLE " + nomes[i] + " ("),
@@ -113,7 +113,9 @@ public class EsquemaBancoTest {
         verificar(perfis == 4, "Devem ser inseridos 4 perfis. Atual: " + perfis);
         verificar(permissoes == 8, "Devem ser inseridas 8 permissoes. Atual: " + permissoes);
         verificar(padrao == 12, "A matriz padrao tem 12 permissoes concedidas. Atual: " + padrao);
-        verificar(perfis + permissoes + padrao == dados.length, "So deve haver perfis e permissoes nos dados fixos.");
+        verificar(perfis + permissoes + padrao + 1 == dados.length, "Os dados fixos sao perfis, permissoes e a versao.");
+        verificar(dados[dados.length - 1].equals("INSERT INTO versao_esquema (versao) VALUES (" + EsquemaBanco.VERSAO + ")"),
+                "O ultimo dado fixo grava a versao do esquema.");
         verificar(dados[0].equals("INSERT INTO perfis (id, nome) VALUES (1, 'Administrador')"),
                 "O primeiro perfil deve ser o administrador, com o id 1.");
     }

@@ -5,13 +5,17 @@ import controller.administrador.EstruturaAcademicaController;
 import controller.administrador.PainelAdministradorController;
 import controller.administrador.PermissaoController;
 import controller.administrador.UsuarioController;
+import controller.aluno.CandidaturaController;
+import controller.aluno.EntregaController;
 import controller.aluno.FeedbackController;
 import controller.aluno.MatriculaController;
 import controller.comum.AutenticacaoController;
 import controller.comum.ChatController;
 import controller.comum.MaterialController;
 import controller.comum.QuizController;
+import controller.monitor.HorarioMonitorController;
 import controller.monitor.SolicitacaoController;
+import controller.professor.AtividadeController;
 import controller.professor.AulaController;
 import controller.professor.GrupoEstudoController;
 import controller.professor.MonitoresDaMateriaController;
@@ -38,6 +42,10 @@ public class SistemaMindDebug {
     private PermissaoController permissoes;
     private EnturmacaoController enturmacao;
     private PainelAdministradorController painelAdministrador;
+    private HorarioMonitorController horarios;
+    private AtividadeController atividades;
+    private EntregaController entregas;
+    private CandidaturaController candidaturas;
 
     public SistemaMindDebug(BancoDados banco) {
         new DadosIniciais().gravarSeVazio(banco);
@@ -56,6 +64,10 @@ public class SistemaMindDebug {
         permissoes = new PermissaoController(banco);
         enturmacao = new EnturmacaoController(banco);
         painelAdministrador = new PainelAdministradorController(banco);
+        horarios = new HorarioMonitorController(banco);
+        atividades = new AtividadeController(banco);
+        entregas = new EntregaController(banco);
+        candidaturas = new CandidaturaController(banco);
     }
 
     public AutenticacaoController getAutenticacao() {
@@ -116,5 +128,21 @@ public class SistemaMindDebug {
 
     public PainelAdministradorController getPainelAdministrador() {
         return painelAdministrador;
+    }
+
+    public HorarioMonitorController getHorarios() {
+        return horarios;
+    }
+
+    public AtividadeController getAtividades() {
+        return atividades;
+    }
+
+    public EntregaController getEntregas() {
+        return entregas;
+    }
+
+    public CandidaturaController getCandidaturas() {
+        return candidaturas;
     }
 }

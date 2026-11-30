@@ -31,6 +31,24 @@ public class Aula extends Entidade {
         feedbacks.add(novoFeedback);
     }
 
+    /** Recebe titulo, data, descricao e media esperada de outra aula ja gravada no banco (usado na edicao). */
+    public void copiarDadosDe(Aula outra) {
+        titulo = outra.titulo;
+        data = outra.data;
+        descricao = outra.descricao;
+        mediaEsperada = outra.mediaEsperada;
+    }
+
+    /** O feedback do proprio aluno, para ele acompanhar as aulas (ES 2). Sem feedback, devolve null. */
+    public Feedback buscarFeedbackDe(Usuario estudante) {
+        for (Feedback feedback : feedbacks) {
+            if (feedback.getEstudante().ehOMesmoUsuario(estudante)) {
+                return feedback;
+            }
+        }
+        return null;
+    }
+
     public double calcularMedia() {
         if (feedbacks.isEmpty()) {
             return 0;

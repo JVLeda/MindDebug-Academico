@@ -39,7 +39,9 @@ public class MenuEIndicadoresTest {
 
     private static void testarMenuDoMonitor() {
         Monitor monitor = new Monitor("Monitor", "monitor", "monitor@teste.edu", "1234", "Bolsista");
-        verificar(somenteAbrirDisciplina(monitor), "monitor nao ve itens de administracao");
+        ArrayList<ItemMenu> geraisDoMonitor = monitor.getItensDeMenu();
+        verificar(geraisDoMonitor.size() == 2 && geraisDoMonitor.contains(ItemMenu.ABRIR_DISCIPLINA)
+                && geraisDoMonitor.contains(ItemMenu.MEUS_HORARIOS), "monitor ve so abrir disciplina e os proprios horarios");
         ArrayList<ItemMenu> daMateria = monitor.getItensDaMateria();
         verificar(daMateria.get(0) == ItemMenu.MONITORIA, "a disciplina do monitor abre nas solicitacoes");
         verificar(!daMateria.contains(ItemMenu.AULAS) && !daMateria.contains(ItemMenu.QUIZ_GERENCIAR),
@@ -52,6 +54,8 @@ public class MenuEIndicadoresTest {
         ArrayList<ItemMenu> daMateria = aluno.getItensDaMateria();
         verificar(daMateria.get(0) == ItemMenu.FEEDBACK, "a disciplina do aluno abre no feedback");
         verificar(daMateria.contains(ItemMenu.QUIZ_RESPONDER), "aluno responde o quiz");
+        verificar(daMateria.contains(ItemMenu.MINHAS_AULAS) && daMateria.contains(ItemMenu.MINHAS_ATIVIDADES)
+                && daMateria.contains(ItemMenu.CANDIDATURA), "aluno acompanha aulas, entrega atividades e se candidata");
         verificar(!daMateria.contains(ItemMenu.DASHBOARD) && !daMateria.contains(ItemMenu.CHAT_EQUIPE),
                 "aluno nao ve o dashboard nem o chat da equipe");
     }

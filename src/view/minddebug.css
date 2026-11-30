@@ -73,6 +73,13 @@
     -fx-pref-width: 230;
 }
 
+.rolagem-menu,
+.rolagem-menu > .viewport {
+    -fx-background-color: #102a43;
+    -fx-background: #102a43;
+    -fx-border-color: transparent;
+}
+
 .logo-menu {
     -fx-text-fill: white;
     -fx-font-size: 22px;

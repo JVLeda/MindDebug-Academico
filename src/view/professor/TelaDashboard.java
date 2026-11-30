@@ -6,12 +6,15 @@ import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import model.Aula;
+import model.ItemMenu;
 import model.Materia;
+import model.Monitor;
 import model.StatusAula;
 import view.CartaoIndicador;
 import view.JanelaPrincipal;
@@ -42,8 +45,80 @@ public class TelaDashboard extends TelaBase {
                 cartao("Status das aulas", montarGraficoDeStatus()));
 
         VBox conteudo = new VBox(16);
-        conteudo.getChildren().addAll(montarIndicadores(), graficos, cartao("Aulas", montarTabela()));
+        Label alerta = montarAlerta();
+        if (alerta != null) {
+            conteudo.getChildren().add(alerta);
+        }
+        HBox atalhos = montarAtalhos();
+        if (!atalhos.getChildren().isEmpty()) {
+            conteudo.getChildren().add(atalhos);
+        }
+        HBox tabelaEMonitores = ladoALado(cartao("Aulas", montarTabela()), cartao("Monitores da disciplina", montarMonitores()));
+        conteudo.getChildren().addAll(montarIndicadores(), graficos, tabelaEMonitores);
         return conteudo;
+    }
+
+    /** RF3A: aulas com media abaixo da esperada aparecem num aviso no topo do dashboard. */
+    private Label montarAlerta() {
+        String aulasAbaixo = "";
+        int quantidade = 0;
+        for (Aula aula : getMateriaAberta().getAulas()) {
+            if (aula.precisaAcaoDeReforco()) {
+                if (quantidade > 0) {
+                    aulasAbaixo = aulasAbaixo + "; ";
+                }
+                aulasAbaixo = aulasAbaixo + aula.getTitulo() + " (media " + String.format("%.1f", aula.calcularMedia())
+                        + ", esperada " + String.format("%.1f", aula.getMediaEsperada()) + ")";
+                quantidade++;
+            }
+        }
+        if (quantidade == 0) {
+            return null;
+        }
+        Label alerta = new Label("Atencao: " + quantidade + " aula(s) abaixo da media esperada: " + aulasAbaixo + ".");
+        alerta.setWrapText(true);
+        alerta.setMaxWidth(Double.MAX_VALUE);
+        alerta.getStyleClass().add("mensagem-aviso");
+        return alerta;
+    }
+
+    /** Atalhos da prova 3 de ES, so para quem tem esses itens no menu. */
+    private HBox montarAtalhos() {
+        HBox atalhos = new HBox(8);
+        if (getUsuarioLogado().getItensDaMateria().contains(ItemMenu.AULAS)) {
+            Button planejar = new Button("+ Planejar nova aula");
+            planejar.getStyleClass().add("botao-principal");
+            planejar.setOnAction(new AcaoPlanejarNovaAula(this));
+            atalhos.getChildren().add(planejar);
+        }
+        if (getUsuarioLogado().getItensDaMateria().contains(ItemMenu.MONITORES)) {
+            Button vincular = new Button("Vincular novo monitor");
+            vincular.setOnAction(new AcaoVincularNovoMonitor(this));
+            atalhos.getChildren().add(vincular);
+        }
+        return atalhos;
+    }
+
+    private VBox montarMonitores() {
+        VBox lista = new VBox(6);
+        for (Monitor monitor : getMateriaAberta().getMonitores()) {
+            int horarios = monitor.getHorariosDa(getMateriaAberta()).size();
+            lista.getChildren().add(new Label(monitor.getNome() + " (" + horarios + " horario(s) na semana)"));
+        }
+        if (lista.getChildren().isEmpty()) {
+            Label nenhum = new Label("Nenhum monitor vinculado.");
+            nenhum.getStyleClass().add("texto-secundario");
+            lista.getChildren().add(nenhum);
+        }
+        return lista;
+    }
+
+    public void abrirPlanejamento() {
+        janela.abrir(ItemMenu.AULAS);
+    }
+
+    public void abrirMonitores() {
+        janela.abrir(ItemMenu.MONITORES);
     }
 
     private FlowPane montarIndicadores() {

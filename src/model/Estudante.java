@@ -25,8 +25,12 @@ public class Estudante extends Usuario {
     public ArrayList<ItemMenu> getItensDaMateria() {
         ArrayList<ItemMenu> itens = new ArrayList<>();
         itens.add(ItemMenu.FEEDBACK);
+        itens.add(ItemMenu.MINHAS_AULAS);
+        itens.add(ItemMenu.MINHAS_ATIVIDADES);
+        itens.add(ItemMenu.GRUPOS_CONVERSAS);
         itens.add(ItemMenu.QUIZ_RESPONDER);
         itens.add(ItemMenu.MONITORIA);
+        itens.add(ItemMenu.CANDIDATURA);
         itens.add(ItemMenu.MATERIAIS);
         itens.add(ItemMenu.CHAT_GERAL);
         itens.add(ItemMenu.CHATS_POR_AULA);

@@ -50,6 +50,8 @@ public class BancoDao extends AcessoBanco {
     private PedidoMonitoriaDao pedidoMonitoriaDao = new PedidoMonitoriaDao();
     private QuizDao quizDao = new QuizDao();
     private PermissaoDao permissaoDao = new PermissaoDao();
+    private AtividadeDao atividadeDao = new AtividadeDao();
+    private CandidaturaDao candidaturaDao = new CandidaturaDao();
 
     public static String mensagemDeEsquemaAntigo() {
         return "O banco " + Conexao.descricao() + " ainda tem as tabelas da versao anterior do MindDebug. "
@@ -76,9 +78,12 @@ public class BancoDao extends AcessoBanco {
             horarioMonitorDao.listar(conexao, materias, monitoresPorId);
             feedbackDao.listar(conexao, aulas, estudantesPorId);
             materialDao.listar(conexao, materias, usuarios);
-            HashMap<Integer, Chat> chats = chatDao.listarChats(conexao, materias, aulas);
+            HashMap<Integer, GrupoEstudo> grupos = grupoEstudoDao.listar(conexao, materias, aulas, estudantesPorId,
+                    monitoresPorId);
+            HashMap<Integer, Chat> chats = chatDao.listarChats(conexao, materias, aulas, grupos);
             chatDao.listarMensagens(conexao, chats, usuarios);
-            grupoEstudoDao.listar(conexao, materias, aulas, estudantesPorId, monitoresPorId);
+            atividadeDao.listar(conexao, grupos, estudantesPorId);
+            candidaturaDao.listar(conexao, materias, estudantesPorId);
             pedidoMonitoriaDao.listar(conexao, materias, aulas, estudantesPorId, monitoresPorId);
             quizDao.listar(conexao, aulas, estudantesPorId);
             banco.setMatriz(permissaoDao.carregarMatriz());
@@ -181,8 +186,8 @@ public class BancoDao extends AcessoBanco {
             salvarHorariosMonitor(conexao, materias);
             salvarFeedbacks(conexao, aulas);
             salvarMateriais(conexao, materias);
-            salvarChats(conexao, materias);
             salvarGrupos(conexao, materias);
+            salvarChats(conexao, materias);
             salvarPedidosMonitoria(conexao, materias);
             salvarQuizzes(conexao, aulas);
 
@@ -312,6 +317,9 @@ public class BancoDao extends AcessoBanco {
         if (existeTabela(conexao, "usuarios") && !existeTabela(conexao, "perfis")) {
             throw new PersistenciaException(mensagemDeEsquemaAntigo());
         }
+        if (existeTabela(conexao, "perfis") && lerVersaoDoEsquema(conexao) < EsquemaBanco.VERSAO) {
+            throw new PersistenciaException(mensagemDeEsquemaAntigo());
+        }
 
         String[] nomes = EsquemaBanco.nomesDasTabelas();
         String[] comandos = EsquemaBanco.comandosDeCriacao();
@@ -339,6 +347,20 @@ public class BancoDao extends AcessoBanco {
         resultado.close();
         consulta.close();
         return existe;
+    }
+
+    /** Banco criado antes da tabela versao_esquema conta como versao 1. */
+    private int lerVersaoDoEsquema(Connection conexao) throws SQLException {
+        if (!existeTabela(conexao, "versao_esquema")) {
+            return 1;
+        }
+        Statement consulta = conexao.createStatement();
+        ResultSet resultado = consulta.executeQuery("SELECT MAX(versao) FROM versao_esquema");
+        resultado.next();
+        int versao = resultado.getInt(1);
+        resultado.close();
+        consulta.close();
+        return versao;
     }
 
     private int contarLinhas(Connection conexao, String tabela) throws SQLException {

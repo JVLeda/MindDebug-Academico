@@ -5,6 +5,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -21,22 +22,29 @@ import view.administrador.TelaPainelAdministrador;
 import view.administrador.TelaPeriodos;
 import view.administrador.TelaPermissoes;
 import view.administrador.TelaUsuarios;
+import view.aluno.TelaCandidatura;
 import view.aluno.TelaFeedback;
+import view.aluno.TelaMinhasAtividades;
+import view.aluno.TelaMinhasAulas;
 import view.aluno.TelaResponderQuiz;
 import view.comum.TelaCadastroAluno;
 import view.comum.TelaChat;
 import view.comum.TelaChatsPorAula;
 import view.comum.TelaEscolherDisciplina;
+import view.comum.TelaGruposEConversas;
 import view.comum.TelaLogin;
 import view.comum.TelaMateriais;
 import view.comum.TelaResultadosQuiz;
 import view.comum.TelaSemPermissao;
 import view.comum.TelaTrocaSenha;
+import view.monitor.TelaMeusHorarios;
 import view.monitor.TelaMonitoria;
+import view.professor.TelaAtividadesDosGrupos;
 import view.professor.TelaAulas;
 import view.professor.TelaDashboard;
 import view.professor.TelaGerenciarQuiz;
 import view.professor.TelaGruposEstudo;
+import view.professor.TelaHorariosDosMonitores;
 import view.professor.TelaMonitoresDaMateria;
 
 import java.net.URL;
@@ -55,6 +63,7 @@ public class JanelaPrincipal {
     private ItemMenu itemAberto;
     private BorderPane layout;
     private VBox menu;
+    private ScrollPane rolagemDoMenu;
 
     public JanelaPrincipal(Stage palco, SistemaMindDebug sistema) {
         this.palco = palco;
@@ -104,9 +113,7 @@ public class JanelaPrincipal {
     public void iniciarSessao() {
         materiaAberta = null;
         layout = new BorderPane();
-        menu = new VBox();
-        menu.getStyleClass().add("menu-lateral");
-        layout.setLeft(menu);
+        rolagemDoMenu = null;
         cena.setRoot(layout);
         abrir(usuarioLogado.getItensDeMenu().get(0));
     }
@@ -161,6 +168,20 @@ public class JanelaPrincipal {
                 return new TelaEnturmacao(this);
             case ABRIR_DISCIPLINA:
                 return new TelaEscolherDisciplina(this);
+            case MEUS_HORARIOS:
+                return new TelaMeusHorarios(this);
+            case MINHAS_AULAS:
+                return new TelaMinhasAulas(this);
+            case HORARIOS_MONITORES:
+                return new TelaHorariosDosMonitores(this);
+            case ATIVIDADES_GRUPOS:
+                return new TelaAtividadesDosGrupos(this);
+            case MINHAS_ATIVIDADES:
+                return new TelaMinhasAtividades(this);
+            case GRUPOS_CONVERSAS:
+                return new TelaGruposEConversas(this);
+            case CANDIDATURA:
+                return new TelaCandidatura(this);
             case DASHBOARD:
                 return new TelaDashboard(this);
             case FEEDBACK:
@@ -241,8 +262,23 @@ public class JanelaPrincipal {
         return cabecalho;
     }
 
+    /**
+     * O menu e montado de novo a cada troca de tela, para marcar o item aberto. A rolagem tambem e nova
+     * (assim a tela sempre desenha o menu atual), mas guarda a posicao em que estava.
+     */
     private void montarMenu() {
-        menu.getChildren().clear();
+        double posicao = 0;
+        if (rolagemDoMenu != null) {
+            posicao = rolagemDoMenu.getVvalue();
+        }
+        menu = new VBox();
+        menu.getStyleClass().add("menu-lateral");
+        rolagemDoMenu = new ScrollPane(menu);
+        rolagemDoMenu.setFitToWidth(true);
+        rolagemDoMenu.setFitToHeight(true);
+        rolagemDoMenu.getStyleClass().add("rolagem-menu");
+        rolagemDoMenu.setVvalue(posicao);
+        layout.setLeft(rolagemDoMenu);
         Label logo = new Label("MindDebug");
         logo.getStyleClass().add("logo-menu");
         menu.getChildren().add(logo);
