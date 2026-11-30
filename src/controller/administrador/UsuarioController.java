@@ -99,7 +99,7 @@ public class UsuarioController extends ControllerBase {
             String email, String senha, Curso curso) {
         exigirGestaoDaEstrutura(usuarioLogado, "cadastrar usuario");
         if (perfil == null) {
-            throw new DadoInvalidoException("Selecione o perfil.");
+            throw new DadoInvalidoException("Escolha o perfil.");
         }
         switch (perfil) {
             case PROFESSOR:
@@ -116,7 +116,7 @@ public class UsuarioController extends ControllerBase {
     public void atualizarUsuario(Usuario usuarioLogado, Usuario usuario, String nome, String email, boolean exigirTroca) {
         exigirGestaoDaEstrutura(usuarioLogado, "alterar usuario");
         if (usuario == null) {
-            throw new DadoInvalidoException("Selecione um usuario.");
+            throw new DadoInvalidoException("Escolha um usuario.");
         }
         String nomeValidado = validador.texto(nome, "Nome");
         String emailValidado = validador.email(email);
@@ -172,7 +172,7 @@ public class UsuarioController extends ControllerBase {
     public void redefinirSenhaDeUsuario(Usuario usuarioLogado, Usuario usuario, String novaSenha) {
         exigirGestaoDaEstrutura(usuarioLogado, "redefinir senha");
         if (usuario == null) {
-            throw new DadoInvalidoException("Selecione um usuario.");
+            throw new DadoInvalidoException("Escolha um usuario.");
         }
         String senha = validador.senha(novaSenha);
         usuarioDao.atualizarSenha(usuario, senha, true);
@@ -203,7 +203,7 @@ public class UsuarioController extends ControllerBase {
 
     private void validarOutroUsuario(Usuario usuarioLogado, Usuario usuario) {
         if (usuario == null) {
-            throw new DadoInvalidoException("Selecione um usuario.");
+            throw new DadoInvalidoException("Escolha um usuario.");
         }
         if (usuario.ehOMesmoUsuario(usuarioLogado)) {
             throw new RegraDeNegocioException("Voce nao pode remover nem desativar a propria conta.");
@@ -220,7 +220,7 @@ public class UsuarioController extends ControllerBase {
         }
         for (Usuario usuario : banco.getUsuarios()) {
             if (usuario != emEdicao && usuario.getEmail().equalsIgnoreCase(email.trim())) {
-                throw new RegraDeNegocioException("Email ja cadastrado.");
+                throw new RegraDeNegocioException("E-mail ja cadastrado.");
             }
         }
     }

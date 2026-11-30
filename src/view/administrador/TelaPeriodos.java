@@ -52,7 +52,7 @@ public class TelaPeriodos extends TelaBase {
         filtro.adicionarCampo("Curso", cursos);
 
         periodos = new TabelaSimples<>();
-        periodos.adicionarColuna("No", "numero");
+        periodos.adicionarColuna("N.", "numero");
         periodos.adicionarColuna("Nome", "nome");
         periodos.adicionarColuna("Ano.semestre", "anoSemestre");
         periodos.adicionarColuna("Inicio", "inicio");
@@ -179,9 +179,9 @@ public class TelaPeriodos extends TelaBase {
         semestre = new ComboBox<>();
         semestre.getItems().addAll("1", "2");
         dataInicio = new TextField();
-        dataInicio.setPromptText("dd/mm/aaaa");
+        dataInicio.setPromptText("Data (dd/mm/aaaa)");
         dataFim = new TextField();
-        dataFim.setPromptText("dd/mm/aaaa");
+        dataFim.setPromptText("Data (dd/mm/aaaa)");
         ativo = new CheckBox("Periodo ativo");
         Button limpar = new Button("Novo periodo");
         limpar.setOnAction(new AcaoNovoPeriodo(this));

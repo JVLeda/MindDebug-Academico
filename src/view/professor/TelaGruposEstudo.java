@@ -42,7 +42,7 @@ public class TelaGruposEstudo extends TelaBase {
         grupos = new ListView<>();
         grupos.setPrefSize(320, 240);
         grupos.setOnMouseClicked(new AcaoSelecionarGrupo(this));
-        Button excluir = new Button("Excluir grupo");
+        Button excluir = new Button("Remover grupo");
         excluir.setOnAction(new AcaoExcluirGrupo(this));
         VBox listaDeGrupos = new VBox(10);
         listaDeGrupos.getChildren().addAll(grupos, excluir);
@@ -117,7 +117,7 @@ public class TelaGruposEstudo extends TelaBase {
             mostrarErro("Escolha um grupo na lista.");
             return;
         }
-        pedirConfirmacao("Excluir o grupo " + grupo.getNome() + "?", new AcaoConfirmarExcluirGrupo(this));
+        pedirConfirmacao("Remover o grupo " + grupo.getNome() + "?", new AcaoConfirmarExcluirGrupo(this));
     }
 
     public void excluir() {
@@ -125,7 +125,7 @@ public class TelaGruposEstudo extends TelaBase {
             getSistema().getGrupos().removerGrupoEstudo(getUsuarioLogado(), getMateriaAberta(), grupoSelecionado());
             atualizarGrupos();
             atualizarIntegrantes();
-            mostrarSucesso("Grupo excluido.");
+            mostrarSucesso("Grupo removido.");
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
@@ -147,10 +147,10 @@ public class TelaGruposEstudo extends TelaBase {
         nome = new TextField();
         aula = new ComboBox<>();
         aula.getItems().setAll(getMateriaAberta().getAulas());
-        aula.setPromptText("opcional");
+        aula.setPromptText("Opcional");
         monitor = new ComboBox<>();
         monitor.getItems().setAll(getMateriaAberta().getMonitores());
-        monitor.setPromptText("opcional");
+        monitor.setPromptText("Opcional");
         Button criar = new Button("Criar grupo");
         criar.getStyleClass().add("botao-principal");
         criar.setOnAction(new AcaoCriarGrupo(this));
@@ -173,11 +173,11 @@ public class TelaGruposEstudo extends TelaBase {
 
         Button adicionarAluno = new Button("Adicionar aluno >");
         adicionarAluno.setOnAction(new AcaoAdicionarAlunoAoGrupo(this));
-        Button removerAluno = new Button("< Remover aluno");
+        Button removerAluno = new Button("< Retirar aluno");
         removerAluno.setOnAction(new AcaoRemoverAlunoDoGrupo(this));
         Button adicionarMonitor = new Button("Adicionar monitor >");
         adicionarMonitor.setOnAction(new AcaoAdicionarMonitorAoGrupo(this));
-        Button removerMonitor = new Button("< Remover monitor");
+        Button removerMonitor = new Button("< Retirar monitor");
         removerMonitor.setOnAction(new AcaoRemoverMonitorDoGrupo(this));
 
         VBox botoesAlunos = new VBox(8);

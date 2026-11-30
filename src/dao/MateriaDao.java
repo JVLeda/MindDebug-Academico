@@ -33,7 +33,7 @@ public class MateriaDao extends AcessoBanco {
             consulta.close();
             return materias;
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao consultar materias: ", erro);
+            throw erroDePersistencia("Erro ao consultar disciplinas: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -85,7 +85,7 @@ public class MateriaDao extends AcessoBanco {
             gravou = true;
             materia.setId(idGerado);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao cadastrar a materia. Nada foi gravado. Detalhe: "
+            throw new PersistenciaException("Erro ao cadastrar a disciplina. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
             encerrarTransacao(conexao, gravou);
@@ -115,10 +115,10 @@ public class MateriaDao extends AcessoBanco {
             int alteradas = comando.executeUpdate();
             comando.close();
             if (alteradas == 0) {
-                throw new RegraDeNegocioException("Materia nao encontrada no banco.");
+                throw new RegraDeNegocioException("Disciplina nao encontrada no banco.");
             }
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao atualizar a materia: ", erro);
+            throw erroDePersistencia("Erro ao atualizar a disciplina: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -133,11 +133,11 @@ public class MateriaDao extends AcessoBanco {
             int alteradas = comando.executeUpdate();
             comando.close();
             if (alteradas == 0) {
-                throw new RegraDeNegocioException("Materia nao encontrada no banco.");
+                throw new RegraDeNegocioException("Disciplina nao encontrada no banco.");
             }
             materia.setProfessor(professor);
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao definir o professor da materia: ", erro);
+            throw erroDePersistencia("Erro ao definir o professor da disciplina: ", erro);
         } finally {
             fechar(conexao);
         }
@@ -162,10 +162,10 @@ public class MateriaDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLIntegrityConstraintViolationException erro) {
-            throw new RegraDeNegocioException("A materia tem aulas, materiais, mensagens ou outros registros "
-                    + "e nao pode ser excluida.");
+            throw new RegraDeNegocioException("A disciplina tem aulas, materiais, mensagens ou outros registros "
+                    + "e nao pode ser removida.");
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao excluir a materia: ", erro);
+            throw erroDePersistencia("Erro ao remover a disciplina: ", erro);
         } finally {
             encerrarTransacao(conexao, gravou);
         }
@@ -195,7 +195,7 @@ public class MateriaDao extends AcessoBanco {
         consulta.setString(2, materia.getNome());
         consulta.setInt(3, materia.getId());
         if (contar(consulta) > 0) {
-            throw new RegraDeNegocioException("Ja existe uma materia com este nome no periodo.");
+            throw new RegraDeNegocioException("Ja existe uma disciplina com este nome no periodo.");
         }
 
         String codigo = materia.getCodigo();
@@ -204,7 +204,7 @@ public class MateriaDao extends AcessoBanco {
             consulta.setString(1, codigo);
             consulta.setInt(2, materia.getId());
             if (contar(consulta) > 0) {
-                throw new RegraDeNegocioException("Ja existe uma materia com este codigo.");
+                throw new RegraDeNegocioException("Ja existe uma disciplina com este codigo.");
             }
         }
     }

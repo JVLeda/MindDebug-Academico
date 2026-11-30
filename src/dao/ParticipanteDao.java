@@ -40,7 +40,7 @@ public class ParticipanteDao extends AcessoBanco {
             consulta.setInt(1, materia.getId());
             consulta.setInt(2, usuario.getId());
             if (contar(consulta) > 0) {
-                throw new RegraDeNegocioException("O usuario ja participa desta materia.");
+                throw new RegraDeNegocioException("O usuario ja participa desta disciplina.");
             }
             inserir(conexao, materia, usuario);
         } catch (SQLException erro) {
@@ -69,7 +69,7 @@ public class ParticipanteDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao retirar o usuario da materia: ", erro);
+            throw erroDePersistencia("Erro ao retirar o usuario da disciplina: ", erro);
         } finally {
             fechar(conexao);
         }

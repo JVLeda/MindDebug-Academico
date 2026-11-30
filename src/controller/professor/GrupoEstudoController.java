@@ -24,10 +24,10 @@ public class GrupoEstudoController extends ControllerBase {
     public GrupoEstudo criarGrupoEstudo(Usuario usuarioLogado, Materia materia, String nome, Aula aula, Monitor monitor) {
         exigirProfessorDaMateria(usuarioLogado, materia, "criar grupo de estudo");
         if (aula != null && !materia.getAulas().contains(aula)) {
-            throw new RegraDeNegocioException("A aula escolhida nao pertence a esta materia.");
+            throw new RegraDeNegocioException("A aula escolhida nao pertence a esta disciplina.");
         }
         if (monitor != null && !materia.getMonitores().contains(monitor)) {
-            throw new RegraDeNegocioException("O monitor escolhido nao esta cadastrado nesta materia.");
+            throw new RegraDeNegocioException("O monitor escolhido nao esta cadastrado nesta disciplina.");
         }
 
         String nomeValidado = validador.texto(nome, "Nome do grupo");
@@ -81,7 +81,7 @@ public class GrupoEstudoController extends ControllerBase {
     }
 
     public void removerAlunoDoGrupo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo, Estudante estudante) {
-        exigirProfessorDaMateria(usuarioLogado, materia, "remover aluno do grupo");
+        exigirProfessorDaMateria(usuarioLogado, materia, "retirar aluno do grupo");
         validarGrupoEEstudante(materia, grupo, estudante);
         grupoEstudoDao.removerAluno(grupo, estudante);
         grupo.removerEstudante(estudante);
@@ -95,7 +95,7 @@ public class GrupoEstudoController extends ControllerBase {
     }
 
     public void removerMonitorDoGrupo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo, Monitor monitor) {
-        exigirProfessorDaMateria(usuarioLogado, materia, "remover monitor do grupo");
+        exigirProfessorDaMateria(usuarioLogado, materia, "retirar monitor do grupo");
         validarGrupoEMonitor(materia, grupo, monitor);
         grupoEstudoDao.removerMonitor(grupo, monitor);
         grupo.removerMonitor(monitor);
@@ -104,7 +104,7 @@ public class GrupoEstudoController extends ControllerBase {
     public void removerGrupoEstudo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo) {
         exigirProfessorDaMateria(usuarioLogado, materia, "remover grupo de estudo");
         if (grupo == null || !materia.getGrupos().contains(grupo)) {
-            throw new DadoInvalidoException("Selecione um grupo.");
+            throw new DadoInvalidoException("Escolha um grupo.");
         }
         grupoEstudoDao.remover(grupo);
         materia.removerGrupo(grupo);
@@ -121,31 +121,31 @@ public class GrupoEstudoController extends ControllerBase {
 
     private void validarGrupoEEstudante(Materia materia, GrupoEstudo grupo, Estudante estudante) {
         if (grupo == null) {
-            throw new DadoInvalidoException("Selecione um grupo.");
+            throw new DadoInvalidoException("Escolha um grupo.");
         }
         if (estudante == null) {
-            throw new DadoInvalidoException("Selecione um aluno.");
+            throw new DadoInvalidoException("Escolha um aluno.");
         }
         if (!materia.getGrupos().contains(grupo)) {
-            throw new RegraDeNegocioException("O grupo nao pertence a esta materia.");
+            throw new RegraDeNegocioException("O grupo nao pertence a esta disciplina.");
         }
         if (!materia.getEstudantes().contains(estudante)) {
-            throw new RegraDeNegocioException("O aluno nao esta matriculado nesta materia.");
+            throw new RegraDeNegocioException("O aluno nao esta matriculado nesta disciplina.");
         }
     }
 
     private void validarGrupoEMonitor(Materia materia, GrupoEstudo grupo, Monitor monitor) {
         if (grupo == null) {
-            throw new DadoInvalidoException("Selecione um grupo.");
+            throw new DadoInvalidoException("Escolha um grupo.");
         }
         if (monitor == null) {
-            throw new DadoInvalidoException("Selecione um monitor.");
+            throw new DadoInvalidoException("Escolha um monitor.");
         }
         if (!materia.getGrupos().contains(grupo)) {
-            throw new RegraDeNegocioException("O grupo nao pertence a esta materia.");
+            throw new RegraDeNegocioException("O grupo nao pertence a esta disciplina.");
         }
         if (!materia.getMonitores().contains(monitor)) {
-            throw new RegraDeNegocioException("O monitor nao esta cadastrado nesta materia.");
+            throw new RegraDeNegocioException("O monitor nao esta cadastrado nesta disciplina.");
         }
     }
 }

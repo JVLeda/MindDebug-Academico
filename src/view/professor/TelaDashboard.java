@@ -38,7 +38,7 @@ public class TelaDashboard extends TelaBase {
     @Override
     protected Node montarConteudo() {
         HBox graficos = ladoALado(cartao("Media por aula", montarGraficoDeMedias()),
-                cartao("Status das aulas", montarGraficoDeStatus()));
+                cartao("Situacao das aulas", montarGraficoDeStatus()));
 
         VBox conteudo = new VBox(16);
         Label alerta = montarAlerta();
@@ -221,7 +221,7 @@ public class TelaDashboard extends TelaBase {
         tabela.adicionarColuna("Data", "data");
         tabela.adicionarColuna("Participacao", "participacao");
         tabela.adicionarColuna("Media", "media");
-        tabela.adicionarColuna("Status", "status");
+        tabela.adicionarColuna("Situacao", "status");
         tabela.adicionarColuna("Acao pedagogica", "acaoPedagogica");
 
         int alunos = getMateriaAberta().getEstudantes().size();

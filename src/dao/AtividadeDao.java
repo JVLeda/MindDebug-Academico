@@ -66,14 +66,14 @@ public class AtividadeDao extends AcessoBanco {
         Connection conexao = abrirConexao();
         try {
             if (contarPorId(conexao, "SELECT COUNT(*) FROM entregas_atividade WHERE atividade_id = ?", atividade.getId()) > 0) {
-                throw new RegraDeNegocioException("A atividade ja tem entregas e nao pode ser excluida.");
+                throw new RegraDeNegocioException("A atividade ja tem entregas e nao pode ser removida.");
             }
             PreparedStatement comando = conexao.prepareStatement("DELETE FROM atividades WHERE id = ?");
             comando.setInt(1, atividade.getId());
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao excluir a atividade: ", erro);
+            throw erroDePersistencia("Erro ao remover a atividade: ", erro);
         } finally {
             fechar(conexao);
         }

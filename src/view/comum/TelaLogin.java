@@ -33,7 +33,7 @@ public class TelaLogin extends TelaBase {
         apresentacao.setWrapText(true);
 
         campoLogin = new TextField();
-        campoLogin.setPromptText("login ou matricula");
+        campoLogin.setPromptText("Login ou matricula");
         campoSenha = new PasswordField();
         campoSenha.setOnAction(new AcaoEntrar(this));
 

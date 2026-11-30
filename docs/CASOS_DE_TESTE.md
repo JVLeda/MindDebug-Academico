@@ -48,7 +48,7 @@ Cada classe de teste tem um `main`. Use os comandos de compilação e execução
 | Ambiente | A1 (senha) e A2 (conta desativada) |
 | Procedimento | Chamar `AutenticacaoController.fazerLogin` com cada entrada |
 | Dependências | Dados de demonstração em memória (`DadosDeTesteEmMemoria`) |
-| Automatizado em | `ControllersPorAtorTest`, `ContasEEstruturaIntegracaoTest` |
+| Automatizado em | `ControllersPorAtorTest`, `ContasEEstruturaIntegracaoTest`, `UsuarioTest` |
 
 ### CT-02 Troca de senha no primeiro acesso
 
@@ -62,7 +62,7 @@ Cada classe de teste tem um `main`. Use os comandos de compilação e execução
 | Ambiente | A2 |
 | Procedimento | Criar a conta pelo `UsuarioController`, recarregar o banco e conferir a marca; tentar as trocas pelo `AutenticacaoController` |
 | Dependências | CT-01 |
-| Automatizado em | `ContasEEstruturaIntegracaoTest`, `AdministradorIntegracaoTest`, `ControllersPorAtorTest` |
+| Automatizado em | `ContasEEstruturaIntegracaoTest`, `AdministradorIntegracaoTest`, `ControllersPorAtorTest`, `UsuarioTest` |
 
 ### CT-03 E-mail e login únicos
 
@@ -90,7 +90,7 @@ Cada classe de teste tem um `main`. Use os comandos de compilação e execução
 | Ambiente | A2 |
 | Procedimento | Criar o curso, o período e a disciplina; tentar excluir; apagar a disciplina e excluir de novo |
 | Dependências | Chaves estrangeiras de `periodos` e `materias` |
-| Automatizado em | `ContasEEstruturaIntegracaoTest`, `EstruturaAcademicaDaoIntegracaoTest` |
+| Automatizado em | `ContasEEstruturaIntegracaoTest`, `EstruturaAcademicaDaoIntegracaoTest`, `EstruturaAcademicaTest` |
 
 ### CT-05 Administrador não altera conteúdo pedagógico
 
@@ -118,7 +118,7 @@ Cada classe de teste tem um `main`. Use os comandos de compilação e execução
 | Ambiente | A1 e A2 |
 | Procedimento | Alterar a matriz pelo `PermissaoController` e tentar as ações; no banco, gravar e recarregar a matriz |
 | Dependências | Tabelas `perfis_permissoes` e `permissoes` |
-| Automatizado em | `AdministradorSemBancoTest`, `PermissoesEAuditoriaDaoIntegracaoTest` |
+| Automatizado em | `AdministradorSemBancoTest`, `PermissoesEAuditoriaDaoIntegracaoTest`, `PermissaoPadraoTest` |
 
 ### CT-07 Feedback de entendimento
 
@@ -315,3 +315,31 @@ Cada classe de teste tem um `main`. Use os comandos de compilação e execução
 | Procedimento | Seguir `docs/ROTEIRO_VALIDACAO_SISTEMA.md` |
 | Dependências | CT-18 |
 | Automatizado em | Manual |
+
+### CT-21 Configuração e diagnóstico da conexão
+
+| Campo | Conteúdo |
+| --- | --- |
+| Requisito | ES 2 (persistência) |
+| Nível e técnica | Unidade; caixa-preta |
+| Aspecto | Configuração alinhada ao Compose e diagnóstico de indisponibilidade sem expor senha |
+| Entradas | Valores de `Conexao`, `compose.yaml` e detalhe de falha de conexão |
+| Saídas esperadas | Mesmo host, porta e banco; mensagem com MySQL, endereço e detalhe, sem senha |
+| Ambiente | A1; não abre conexão com MySQL |
+| Procedimento | Conferir URL e descrição da conexão e montar a mensagem de indisponibilidade |
+| Dependências | `compose.yaml` |
+| Automatizado em | `ConexaoTest`, `DiagnosticoBancoTest` |
+
+### CT-22 Hora da mensagem
+
+| Campo | Conteúdo |
+| --- | --- |
+| Requisito | RF8A, RF02 (Y) |
+| Nível e técnica | Unidade; caixa-preta |
+| Aspecto | Mensagem mostra hora, autor e conteúdo |
+| Entradas | Uma mensagem de professor |
+| Saídas esperadas | Hora no formato `HH:mm`; texto no formato `[hora] autor: conteúdo` |
+| Ambiente | A1 |
+| Procedimento | Criar a mensagem, validar a hora e comparar sua representação em texto |
+| Dependências | Nenhuma |
+| Automatizado em | `DataHoraTest` |

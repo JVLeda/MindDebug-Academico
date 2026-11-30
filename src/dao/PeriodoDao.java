@@ -118,14 +118,14 @@ public class PeriodoDao extends AcessoBanco {
         try {
             int materias = contarPorId(conexao, "SELECT COUNT(*) FROM materias WHERE periodo_id = ?", periodo.getId());
             if (materias > 0) {
-                throw new RegraDeNegocioException("O periodo tem materias cadastradas e nao pode ser excluido.");
+                throw new RegraDeNegocioException("O periodo tem disciplinas cadastradas e nao pode ser removido.");
             }
             PreparedStatement comando = conexao.prepareStatement("DELETE FROM periodos WHERE id = ?");
             comando.setInt(1, periodo.getId());
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao excluir o periodo: ", erro);
+            throw erroDePersistencia("Erro ao remover o periodo: ", erro);
         } finally {
             fechar(conexao);
         }

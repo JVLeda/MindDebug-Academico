@@ -45,7 +45,7 @@ public class TelaMinhasAtividades extends TelaBase {
         resposta = new TextArea();
         resposta.setPrefRowCount(5);
         resposta.setWrapText(true);
-        resposta.setPromptText("sua resposta");
+        resposta.setPromptText("Sua resposta");
         avaliacao = new Label();
         avaliacao.setWrapText(true);
         avaliacao.getStyleClass().add("texto-secundario");

@@ -118,7 +118,7 @@ public class SimuladoDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao tirar a questao do simulado: ", erro);
+            throw erroDePersistencia("Erro ao retirar a questao do simulado: ", erro);
         } finally {
             fechar(conexao);
         }

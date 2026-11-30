@@ -64,7 +64,7 @@ public abstract class ControllerBase {
 
     protected void validarAulaDaMateria(Materia materia, Aula aula) {
         if (materia == null || aula == null || !materia.getAulas().contains(aula)) {
-            throw new RegraDeNegocioException("A aula nao pertence a esta materia.");
+            throw new RegraDeNegocioException("A aula nao pertence a esta disciplina.");
         }
     }
 

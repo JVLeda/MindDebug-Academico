@@ -123,7 +123,7 @@ public class ChatDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao apagar a mensagem: ", erro);
+            throw erroDePersistencia("Erro ao remover a mensagem: ", erro);
         } finally {
             fechar(conexao);
         }

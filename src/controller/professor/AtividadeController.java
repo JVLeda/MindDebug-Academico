@@ -46,7 +46,7 @@ public class AtividadeController extends ControllerBase {
             throw new DadoInvalidoException("Escolha uma atividade do grupo.");
         }
         if (!atividade.getEntregas().isEmpty()) {
-            throw new RegraDeNegocioException("A atividade ja tem entregas e nao pode ser excluida.");
+            throw new RegraDeNegocioException("A atividade ja tem entregas e nao pode ser removida.");
         }
         atividadeDao.remover(atividade);
         grupo.removerAtividade(atividade);

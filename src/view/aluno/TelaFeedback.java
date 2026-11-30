@@ -52,7 +52,7 @@ public class TelaFeedback extends TelaBase {
         mostrarNotaEscolhida();
 
         comentario = new TextField();
-        comentario.setPromptText("opcional");
+        comentario.setPromptText("Opcional");
 
         Button situacao = new Button("Ver media da turma");
         situacao.setOnAction(new AcaoVerMediaDaTurma(this));

@@ -136,7 +136,7 @@ public class ItemDao extends AcessoBanco {
         try {
             conexao.setAutoCommit(false);
             if (contarPorId(conexao, "SELECT COUNT(*) FROM questoes_simulado WHERE item_id = ?", item.getId()) > 0) {
-                throw new RegraDeNegocioException("A questao esta em um simulado e nao pode ser excluida.");
+                throw new RegraDeNegocioException("A questao esta em um simulado e nao pode ser removida.");
             }
             String[] comandos = {"DELETE FROM alternativas_item WHERE item_id = ?", "DELETE FROM itens_avaliacao WHERE id = ?"};
             for (String sql : comandos) {
@@ -148,7 +148,7 @@ public class ItemDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao excluir a questao: ", erro);
+            throw erroDePersistencia("Erro ao remover a questao: ", erro);
         } finally {
             encerrarTransacao(conexao, gravou);
         }

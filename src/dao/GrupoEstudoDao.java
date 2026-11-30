@@ -80,7 +80,7 @@ public class GrupoEstudoDao extends AcessoBanco {
             consulta.setInt(1, materia.getId());
             consulta.setString(2, grupo.getNome());
             if (contar(consulta) > 0) {
-                throw new RegraDeNegocioException("Ja existe um grupo com este nome na materia.");
+                throw new RegraDeNegocioException("Ja existe um grupo com este nome na disciplina.");
             }
 
             PreparedStatement comando = conexao.prepareStatement(
@@ -141,7 +141,7 @@ public class GrupoEstudoDao extends AcessoBanco {
             PreparedStatement consulta = conexao.prepareStatement("SELECT COUNT(*) FROM atividades WHERE grupo_id = ?");
             consulta.setInt(1, grupo.getId());
             if (contar(consulta) > 0) {
-                throw new RegraDeNegocioException("O grupo tem atividades e nao pode ser excluido.");
+                throw new RegraDeNegocioException("O grupo tem atividades e nao pode ser removido.");
             }
             chatDao.apagarChatDoGrupo(conexao, grupo.getId());
             String[] comandos = {
@@ -158,7 +158,7 @@ public class GrupoEstudoDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao excluir o grupo de estudo: ", erro);
+            throw erroDePersistencia("Erro ao remover o grupo de estudo: ", erro);
         } finally {
             encerrarTransacao(conexao, gravou);
         }

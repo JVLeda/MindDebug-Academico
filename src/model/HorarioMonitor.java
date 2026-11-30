@@ -11,7 +11,7 @@ public class HorarioMonitor extends Entidade {
 
     public HorarioMonitor(Materia materia, DiaSemana dia, String horaInicio, String horaFim) {
         if (materia == null) {
-            throw new DadoInvalidoException("Materia do horario obrigatoria.");
+            throw new DadoInvalidoException("Disciplina do horario obrigatoria.");
         }
         if (dia == null) {
             throw new DadoInvalidoException("Dia da semana obrigatorio.");

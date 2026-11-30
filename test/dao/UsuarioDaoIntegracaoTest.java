@@ -84,7 +84,7 @@ public class UsuarioDaoIntegracaoTest {
         verificar(recusouPorRegra(dao, loginRepetido, "Login ja cadastrado."), "login repetido recusado");
 
         Professor emailRepetido = new Professor("Outro", "TESTE_outro", "teste_prof@teste.local", "1234");
-        verificar(recusouPorRegra(dao, emailRepetido, "Email ja cadastrado."), "email repetido recusado");
+        verificar(recusouPorRegra(dao, emailRepetido, "E-mail ja cadastrado."), "email repetido recusado");
 
         verificar(dao.listar().size() == antes, "nada gravado depois das recusas");
         verificar(loginRepetido.getId() == 0 && emailRepetido.getId() == 0, "objetos recusados ficam sem id");

@@ -206,7 +206,7 @@ public class TelaUsuarios extends TelaBase {
         perfil.getItems().addAll(Perfil.PROFESSOR, Perfil.MONITOR, Perfil.ALUNO);
         curso = new ComboBox<>();
         curso.getItems().setAll(getSistema().getEstrutura().listarCursos());
-        curso.setPromptText("so para aluno");
+        curso.setPromptText("So para aluno");
         exigirTroca = new CheckBox("Exigir troca de senha no proximo acesso");
         Button limpar = new Button("Nova conta");
         limpar.setOnAction(new AcaoNovaConta(this));

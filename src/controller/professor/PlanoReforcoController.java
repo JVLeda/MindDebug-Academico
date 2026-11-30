@@ -49,7 +49,7 @@ public class PlanoReforcoController extends ControllerBase {
             validarAulaDaMateria(materia, aula);
         }
         if (grupo != null && !materia.getGrupos().contains(grupo)) {
-            throw new RegraDeNegocioException("O grupo de estudo nao pertence a esta materia.");
+            throw new RegraDeNegocioException("O grupo de estudo nao pertence a esta disciplina.");
         }
         for (PlanoReforco existente : materia.getPlanos()) {
             if (!existente.isConcluido() && existente.getObjeto() == objeto) {

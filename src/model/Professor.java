@@ -18,7 +18,7 @@ public class Professor extends Usuario implements Moderador {
 
     @Override
     public String getCargo() {
-        return "Docente";
+        return "Professor";
     }
 
     @Override

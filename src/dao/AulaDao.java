@@ -126,9 +126,9 @@ public class AulaDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLIntegrityConstraintViolationException erro) {
-            throw new RegraDeNegocioException("A aula tem feedbacks, mensagens ou outros registros e nao pode ser excluida.");
+            throw new RegraDeNegocioException("A aula tem feedbacks, mensagens ou outros registros e nao pode ser removida.");
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao excluir a aula: ", erro);
+            throw erroDePersistencia("Erro ao remover a aula: ", erro);
         } finally {
             encerrarTransacao(conexao, gravou);
         }

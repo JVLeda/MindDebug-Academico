@@ -22,9 +22,9 @@ public class Validador {
     }
 
     public String email(String valor) {
-        valor = texto(valor, "Email").toLowerCase();
+        valor = texto(valor, "E-mail").toLowerCase();
         if (!valor.contains("@") || !valor.contains(".")) {
-            throw new DadoInvalidoException("Email invalido.");
+            throw new DadoInvalidoException("E-mail invalido.");
         }
         return valor;
     }

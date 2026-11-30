@@ -29,7 +29,7 @@ public class TelaMinhasAulas extends TelaBase {
         tabela.adicionarColuna("Conteudo", "conteudo");
         tabela.adicionarColuna("Minha nota", "minhaNota");
         tabela.adicionarColuna("Media da turma", "mediaDaTurma");
-        tabela.adicionarColuna("Status", "status");
+        tabela.adicionarColuna("Situacao", "status");
         ArrayList<LinhaMinhaAula> linhas = new ArrayList<>();
         for (Aula aula : getMateriaAberta().getAulas()) {
             linhas.add(new LinhaMinhaAula(aula, getUsuarioLogado()));

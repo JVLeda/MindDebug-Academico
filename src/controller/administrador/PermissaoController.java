@@ -25,7 +25,7 @@ public class PermissaoController extends ControllerBase {
     public void salvarPermissoesDoPerfil(Usuario usuarioLogado, Perfil perfil, ArrayList<Permissao> marcadas) {
         exigirGestaoDaEstrutura(usuarioLogado, "alterar permissoes");
         if (perfil == null || marcadas == null) {
-            throw new DadoInvalidoException("Selecione um perfil.");
+            throw new DadoInvalidoException("Escolha um perfil.");
         }
         // A copia recebe as mudancas; revogar a gestao do administrador e recusado pela propria matriz.
         MatrizPermissoes nova = banco.getMatriz().copiar();

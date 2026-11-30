@@ -153,7 +153,7 @@ public class TelaAtividadesDosGrupos extends TelaBase {
         descricao.setPrefColumnCount(24);
         descricao.setWrapText(true);
         prazo = new TextField();
-        prazo.setPromptText("dd/mm/aaaa");
+        prazo.setPromptText("Data (dd/mm/aaaa)");
         Button atribuir = new Button("Atribuir ao grupo");
         atribuir.getStyleClass().add("botao-principal");
         atribuir.setOnAction(new AcaoAtribuirAtividade(this));

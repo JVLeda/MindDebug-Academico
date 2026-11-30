@@ -52,7 +52,7 @@ public class EstruturaAcademicaController extends ControllerBase {
             String area, int cargaHoraria, String coordenador) {
         exigirGestaoDaEstrutura(usuarioLogado, "alterar curso");
         if (curso == null) {
-            throw new DadoInvalidoException("Selecione um curso.");
+            throw new DadoInvalidoException("Escolha um curso.");
         }
         Curso dados = montarCurso(nome, sigla, nivel, area, cargaHoraria, coordenador);
         validarSiglaLivre(dados.getSigla(), curso);
@@ -66,11 +66,11 @@ public class EstruturaAcademicaController extends ControllerBase {
     public void removerCurso(Usuario usuarioLogado, Curso curso) {
         exigirGestaoDaEstrutura(usuarioLogado, "remover curso");
         if (curso == null) {
-            throw new DadoInvalidoException("Selecione um curso.");
+            throw new DadoInvalidoException("Escolha um curso.");
         }
         for (Periodo periodo : curso.getPeriodos()) {
             if (!periodo.getMaterias().isEmpty()) {
-                throw new RegraDeNegocioException("O curso tem materias cadastradas e nao pode ser excluido.");
+                throw new RegraDeNegocioException("O curso tem disciplinas cadastradas e nao pode ser removido.");
             }
         }
         cursoDao.remover(curso);
@@ -113,7 +113,7 @@ public class EstruturaAcademicaController extends ControllerBase {
         exigirGestaoDaEstrutura(usuarioLogado, "remover periodo");
         exigirPeriodoDoCurso(curso, periodo);
         if (!periodo.getMaterias().isEmpty()) {
-            throw new RegraDeNegocioException("O periodo tem materias cadastradas e nao pode ser excluido.");
+            throw new RegraDeNegocioException("O periodo tem disciplinas cadastradas e nao pode ser removido.");
         }
         periodoDao.remover(periodo);
         curso.removerPeriodo(periodo);
@@ -165,28 +165,28 @@ public class EstruturaAcademicaController extends ControllerBase {
     public void designarProfessorNaMateria(Usuario usuarioLogado, Materia materia, Professor professor) {
         exigirGestaoDaEstrutura(usuarioLogado, "designar professor");
         if (materia == null) {
-            throw new DadoInvalidoException("Selecione uma disciplina.");
+            throw new DadoInvalidoException("Escolha uma disciplina.");
         }
         if (professor == null) {
-            throw new DadoInvalidoException("Selecione um professor.");
+            throw new DadoInvalidoException("Escolha um professor.");
         }
         materiaDao.definirProfessor(materia, professor);
         registrarAuditoria(usuarioLogado, "Designar professor", materia.getNome() + ": " + professor.getNome());
     }
 
     public void removerProfessorDaMateria(Usuario usuarioLogado, Materia materia) {
-        exigirGestaoDaEstrutura(usuarioLogado, "remover professor");
+        exigirGestaoDaEstrutura(usuarioLogado, "retirar professor");
         if (materia == null) {
-            throw new DadoInvalidoException("Selecione uma disciplina.");
+            throw new DadoInvalidoException("Escolha uma disciplina.");
         }
         materiaDao.definirProfessor(materia, null);
-        registrarAuditoria(usuarioLogado, "Remover professor", materia.getNome());
+        registrarAuditoria(usuarioLogado, "Retirar professor", materia.getNome());
     }
 
     private Curso montarCurso(String nome, String sigla, NivelCurso nivel, String area, int cargaHoraria,
             String coordenador) {
         if (nivel == null) {
-            throw new DadoInvalidoException("Selecione o nivel do curso.");
+            throw new DadoInvalidoException("Escolha o nivel do curso.");
         }
         Curso curso = new Curso(
                 validador.texto(nome, "Nome"),
@@ -223,10 +223,10 @@ public class EstruturaAcademicaController extends ControllerBase {
     private Materia gravarMateriaNova(Usuario usuarioLogado, Periodo periodo, String nome, String codigo,
             int cargaHoraria, Professor professor) {
         if (periodo == null) {
-            throw new DadoInvalidoException("Selecione um periodo.");
+            throw new DadoInvalidoException("Escolha um periodo.");
         }
         if (professor == null) {
-            throw new DadoInvalidoException("Selecione um professor.");
+            throw new DadoInvalidoException("Escolha um professor.");
         }
         String nomeValidado = validador.texto(nome, "Nome da disciplina");
         if (buscarMateria(periodo, nomeValidado) != null) {
@@ -251,7 +251,7 @@ public class EstruturaAcademicaController extends ControllerBase {
 
     private void exigirCurso(Curso curso) {
         if (curso == null) {
-            throw new DadoInvalidoException("Selecione um curso.");
+            throw new DadoInvalidoException("Escolha um curso.");
         }
     }
 

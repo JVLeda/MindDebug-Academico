@@ -29,10 +29,10 @@ public class MaterialController extends ControllerBase {
 
     public void removerMaterial(Materia materia, Usuario usuarioLogado, Material material) {
         if (material == null) {
-            throw new DadoInvalidoException("Selecione um material.");
+            throw new DadoInvalidoException("Escolha um material.");
         }
         if (!podeApagar(usuarioLogado, material.getAutor())) {
-            throw new AcessoNegadoException("Sem permissao para apagar este material.");
+            throw new AcessoNegadoException("Sem permissao para remover este material.");
         }
         materialDao.remover(material);
         materia.getMateriais().remove(material);

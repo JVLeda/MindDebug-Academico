@@ -13,7 +13,7 @@ O menu de cada perfil vem do próprio modelo, por polimorfismo: `Usuario.getIten
 - Matriz de permissões por perfil, que só restringe o que o perfil já pode fazer: `TelaPermissoes` e `PermissaoController`.
 - Enturmação de alunos e monitores nas disciplinas: `TelaEnturmacao` e `EnturmacaoController`.
 - Painel com indicadores e o log de auditoria (gestão de contas, estrutura, permissões, enturmação, monitores e candidaturas): `TelaPainelAdministrador` e `PainelAdministradorController`. O painel mostra também os indicadores agregados da nova funcionalidade (simulados aplicados, planos de reforço abertos e concluídos, ganho médio), sem nenhum resultado individual.
-- Dentro de uma disciplina, acompanha o dashboard, os monitores e os resultados dos simulados (só números da turma).
+- Dentro de uma disciplina, acessa o dashboard, os monitores, os horários dos monitores, a monitoria, os materiais, os resultados dos simulados (só números da turma), o chat geral, o chat da equipe e os chats por aula, conforme `Administrador.getItensDaMateria()`.
 - Não cria aula, grupo, questão nem simulado e não apaga conteúdo pedagógico de outra pessoa (RN01J).
 
 ## Professor (Alessandro)
@@ -46,6 +46,8 @@ O menu de cada perfil vem do próprio modelo, por polimorfismo: `Usuario.getIten
 
 ## Comum a todos
 
+- Escolha de curso, período e disciplina: `TelaEscolherDisciplina`, usada pelos quatro atores; a matrícula do aluno continua a cargo do `MatriculaController`.
+- Aviso de acesso negado: `TelaSemPermissao`.
 - Login, troca de senha e saída: `TelaLogin`, `TelaTrocaSenha` e `AutenticacaoController`.
 - Chat geral, chat da equipe, chats por aula e chats dos grupos: `TelaChat`, `TelaChatsPorAula`, `TelaGruposEConversas` e `ChatController`.
 - Materiais da disciplina: `TelaMateriais` e `MaterialController`.

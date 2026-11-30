@@ -26,7 +26,7 @@ public class MonitoresDaMateriaController extends ControllerBase {
     }
 
     public void removerMonitorDaMateria(Usuario usuarioLogado, Materia materia, Monitor monitor) {
-        exigirProfessorDaMateriaOuAdministrador(usuarioLogado, materia, "remover monitor");
+        exigirProfessorDaMateriaOuAdministrador(usuarioLogado, materia, "retirar monitor");
         if (monitor == null) {
             throw new DadoInvalidoException("Escolha um monitor.");
         }

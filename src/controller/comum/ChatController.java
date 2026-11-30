@@ -32,10 +32,10 @@ public class ChatController extends ControllerBase {
 
     public void apagarMensagem(Chat chat, Usuario usuarioLogado, Mensagem mensagem) {
         if (mensagem == null) {
-            throw new DadoInvalidoException("Selecione uma mensagem.");
+            throw new DadoInvalidoException("Escolha uma mensagem.");
         }
         if (!podeApagar(usuarioLogado, mensagem.getAutor())) {
-            throw new AcessoNegadoException("Sem permissao para apagar esta mensagem.");
+            throw new AcessoNegadoException("Sem permissao para remover esta mensagem.");
         }
         chatDao.removerMensagem(mensagem);
         chat.apagar(mensagem);

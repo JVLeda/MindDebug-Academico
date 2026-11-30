@@ -235,7 +235,7 @@ public class UsuarioDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLIntegrityConstraintViolationException erro) {
-            throw new RegraDeNegocioException("O usuario tem registros ligados a ele e nao pode ser apagado. "
+            throw new RegraDeNegocioException("O usuario tem registros ligados a ele e nao pode ser removido. "
                     + "Desative o usuario.");
         } catch (SQLException erro) {
             throw erroDePersistencia("Erro ao remover o usuario: ", erro);
@@ -345,7 +345,7 @@ public class UsuarioDao extends AcessoBanco {
             throw new RegraDeNegocioException("Login ja cadastrado.");
         }
         if (existeOutro(conexao, "email", usuario.getEmail(), idIgnorado)) {
-            throw new RegraDeNegocioException("Email ja cadastrado.");
+            throw new RegraDeNegocioException("E-mail ja cadastrado.");
         }
         if (usuario.getMatricula() != null && existeOutro(conexao, "matricula", usuario.getMatricula(), idIgnorado)) {
             throw new RegraDeNegocioException("Matricula ja cadastrada.");

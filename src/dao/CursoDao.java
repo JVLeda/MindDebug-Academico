@@ -115,11 +115,11 @@ public class CursoDao extends AcessoBanco {
                     "SELECT COUNT(*) FROM materias m JOIN periodos p ON p.id = m.periodo_id WHERE p.curso_id = ?",
                     curso.getId());
             if (materias > 0) {
-                throw new RegraDeNegocioException("O curso tem materias cadastradas e nao pode ser excluido.");
+                throw new RegraDeNegocioException("O curso tem disciplinas cadastradas e nao pode ser removido.");
             }
             int alunos = contarPorId(conexao, "SELECT COUNT(*) FROM estudantes WHERE curso_id = ?", curso.getId());
             if (alunos > 0) {
-                throw new RegraDeNegocioException("O curso tem alunos cadastrados e nao pode ser excluido.");
+                throw new RegraDeNegocioException("O curso tem alunos cadastrados e nao pode ser removido.");
             }
 
             PreparedStatement comando = conexao.prepareStatement("DELETE FROM periodos WHERE curso_id = ?");
@@ -135,9 +135,9 @@ public class CursoDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLIntegrityConstraintViolationException erro) {
-            throw new RegraDeNegocioException("O curso tem registros ligados a ele e nao pode ser excluido.");
+            throw new RegraDeNegocioException("O curso tem registros ligados a ele e nao pode ser removido.");
         } catch (SQLException erro) {
-            throw erroDePersistencia("Erro ao excluir o curso: ", erro);
+            throw erroDePersistencia("Erro ao remover o curso: ", erro);
         } finally {
             encerrarTransacao(conexao, gravou);
         }

@@ -59,7 +59,7 @@ public class TelaGestaoDisciplinas extends TelaBase {
         editar.setOnAction(new AcaoEditarDisciplina(this));
         Button designar = new Button("Designar o professor escolhido");
         designar.setOnAction(new AcaoDesignarProfessor(this));
-        Button removerProfessor = new Button("Tirar o professor");
+        Button removerProfessor = new Button("Retirar o professor");
         removerProfessor.setOnAction(new AcaoRemoverProfessorDaDisciplina(this));
         Button remover = new Button("Remover");
         remover.setOnAction(new AcaoRemoverDisciplina(this));

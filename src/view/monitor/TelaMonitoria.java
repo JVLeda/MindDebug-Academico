@@ -104,7 +104,7 @@ public class TelaMonitoria extends TelaBase {
     private Formulario montarAtendimento() {
         monitorDoAtendimento = new ComboBox<>();
         monitorDoAtendimento.getItems().setAll(getMateriaAberta().getMonitores());
-        monitorDoAtendimento.setPromptText("quem atende");
+        monitorDoAtendimento.setPromptText("Quem atende");
         Button recusar = new Button("Recusar");
         recusar.setOnAction(new AcaoRecusarPedido(this));
         Button aceitar = new Button("Aceitar pedido");
@@ -126,7 +126,7 @@ public class TelaMonitoria extends TelaBase {
         monitorDoPedido.getSelectionModel().selectFirst();
         duvida = new TextField();
         data = new TextField();
-        data.setPromptText("dd/mm/aaaa");
+        data.setPromptText("Data (dd/mm/aaaa)");
         horario = new TextField();
         horario.setPromptText("HH:mm");
         Button solicitar = new Button("Pedir monitoria");

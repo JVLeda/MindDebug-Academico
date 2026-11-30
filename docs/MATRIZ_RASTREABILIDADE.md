@@ -6,16 +6,18 @@ Os códigos são os das provas de BD e ES de cada ator (sufixo J = Administrador
 
 | Código | Regra ou requisito | Ator | Componentes | Evidência |
 | --- | --- | --- | --- | --- |
-| RF01H, RF1A, RN1A | Login com usuário e senha; conta desativada não entra | Todos | `TelaLogin`, `AutenticacaoController`, `Usuario.autenticar` | `ControllersPorAtorTest`, `ContasEEstruturaIntegracaoTest`, Roteiro 1 |
-| RN2A | Cada ator acessa só as funções do próprio papel | Todos | `Usuario.getItensDeMenu` e `getItensDaMateria` (polimorfismo), `ControllerBase`, `MatrizPermissoes` | `MenuEIndicadoresTest`, `PermissoesPorPerfilTest`, `ControllersPorAtorTest` |
-| RN3A | A nota individual fica oculta; só a média da turma aparece | Aluno, Professor | `TelaFeedback`, `TelaMinhasAulas`, `TelaDashboard`, `Materia.calcularMediaGeral` | `MenuEIndicadoresTest`, `SimuladoEPlanoReforcoSemBancoTest`, Roteiro 4 |
+| RF01H, RF1A, RN1A | Login com usuário e senha; conta desativada não entra | Todos | `TelaLogin`, `AutenticacaoController`, `Usuario.autenticar` | `ControllersPorAtorTest`, `ContasEEstruturaIntegracaoTest`, `UsuarioTest`, Roteiro 1 |
+| RN2A | Cada ator acessa só as funções do próprio papel | Todos | `Usuario.getItensDeMenu` e `getItensDaMateria` (polimorfismo), `ControllerBase`, `MatrizPermissoes`, `TelaSemPermissao` | `MenuEIndicadoresTest`, `PermissoesPorPerfilTest`, `PermissaoPadraoTest`, `ControllersPorAtorTest`, Roteiro 5 |
+| RN3A | A nota individual fica oculta; só a média da turma aparece | Aluno, Professor | `TelaFeedback`, `TelaMinhasAulas`, `TelaDashboard`, `Materia.calcularMediaGeral` | `MenuEIndicadoresTest`, `SimuladoEPlanoReforcoSemBancoTest`, Roteiro 8, 18 |
+| ES 2 (ambiente) | Configuração da conexão e diagnóstico de indisponibilidade sem expor senha | Todos | `Conexao`, `AcessoBanco.mensagemDeConexaoIndisponivel` | `ConexaoTest`, `DiagnosticoBancoTest` |
+| RF8A, RF02 (Y) | Hora e autoria na exibição das mensagens | Todos | `Mensagem`, `PainelChat` | `DataHoraTest` |
 
 ## Administrador do sistema
 
 | Código | Regra ou requisito | Componentes | Evidência |
 | --- | --- | --- | --- |
-| RF04J | Cursos, períodos letivos, disciplinas e professor responsável; curso com disciplinas não é excluído | `TelaCursos`, `TelaPeriodos`, `TelaGestaoDisciplinas`, `EstruturaAcademicaController`, `CursoDao`, `PeriodoDao`, `MateriaDao` | `ContasEEstruturaIntegracaoTest`, `AdministradorIntegracaoTest`, `EstruturaAcademicaDaoIntegracaoTest` |
-| RF05J | Contas, perfis, matriz de permissões (só restringe) e enturmação | `TelaUsuarios`, `TelaPermissoes`, `TelaEnturmacao`, `UsuarioController`, `PermissaoController`, `EnturmacaoController` | `AdministradorSemBancoTest`, `AdministradorIntegracaoTest`, `PermissoesEAuditoriaDaoIntegracaoTest` |
+| RF04J | Cursos, períodos letivos, disciplinas e professor responsável; curso com disciplinas não é excluído | `TelaCursos`, `TelaPeriodos`, `TelaGestaoDisciplinas`, `EstruturaAcademicaController`, `CursoDao`, `PeriodoDao`, `MateriaDao` | `ContasEEstruturaIntegracaoTest`, `AdministradorIntegracaoTest`, `EstruturaAcademicaDaoIntegracaoTest`, `EstruturaAcademicaTest` |
+| RF05J | Contas, perfis, matriz de permissões (só restringe) e enturmação | `TelaUsuarios`, `TelaPermissoes`, `TelaEnturmacao`, `UsuarioController`, `PermissaoController`, `EnturmacaoController` | `AdministradorSemBancoTest`, `AdministradorIntegracaoTest`, `PermissoesEAuditoriaDaoIntegracaoTest`, `PermissaoPadraoTest` |
 | RN01J | O administrador não cria nem apaga conteúdo pedagógico (aula, grupo, questão, simulado, avaliação) | `ControllerBase.exigirProfessorDaMateria`, `Usuario.podeApagarConteudoDe` | `AdministradorTest`, `ControllersPorAtorTest`, `ProfessorAlunoMonitorSemBancoTest`, `SimuladoEPlanoReforcoSemBancoTest` |
 | RN02J | Login e e-mail únicos; conta criada por outra pessoa troca a senha no primeiro acesso | `UsuarioController`, `TelaTrocaSenha`, tabela `usuarios` (`UNIQUE`) | `ContasEEstruturaIntegracaoTest`, `AdministradorIntegracaoTest`, `EsquemaBancoTest` |
 | ES 2 | Painel com indicadores e log de auditoria das ações de gestão | `TelaPainelAdministrador`, `PainelAdministradorController`, `LogAuditoriaDao` | `LogAuditoriaTest`, `AdministradorIntegracaoTest` |
@@ -39,7 +41,7 @@ Os códigos são os das provas de BD e ES de cada ator (sufixo J = Administrador
 | RF02 (Y) | Chats com alunos, monitores e professor | `TelaChat`, `TelaChatsPorAula`, `TelaGruposEConversas` | `PedagogicoDaoIntegracaoTest`, `ProfessorAlunoMonitorIntegracaoTest` |
 | RF03 (Y) | Candidatura a monitoria, respondida pelo professor | `TelaCandidatura`, `CandidaturaController`, `CandidaturaMonitoria` | `ProfessorAlunoMonitorSemBancoTest`, `ProfessorAlunoMonitorIntegracaoTest` |
 | RF04 (Y) | Receber e entregar atividades | `TelaMinhasAtividades`, `EntregaController` | `ProfessorAlunoMonitorSemBancoTest`, `ProfessorAlunoMonitorIntegracaoTest` |
-| ES 2 | Matrícula nas disciplinas e pedido de monitoria | `TelaEscolherDisciplina`, `MatriculaController`, `TelaMonitoria`, `SolicitacaoController` | `ControllersPorAtorTest`, `PersistenciaIntegracaoTest` |
+| ES 2 | Matrícula nas disciplinas e pedido de monitoria | `TelaEscolherDisciplina`, `TelaCadastroAluno`, `MatriculaController`, `UsuarioController`, `TelaMonitoria`, `SolicitacaoController` | `ControllersPorAtorTest`, `PersistenciaIntegracaoTest` |
 
 ## Monitor
 
@@ -49,6 +51,8 @@ Os códigos são os das provas de BD e ES de cada ator (sufixo J = Administrador
 | RF04H | Receber pedidos de ajuda e entrar no grupo para ajudar | `TelaMonitoria`, `SolicitacaoController`, `GrupoEstudoController.entrarNoGrupoComoMonitor` | `ProfessorAlunoMonitorSemBancoTest`, `ProfessorAlunoMonitorIntegracaoTest` |
 | RF05H | Ver os horários designados | `TelaMeusHorarios`, `TelaHorariosDosMonitores`, `HorarioMonitorController` | `HorarioMonitorTest`, `ProfessorAlunoMonitorSemBancoTest`, `ProfessorAlunoMonitorIntegracaoTest` |
 | RF06H (adaptado) | A prova pedia participar do quiz. Com o simulado ENADE, o monitor não responde simulado (só o aluno); ele acompanha os resultados da turma e os planos de reforço | `TelaResultadosSimulados`, `TelaPlanosReforco` | `SimuladoEPlanoReforcoSemBancoTest` |
+| RF07H a RF10H (adaptado) | Acesso à disciplina e aos grupos; uso de materiais e chats; quiz adaptado para acompanhar simulados e reforço | `TelaEscolherDisciplina`, `TelaMeusHorarios`, `TelaGruposEConversas`, `TelaMateriais`, `MaterialController`, `TelaChat`, `TelaChatsPorAula`, `TelaResultadosSimulados`, `TelaPlanosReforco` | `MenuEIndicadoresTest`, `ControllersPorAtorTest`, `ProfessorAlunoMonitorIntegracaoTest`, `SimuladoEPlanoReforcoSemBancoTest`, Roteiro 16 |
+| Briefing | Acompanhar o dashboard da turma e moderar chats e materiais | `TelaDashboard`, `TelaChat`, `TelaChatsPorAula`, `TelaGruposEConversas`, `ChatController`, `TelaMateriais`, `MaterialController` | `PermissoesPorPerfilTest`, `ControllersPorAtorTest`, `PedagogicoDaoIntegracaoTest` |
 
 ## Nova funcionalidade: plano de reforço com simulado ENADE
 

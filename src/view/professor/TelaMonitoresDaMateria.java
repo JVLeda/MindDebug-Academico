@@ -41,7 +41,7 @@ public class TelaMonitoresDaMateria extends TelaBase {
     protected Node montarConteudo() {
         monitoresDaMateria = new ListView<>();
         monitoresDaMateria.setPrefHeight(240);
-        Button remover = new Button("Tirar da disciplina");
+        Button remover = new Button("Retirar da disciplina");
         remover.setOnAction(new AcaoRemoverMonitorDaMateria(this));
         VBox lista = new VBox(10);
         lista.getChildren().addAll(monitoresDaMateria, remover);
@@ -110,7 +110,7 @@ public class TelaMonitoresDaMateria extends TelaBase {
             mostrarErro("Escolha um monitor na lista.");
             return;
         }
-        pedirConfirmacao("Tirar " + monitor.getNome() + " desta disciplina?", new AcaoConfirmarRemoverMonitor(this));
+        pedirConfirmacao("Retirar " + monitor.getNome() + " desta disciplina?", new AcaoConfirmarRemoverMonitor(this));
     }
 
     public void remover() {

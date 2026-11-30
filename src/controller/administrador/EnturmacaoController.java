@@ -64,10 +64,10 @@ public class EnturmacaoController extends ControllerBase {
 
     private void exigirDados(Materia materia, Usuario usuario) {
         if (materia == null) {
-            throw new DadoInvalidoException("Selecione uma disciplina.");
+            throw new DadoInvalidoException("Escolha uma disciplina.");
         }
         if (usuario == null) {
-            throw new DadoInvalidoException("Selecione um usuario.");
+            throw new DadoInvalidoException("Escolha um usuario.");
         }
     }
 }

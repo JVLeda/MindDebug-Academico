@@ -46,7 +46,7 @@ public class TelaAulas extends TelaBase {
         aulas.adicionarColuna("Titulo", "titulo");
         aulas.adicionarColuna("Data", "data");
         aulas.adicionarColuna("Media esperada", "mediaEsperada");
-        aulas.adicionarColuna("Status", "status");
+        aulas.adicionarColuna("Situacao", "status");
         aulas.setOnMouseClicked(new AcaoSelecionarAulaDosObjetos(this));
         Button editar = new Button("Editar selecionada");
         editar.setOnAction(new AcaoEditarAula(this));
@@ -170,12 +170,12 @@ public class TelaAulas extends TelaBase {
         modo.getStyleClass().add("texto-secundario");
         titulo = new TextField();
         data = new TextField();
-        data.setPromptText("dd/mm/aaaa");
+        data.setPromptText("Data (dd/mm/aaaa)");
         descricao = new TextArea();
         descricao.setPrefRowCount(4);
         descricao.setPrefColumnCount(24);
         descricao.setWrapText(true);
-        descricao.setPromptText("conteudo da aula");
+        descricao.setPromptText("Conteudo da aula");
         mediaEsperada = new TextField();
         mediaEsperada.setPromptText("0 a 10, por exemplo 7");
         Button limpar = new Button("Nova aula");

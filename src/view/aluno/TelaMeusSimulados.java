@@ -225,7 +225,7 @@ public class TelaMeusSimulados extends TelaBase {
         discursiva = new TextArea();
         discursiva.setPrefRowCount(6);
         discursiva.setWrapText(true);
-        Button gravar = new Button("Gravar resposta");
+        Button gravar = new Button("Salvar resposta");
         gravar.getStyleClass().add("botao-principal");
         gravar.setOnAction(new AcaoGravarRespostaDiscursiva(this));
         areaDiscursiva = new VBox(8);

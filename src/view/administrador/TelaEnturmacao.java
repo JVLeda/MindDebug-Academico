@@ -63,7 +63,7 @@ public class TelaEnturmacao extends TelaBase {
 
         enturmaveis = new ComboBox<>();
         enturmaveis.getItems().setAll(getSistema().getEnturmacao().listarEnturmaveis());
-        enturmaveis.setPromptText("aluno ou monitor");
+        enturmaveis.setPromptText("Aluno ou monitor");
         Button adicionar = new Button("Adicionar a turma");
         adicionar.getStyleClass().add("botao-principal");
         adicionar.setOnAction(new AcaoEnturmar(this));
