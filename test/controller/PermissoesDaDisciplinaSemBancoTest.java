@@ -45,6 +45,20 @@ public class PermissoesDaDisciplinaSemBancoTest {
         if (caso.equals("todos") || caso.equals("monitor")) {
             testarCadastroMonitor();
         }
+        if (caso.equals("todos") || caso.equals("material")) {
+            testarAdicaoMaterial();
+        }
+    }
+
+    private static void testarAdicaoMaterial() {
+        int antes = materia.getMateriais().size();
+        boolean recusou = false;
+        try {
+            new MaterialController(banco).adicionarMaterial(materia, externo, "Teste", "Link", "Referencia");
+        } catch (AcessoNegadoException esperado) {
+            recusou = true;
+        }
+        verificar(recusou && materia.getMateriais().size() == antes, "quem nao tem vinculo nao adiciona material");
     }
 
     private static void testarFeedback() {
