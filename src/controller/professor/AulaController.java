@@ -60,6 +60,9 @@ public class AulaController extends ControllerBase {
         if (objeto == null) {
             throw new DadoInvalidoException("Escolha um objeto de conhecimento da matriz.");
         }
+        if (!new BancoDeQuestoesController(banco).listarObjetos(materia, objeto.getComponente()).contains(objeto)) {
+            throw new RegraDeNegocioException("O objeto deve ser de Formacao Geral ou da area do curso.");
+        }
         if (aula.getObjetos().contains(objeto)) {
             throw new RegraDeNegocioException("A aula ja esta ligada a este objeto.");
         }

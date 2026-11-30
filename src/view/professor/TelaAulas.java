@@ -11,6 +11,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import model.Aula;
+import model.ComponenteEnade;
 import model.ObjetoConhecimento;
 import util.Validador;
 import view.Formulario;
@@ -210,7 +211,10 @@ public class TelaAulas extends TelaBase {
         objetosDaMatriz = new ComboBox<>();
         objetosDaMatriz.setPrefWidth(520);
         objetosDaMatriz.setPromptText("Objeto de conhecimento da matriz");
-        objetosDaMatriz.getItems().setAll(getSistema().getBancoDeQuestoes().listarTodosOsObjetos());
+        objetosDaMatriz.getItems().setAll(getSistema().getBancoDeQuestoes()
+                .listarObjetos(getMateriaAberta(), ComponenteEnade.FORMACAO_GERAL));
+        objetosDaMatriz.getItems().addAll(getSistema().getBancoDeQuestoes()
+                .listarObjetos(getMateriaAberta(), ComponenteEnade.ESPECIFICO));
         Button ligar = new Button("Ligar a aula");
         ligar.getStyleClass().add("botao-principal");
         ligar.setOnAction(new AcaoVincularObjetoAAula(this));

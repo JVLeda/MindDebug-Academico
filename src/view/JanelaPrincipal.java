@@ -1,6 +1,7 @@
 package view;
 
 import controller.SistemaMindDebug;
+import excecao.MindDebugException;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -124,8 +125,16 @@ public class JanelaPrincipal {
         itemAberto = item;
         atualizarCabecalhoEMenu();
         if (podeAbrir(item)) {
-            layout.setCenter(criarTela(item).montarTela());
+            try {
+                layout.setCenter(criarTela(item).montarTela());
+            } catch (MindDebugException erro) {
+                itemAberto = null;
+                atualizarCabecalhoEMenu();
+                layout.setCenter(new TelaSemPermissao(this).montarTela());
+            }
         } else {
+            itemAberto = null;
+            atualizarCabecalhoEMenu();
             layout.setCenter(new TelaSemPermissao(this).montarTela());
         }
     }

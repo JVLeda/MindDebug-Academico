@@ -65,8 +65,12 @@ public class PainelSimuladoDao extends AcessoBanco {
 
     public ArrayList<IndicadorDesempenho> coberturaDaMatriz(Materia materia) {
         return consultar("SELECT o.componente, o.numero, o.descricao, COUNT(i.id) AS respostas, 0 AS acertos "
-                + "FROM objetos_conhecimento o LEFT JOIN itens_avaliacao i ON i.objeto_id = o.id AND i.materia_id = ? "
-                + "AND i.aprovado = TRUE GROUP BY o.id, o.componente, o.numero, o.descricao ORDER BY o.id",
+                + "FROM materias m JOIN periodos p ON p.id = m.periodo_id JOIN cursos c ON c.id = p.curso_id "
+                + "JOIN fontes_normativas f ON f.area IS NULL OR f.area = c.area "
+                + "JOIN objetos_conhecimento o ON o.fonte_id = f.id "
+                + "LEFT JOIN itens_avaliacao i ON i.objeto_id = o.id AND i.materia_id = m.id AND i.aprovado = TRUE "
+                + "WHERE m.id = ? AND ((f.area IS NULL AND o.componente = 'Formacao Geral') OR f.area = c.area) "
+                + "GROUP BY o.id, o.componente, o.numero, o.descricao ORDER BY o.id",
                 materia.getId(), true);
     }
 
