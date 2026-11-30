@@ -1,38 +1,53 @@
 # MindDebug
 
-## Fluxo demonstravel
+Sistema desktop de acompanhamento acadêmico. O aluno avalia de 0 a 10 o quanto entendeu de cada aula; o professor vê a média da turma por aula e, quando ela fica abaixo da média esperada, monta um plano de reforço com grupo de estudo, monitor, atividades e simulado no formato ENADE. Depois da reavaliação, o dashboard mostra o antes e o depois.
 
-O MindDebug apoia intervenções pedagógicas a partir do feedback da turma:
+Projeto das disciplinas de Banco de Dados e Engenharia de Software (Unifesspa, Engenharia da Computação, 2026), com quatro atores: Administrador do sistema, Professor, Aluno e Monitor.
 
-1. Cada aluno registra, de 0 a 10, o nível de compreensão de uma aula.
-2. O dashboard do professor mostra participação, média da turma e status da aula.
-3. Quando a média é inferior a 7, o sistema recomenda planejar uma ação de reforço, como quiz, grupo de estudo, monitoria, material complementar ou revisão da aula.
-4. O professor pode criar o quiz no menu `Matéria > Quiz` e vinculá-lo à aula com maior dificuldade.
-5. Os alunos respondem ao quiz e o dashboard apresenta o número de tentativas e a média de acertos da turma.
+Tecnologias: Java, JavaFX 24.0.2 com CSS, MySQL 8 por JDBC, arquitetura MVC com DAO.
 
-Esse ciclo permite comparar o diagnóstico inicial de compreensão com o desempenho após a atividade de reforço. A reutilização do mesmo quiz entre turmas de períodos futuros permanece como evolução planejada.
+## Como executar
 
-## Roteiro para apresentação
+Requisitos: JDK 22 ou mais novo, IntelliJ e Docker Desktop.
 
-1. Entre como professor e abra a disciplina.
-2. Mostre o dashboard e escolha uma aula marcada como `Crítico` ou `Regular`.
-3. Explique a coluna `Ação pedagógica`, que sinaliza a necessidade de reforço sem limitar a decisão do professor.
-4. Use o quiz como um exemplo de intervenção no menu `Matéria > Quiz` e adicione perguntas sobre o objetivo da aula.
-5. Entre como aluno, responda o quiz e volte ao perfil do professor.
-6. Atualize o dashboard para mostrar as tentativas e a média de acertos do quiz.
+1. Na pasta do projeto, inicie o banco de dados:
+   ```
+   docker compose up -d
+   ```
+2. Abra a pasta do projeto no IntelliJ. As bibliotecas (JavaFX e conector MySQL) já estão em `src/lib` e configuradas. Se o IntelliJ pedir, escolha um JDK 22 ou mais novo.
+3. Escolha a configuração **MindDebug** no topo e execute.
 
-## Executar a versao atual
+Na primeira execução, o sistema cria as tabelas e uma base de demonstração. Logins (senha `1234`):
 
-Antes da demonstracao, compile a aplicacao a partir de `src`. Nao use apenas o conteudo ja existente em `out/production`, pois esse diretorio pode conter uma compilacao anterior.
+| Login | Perfil |
+|---|---|
+| `admin` | Administrador do sistema |
+| `prof` | Professor |
+| `monitor` | Monitor |
+| `2026001` | Aluno |
 
-No PowerShell, na raiz do projeto:
+Ao abrir, o console mostra avisos (`WARNING`) do JavaFX. Eles são esperados e não afetam o sistema.
 
-```powershell
-$classes = "tmp\\minddebug-demo"
-New-Item -ItemType Directory -Force -Path $classes | Out-Null
-$fontes = Get-ChildItem src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -cp "src\\lib\\mysql-connector-j-9.3.0.jar" -d $classes $fontes
-java -cp "$classes;src\\lib\\mysql-connector-j-9.3.0.jar" app.Main
-```
+Sem Docker, também é possível usar um MySQL já instalado em `localhost:3306`: execute `src/MindDebugBD.sql` no MySQL Workbench (ele cria o banco `minddebug`) e crie o usuário `minddebug`, com senha `minddebug` e acesso a esse banco.
 
-Assim, a demonstracao usa a gestao de quiz atualizada e o estado de disponibilidade do quiz para o aluno.
+## Organização do código
+
+| Pacote | Conteúdo |
+|---|---|
+| `app` | `Main` e a classe que abre a janela JavaFX |
+| `model` | Entidades do domínio (`Usuario` e subclasses, `Curso`, `Materia`, `Aula`, `Feedback`, simulados, planos de reforço) |
+| `controller` | Regras de negócio e permissões, separadas por ator |
+| `dao` | Acesso ao MySQL, uma classe por entidade |
+| `view` | Telas JavaFX, separadas por ator, e o estilo `minddebug.css` |
+| `excecao` | Exceções do domínio |
+| `util` | Conexão com o banco e validações |
+
+Os testes ficam em `test`. Cada classe tem um método `main` e termina com erro quando uma verificação falha; os testes `...IntegracaoTest` usam o MySQL.
+
+## Documentação
+
+- `docs/AMBIENTE_LOCAL.md`: banco de dados, compilação pela linha de comando e testes
+- `docs/RESPONSABILIDADES_POR_ATOR.md`: o que cada ator faz e em quais classes
+- `docs/ROTEIRO_VALIDACAO_SISTEMA.md`: roteiro de demonstração passo a passo
+- `docs/CASOS_DE_TESTE.md`: casos de teste
+- `docs/MATRIZ_RASTREABILIDADE.md`: requisitos, classes, telas e testes

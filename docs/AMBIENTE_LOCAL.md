@@ -35,22 +35,26 @@ Datas são digitadas no formato `dd/mm/aaaa` e horas no formato `HH:mm`. No banc
 
 ## Aplicação e testes
 
-A interface é feita em JavaFX 24.0.2, montada em código Java, com o estilo em `src/view/minddebug.css`. O JavaFX não vem com o JDK: baixe o SDK 24.0.2 para Windows em https://gluonhq.com/products/javafx/ e descompacte numa pasta sua (por exemplo `C:\javafx-sdk-24.0.2`). O JavaFX 24 precisa do JDK 22 ou mais novo.
+A interface é feita em JavaFX 24.0.2, montada em código Java, com o estilo em `src/view/minddebug.css`. As bibliotecas do JavaFX para Windows já estão em `src/lib` (`javafx-base`, `javafx-graphics` e `javafx-controls`, versão 24.0.2), junto com o conector do MySQL. Não é preciso baixar o SDK nem configurar VM options. É preciso o JDK 22 ou mais novo.
+
+A classe `app.Main` só tem o método `main` e chama `app.AplicacaoMindDebug`, que estende `Application`. Essa separação é o que permite abrir o JavaFX direto das bibliotecas de `src/lib`: quando a classe com `main` estende `Application`, o Java exige o JavaFX configurado como módulo.
 
 No IntelliJ:
 
-1. Adicionar `src/lib/mysql-connector-j-9.3.0.jar` como biblioteca do módulo.
-2. Adicionar a pasta `lib` do JavaFX SDK como biblioteca (File > Project Structure > Libraries > + > Java).
-3. Na configuração de execução de `app.Main`, em VM options: `--module-path "C:\javafx-sdk-24.0.2\lib" --add-modules javafx.controls` (com a pasta onde o SDK foi descompactado).
-4. Executar `app.Main` para abrir o sistema. O IntelliJ copia o `minddebug.css` junto com as classes.
-5. Executar cada classe de teste da pasta `test` (cada uma tem um método `main`). Os testes não precisam do MySQL ativo, exceto os de integração.
+1. Abrir a pasta do projeto. As bibliotecas de `src/lib` e a configuração de execução **MindDebug** já vêm prontas.
+2. Se o IntelliJ pedir, escolher um JDK 22 ou mais novo em *File > Project Structure > Project > SDK*.
+3. Escolher **MindDebug** no topo e executar. O IntelliJ copia o `minddebug.css` junto com as classes.
+4. Executar cada classe de teste da pasta `test` (cada uma tem um método `main`). Os testes não precisam do MySQL ativo, exceto os de integração.
 
-Pela linha de comando (Git Bash), com `JAVAFX` apontando para a pasta `lib` do SDK:
+Ao abrir, o Java mostra avisos (`WARNING: Unsupported JavaFX configuration` e outros sobre acesso nativo). Eles aparecem porque o JavaFX está no classpath e não atrapalham o funcionamento.
+
+Pela linha de comando (Git Bash):
 
 ```
-javac -encoding UTF-8 --module-path "$JAVAFX" --add-modules javafx.controls -cp src/lib/mysql-connector-j-9.3.0.jar -d out $(find src test -name "*.java")
+CP="src/lib/mysql-connector-j-9.3.0.jar;src/lib/javafx-base-24.0.2-win.jar;src/lib/javafx-graphics-24.0.2-win.jar;src/lib/javafx-controls-24.0.2-win.jar"
+javac -encoding UTF-8 -cp "$CP" -d out $(find src test -name "*.java")
 cp src/view/minddebug.css out/view/
-java --module-path "$JAVAFX" --add-modules javafx.controls -cp "out;src/lib/mysql-connector-j-9.3.0.jar" app.Main
+java -cp "out;$CP" app.Main
 ```
 
 O `cp` é necessário porque o `javac` só gera os `.class`; sem o `.css` a janela abre sem o tema.
