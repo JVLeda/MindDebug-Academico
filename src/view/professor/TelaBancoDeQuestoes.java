@@ -64,8 +64,8 @@ public class TelaBancoDeQuestoes extends TelaBase {
 
     public void atualizarMatriz() {
         ComponenteEnade escolhido = componente.getValue();
-        competencia.getItems().setAll(getSistema().getBancoDeQuestoes().listarCompetencias(escolhido));
-        objeto.getItems().setAll(getSistema().getBancoDeQuestoes().listarObjetos(escolhido));
+        competencia.getItems().setAll(getSistema().getBancoDeQuestoes().listarCompetencias(getMateriaAberta(), escolhido));
+        objeto.getItems().setAll(getSistema().getBancoDeQuestoes().listarObjetos(getMateriaAberta(), escolhido));
     }
 
     // Questao discursiva nao tem alternativas.

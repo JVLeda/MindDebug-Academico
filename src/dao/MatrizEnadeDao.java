@@ -21,13 +21,14 @@ public class MatrizEnadeDao extends AcessoBanco {
         HashMap<Integer, FonteNormativa> fontes = new HashMap<>();
 
         PreparedStatement consulta = conexao.prepareStatement(
-                "SELECT id, titulo, url, situacao, observacao, data_verificacao FROM fontes_normativas ORDER BY id");
+                "SELECT id, area, titulo, url, situacao, observacao, data_verificacao FROM fontes_normativas ORDER BY id");
         ResultSet resultado = consulta.executeQuery();
         while (resultado.next()) {
             FonteNormativa fonte = new FonteNormativa(resultado.getString("titulo"), resultado.getString("url"),
                     resultado.getString("situacao"), textoOuVazio(resultado.getString("observacao")),
                     resultado.getDate("data_verificacao"));
             fonte.setId(resultado.getInt("id"));
+            fonte.setArea(resultado.getString("area"));
             fontes.put(fonte.getId(), fonte);
             matriz.adicionarFonte(fonte);
         }

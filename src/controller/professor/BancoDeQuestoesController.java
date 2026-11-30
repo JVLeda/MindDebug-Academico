@@ -39,11 +39,56 @@ public class BancoDeQuestoesController extends ControllerBase {
         return banco.getMatrizEnade().getObjetos();
     }
 
+    public ArrayList<CompetenciaEnade> listarCompetencias(Materia materia, ComponenteEnade componente) {
+        ArrayList<CompetenciaEnade> lista = new ArrayList<>();
+        for (CompetenciaEnade competencia : listarCompetencias(componente)) {
+            if (competencia.getFonte().permiteArea(areaDaMateria(materia), competencia.getComponente())) {
+                lista.add(competencia);
+            }
+        }
+        return lista;
+    }
+
+    public ArrayList<ObjetoConhecimento> listarObjetos(Materia materia, ComponenteEnade componente) {
+        ArrayList<ObjetoConhecimento> lista = new ArrayList<>();
+        for (ObjetoConhecimento objeto : listarObjetos(componente)) {
+            if (objeto.getFonte().permiteArea(areaDaMateria(materia), objeto.getComponente())) {
+                lista.add(objeto);
+            }
+        }
+        return lista;
+    }
+
+    public void exigirArea(Materia materia, CompetenciaEnade competencia, ObjetoConhecimento objeto) {
+        String area = areaDaMateria(materia);
+        if (!competencia.getFonte().permiteArea(area, competencia.getComponente()) || !objeto.getFonte().permiteArea(area, objeto.getComponente())) {
+            throw new RegraDeNegocioException("A competencia e o objeto devem ser de Formacao Geral ou da area do curso.");
+        }
+    }
+
+    public boolean itemDaArea(Materia materia, ItemAvaliacao item) {
+        String area = areaDaMateria(materia);
+        return item.getCompetencia().getFonte().permiteArea(area, item.getCompetencia().getComponente())
+                && item.getObjeto().getFonte().permiteArea(area, item.getObjeto().getComponente());
+    }
+
+    private String areaDaMateria(Materia materia) {
+        for (model.Curso curso : banco.getCursos()) {
+            for (model.Periodo periodo : curso.getPeriodos()) {
+                if (periodo.getMaterias().contains(materia)) {
+                    return curso.getArea();
+                }
+            }
+        }
+        return "";
+    }
+
     public QuestaoObjetiva cadastrarObjetiva(Usuario usuarioLogado, Materia materia, CompetenciaEnade competencia,
             ObjetoConhecimento objeto, Dificuldade dificuldade, String textoBase, String enunciado, String fonte,
             String[] alternativas, String[] justificativas, int indiceCorreta) {
         exigirProfessorDaMateria(usuarioLogado, materia, "cadastrar questao");
         validarClassificacao(competencia, objeto, dificuldade);
+        exigirArea(materia, competencia, objeto);
         if (alternativas == null || justificativas == null || alternativas.length != QuestaoObjetiva.ALTERNATIVAS
                 || justificativas.length != QuestaoObjetiva.ALTERNATIVAS) {
             throw new DadoInvalidoException("Preencha as cinco alternativas e as justificativas.");
@@ -67,6 +112,7 @@ public class BancoDeQuestoesController extends ControllerBase {
             ObjetoConhecimento objeto, Dificuldade dificuldade, String textoBase, String enunciado, String fonte) {
         exigirProfessorDaMateria(usuarioLogado, materia, "cadastrar questao");
         validarClassificacao(competencia, objeto, dificuldade);
+        exigirArea(materia, competencia, objeto);
         QuestaoDiscursiva questao = new QuestaoDiscursiva(usuarioLogado, competencia, objeto, dificuldade,
                 validador.textoOpcional(textoBase), validador.texto(enunciado, "Enunciado"), validador.textoOpcional(fonte));
         itemDao.inserir(materia, questao);

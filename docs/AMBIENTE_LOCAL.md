@@ -58,3 +58,18 @@ java -cp "out;$CP" app.Main
 ```
 
 O `cp` é necessário porque o `javac` só gera os `.class`; sem o `.css` a janela abre sem o tema.
+
+## Carga complementar da Unifesspa
+
+Depois da base original, na primeira abertura sem usuarios, `DadosIniciais.gravarSeVazio` chama `dao.DadosDemonstracaoDao`. Ela le `src/dados/demonstracao_ec.sql` e depois `src/dados/demonstracao_bio.sql` com Scanner e File e executa os comandos de cada arquivo numa transacao. Arquivo ausente e permitido; um erro desfaz o arquivo inteiro e informa o comando. A base original ja foi gravada: depois de corrigir o arquivo, recrie o banco para repetir a carga. O sistema recarrega os dados para a demonstracao aparecer na mesma abertura.
+
+O formato e os exemplos completos estao em [DADOS_DEMONSTRACAO.md](DADOS_DEMONSTRACAO.md). Os textos completos de aula ficam em `docs/aulas/`, referenciados pelos materiais. Edite a carga antes de iniciar um banco vazio. A configuracao MindDebug fixa o diretorio de trabalho na raiz do projeto; use a mesma raiz ao executar no terminal.
+
+O esquema e a versao 4: fontes normativas agora possuem area; NULL vale para Formacao Geral. Para recriar, na raiz do projeto que controla o Docker:
+
+```
+docker compose down -v
+docker compose up -d
+```
+
+Aguarde o MySQL ficar saudavel e abra o MindDebug uma vez. Isso apaga TODOS os dados anteriores, cria o esquema atual e carrega ambas as demonstracoes. Rode todos os testes; `dao.DadosDemonstracaoIntegracaoTest` valida a integridade da carga e a existencia dos arquivos de aula.

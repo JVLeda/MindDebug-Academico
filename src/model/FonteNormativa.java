@@ -4,6 +4,7 @@ import java.util.Date;
 
 public class FonteNormativa extends Entidade {
     private String titulo;
+    private String area;
     private String url;
     private String situacao;
     private String observacao;
@@ -15,6 +16,21 @@ public class FonteNormativa extends Entidade {
         this.situacao = situacao;
         this.observacao = observacao;
         this.dataVerificacao = dataVerificacao;
+    }
+
+    public String getArea() {
+        return area;
+    }
+
+    public void setArea(String area) {
+        this.area = area;
+    }
+
+    public boolean permiteArea(String areaCurso, ComponenteEnade componente) {
+        if (area == null) {
+            return componente == ComponenteEnade.FORMACAO_GERAL;
+        }
+        return area.equals(areaCurso);
     }
 
     public String getTitulo() {

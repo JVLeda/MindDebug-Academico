@@ -80,6 +80,7 @@ public class SimuladoEPlanoReforcoSemBancoTest {
 
     private static void montarMatriz() {
         FonteNormativa fonte = new FonteNormativa("Portaria de teste", "", "Vigente", "", new Date());
+        fonte.setArea(banco.getCursos().get(0).getArea());
         competenciaGeral = new CompetenciaEnade(2026, ComponenteEnade.FORMACAO_GERAL, "FG1", "Ler e interpretar", fonte);
         competenciaEspecifica = new CompetenciaEnade(2026, ComponenteEnade.ESPECIFICO, "CE1", "Projetar sistemas", fonte);
         temaGeral = new ObjetoConhecimento(2026, ComponenteEnade.FORMACAO_GERAL, 1, "Etica", fonte);

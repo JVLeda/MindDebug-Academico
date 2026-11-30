@@ -24,6 +24,7 @@ public class DadosIniciaisTest {
         verificar(banco.getCursos().size() == 1, "um curso");
 
         Curso curso = banco.getCursos().get(0);
+        verificar("Engenharia de Computacao".equals(curso.getArea()), "area especifica do Enade de EC");
         verificar("EC".equals(curso.getSigla()), "curso de Engenharia da Computacao");
         verificar(curso.getPeriodos().size() == 10, "dez periodos");
         for (int i = 0; i < curso.getPeriodos().size(); i++) {

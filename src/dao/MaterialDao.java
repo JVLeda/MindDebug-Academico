@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class MaterialDao extends AcessoBanco {
-    private static final String CONSULTA = "SELECT id, materia_id, titulo, tipo, referencia, autor_id FROM materiais ";
+    private static final String CONSULTA = "SELECT id, materia_id, titulo, tipo, referencia, autor_id, aula_id FROM materiais ";
 
     public ArrayList<Material> listarDaMateria(Materia materia) {
         HashMap<Integer, Usuario> usuarios = new UsuarioDao().usuariosPorId();
@@ -24,7 +24,7 @@ public class MaterialDao extends AcessoBanco {
             ResultSet resultado = consulta.executeQuery();
             ArrayList<Material> materiais = new ArrayList<>();
             while (resultado.next()) {
-                materiais.add(criarMaterial(resultado, usuarios.get(resultado.getInt("autor_id"))));
+                materiais.add(criarMaterial(resultado, usuarios.get(resultado.getInt("autor_id")), materia));
             }
             resultado.close();
             consulta.close();
@@ -44,7 +44,7 @@ public class MaterialDao extends AcessoBanco {
             Materia materia = materias.get(resultado.getInt("materia_id"));
             Usuario autor = usuarios.get(resultado.getInt("autor_id"));
             if (materia != null && autor != null) {
-                materia.adicionarMaterial(criarMaterial(resultado, autor));
+                materia.adicionarMaterial(criarMaterial(resultado, autor, materia));
             }
         }
         resultado.close();
@@ -57,7 +57,7 @@ public class MaterialDao extends AcessoBanco {
         try {
             conexao.setAutoCommit(false);
             PreparedStatement comando = conexao.prepareStatement(
-                    "INSERT INTO materiais (materia_id, titulo, tipo, referencia, autor_id) VALUES (?, ?, ?, ?, ?)");
+                    "INSERT INTO materiais (materia_id, titulo, tipo, referencia, autor_id, aula_id) VALUES (?, ?, ?, ?, ?, ?)");
             comando.setInt(1, materia.getId());
             preencherMaterial(comando, 2, material);
             comando.executeUpdate();
@@ -77,7 +77,7 @@ public class MaterialDao extends AcessoBanco {
 
     void inserirComId(Connection conexao, Materia materia, Material material) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
-                "INSERT INTO materiais (id, materia_id, titulo, tipo, referencia, autor_id) VALUES (?, ?, ?, ?, ?, ?)");
+                "INSERT INTO materiais (id, materia_id, titulo, tipo, referencia, autor_id, aula_id) VALUES (?, ?, ?, ?, ?, ?, ?)");
         comando.setInt(1, material.getId());
         comando.setInt(2, materia.getId());
         preencherMaterial(comando, 3, material);
@@ -99,7 +99,7 @@ public class MaterialDao extends AcessoBanco {
         }
     }
 
-    private Material criarMaterial(ResultSet resultado, Usuario autor) throws SQLException {
+    private Material criarMaterial(ResultSet resultado, Usuario autor, Materia materia) throws SQLException {
         Material material = new Material(
                 resultado.getString("titulo"),
                 resultado.getString("tipo"),
@@ -107,6 +107,11 @@ public class MaterialDao extends AcessoBanco {
                 autor
         );
         material.setId(resultado.getInt("id"));
+        for (model.Aula aula : materia.getAulas()) {
+            if (aula.getId() == resultado.getInt("aula_id")) {
+                material.setAula(aula);
+            }
+        }
         return material;
     }
 
@@ -115,5 +120,6 @@ public class MaterialDao extends AcessoBanco {
         comando.setString(inicio + 1, material.getTipo());
         comando.setString(inicio + 2, material.getReferencia());
         comando.setInt(inicio + 3, material.getAutor().getId());
+        definirIdOuNulo(comando, inicio + 4, material.getAula());
     }
 }

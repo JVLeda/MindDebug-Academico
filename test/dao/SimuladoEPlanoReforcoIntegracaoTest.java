@@ -47,7 +47,7 @@ public class SimuladoEPlanoReforcoIntegracaoTest {
             Usuario monitor = banco.buscarUsuarioPorLogin("TESTE16_monitor");
             Usuario aluno = banco.buscarUsuarioPorLogin("TESTE16_aluno");
 
-            Curso curso = sistema.getEstrutura().criarCurso(admin, "Curso de Aceite 5", SIGLA, "Teste", 3000, "Coordenacao");
+            Curso curso = sistema.getEstrutura().criarCurso(admin, "Curso de Aceite 5", SIGLA, "Engenharia de Computacao", 3000, "Coordenacao");
             Periodo periodo = sistema.getEstrutura().criarPeriodo(admin, curso, 1, "Periodo de teste");
             Materia materia = sistema.getEstrutura().criarMateria(admin, periodo, "Disciplina da fase 5",
                     professorDeTeste(sistema));

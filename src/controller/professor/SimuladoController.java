@@ -47,7 +47,8 @@ public class SimuladoController extends ControllerBase {
     public ArrayList<ItemAvaliacao> listarQuestoesDisponiveis(Materia materia, Simulado simulado) {
         ArrayList<ItemAvaliacao> lista = new ArrayList<>();
         for (ItemAvaliacao item : materia.getItens()) {
-            if (item.isAprovado() && !simulado.getItens().contains(item)) {
+            if (item.isAprovado() && !simulado.getItens().contains(item)
+                    && new BancoDeQuestoesController(banco).itemDaArea(materia, item)) {
                 lista.add(item);
             }
         }
@@ -59,6 +60,7 @@ public class SimuladoController extends ControllerBase {
         if (item == null || !materia.getItens().contains(item)) {
             throw new DadoInvalidoException("Escolha uma questao do banco da disciplina.");
         }
+        new BancoDeQuestoesController(banco).exigirArea(materia, item.getCompetencia(), item.getObjeto());
         simulado.adicionarItem(item);
         try {
             simuladoDao.adicionarQuestao(simulado, item);
@@ -82,6 +84,9 @@ public class SimuladoController extends ControllerBase {
 
     public void publicar(Usuario usuarioLogado, Materia materia, Simulado simulado) {
         exigirSimuladoDaMateria(usuarioLogado, materia, simulado, "publicar simulado");
+        for (ItemAvaliacao item : simulado.getItens()) {
+            new BancoDeQuestoesController(banco).exigirArea(materia, item.getCompetencia(), item.getObjeto());
+        }
         simulado.publicar();
         try {
             simuladoDao.atualizarSituacao(simulado, SituacaoSimulado.PUBLICADO);

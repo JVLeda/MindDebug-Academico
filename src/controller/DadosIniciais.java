@@ -67,6 +67,13 @@ public class DadosIniciais {
         montar(banco);
         new BancoDao().gravarDadosIniciais(banco);
         gravarSimuladoDeDemonstracao(banco);
+        new dao.DadosDemonstracaoDao().carregar();
+        BancoDados carregado = new BancoDao().carregar();
+        banco.getCursos().clear();
+        banco.getCursos().addAll(carregado.getCursos());
+        banco.getUsuarios().clear();
+        banco.getUsuarios().addAll(carregado.getUsuarios());
+        banco.setMatrizEnade(carregado.getMatrizEnade());
         return true;
     }
 
@@ -79,7 +86,7 @@ public class DadosIniciais {
         banco.adicionarUsuario(professor);
         banco.adicionarUsuario(monitor);
 
-        Curso curso = new Curso("Engenharia da Computacao", "EC", "Ciencias Exatas", 3600, "Coordenador 1");
+        Curso curso = new Curso("Engenharia da Computacao", "EC", "Engenharia de Computacao", 3600, "Coordenador 1");
         banco.adicionarCurso(curso);
 
         ArrayList<Estudante> alunos = new ArrayList<>();

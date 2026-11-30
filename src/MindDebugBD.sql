@@ -158,8 +158,10 @@ CREATE TABLE materiais (
     tipo VARCHAR(30) NOT NULL,
     referencia VARCHAR(300) NOT NULL,
     autor_id INT NOT NULL,
+    aula_id INT,
     FOREIGN KEY (materia_id) REFERENCES materias(id),
-    FOREIGN KEY (autor_id) REFERENCES usuarios(id)
+    FOREIGN KEY (autor_id) REFERENCES usuarios(id),
+    FOREIGN KEY (aula_id) REFERENCES aulas(id)
 );
 
 CREATE TABLE grupos_estudo (
@@ -276,7 +278,8 @@ CREATE TABLE log_auditoria (
 );
 
 CREATE TABLE fontes_normativas (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    area VARCHAR(100),
     titulo VARCHAR(150) NOT NULL,
     url VARCHAR(300) NOT NULL,
     situacao VARCHAR(12) NOT NULL,
@@ -286,25 +289,25 @@ CREATE TABLE fontes_normativas (
 );
 
 CREATE TABLE competencias_enade (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     edicao INT NOT NULL,
     componente VARCHAR(25) NOT NULL,
     codigo VARCHAR(10) NOT NULL,
     descricao VARCHAR(300) NOT NULL,
     fonte_id INT NOT NULL,
-    UNIQUE (edicao, codigo),
+    UNIQUE (fonte_id, edicao, codigo),
     CHECK (componente = 'Formacao Geral' OR componente = 'Componente Especifico'),
     FOREIGN KEY (fonte_id) REFERENCES fontes_normativas(id)
 );
 
 CREATE TABLE objetos_conhecimento (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     edicao INT NOT NULL,
     componente VARCHAR(25) NOT NULL,
     numero INT NOT NULL,
     descricao VARCHAR(200) NOT NULL,
     fonte_id INT NOT NULL,
-    UNIQUE (edicao, componente, numero),
+    UNIQUE (fonte_id, edicao, componente, numero),
     CHECK (componente = 'Formacao Geral' OR componente = 'Componente Especifico'),
     FOREIGN KEY (fonte_id) REFERENCES fontes_normativas(id)
 );
@@ -475,9 +478,9 @@ INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (3, 5);
 INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (4, 6);
 INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (4, 7);
 INSERT INTO perfis_permissoes (perfil_id, permissao_id) VALUES (4, 8);
-INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao) VALUES (1, 'Portaria MEC n. 276/2026 (areas do Enade 2026)', 'https://mecnormas.mec.gov.br/pesquisa/detalhar/9174', 'Vigente', 'Conferida em 18/11/2026: Engenharia de Computacao e a area 31 dos bacharelados.', '2026-11-18');
-INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao) VALUES (2, 'Portaria Inep n. 154/2026 (Formacao Geral)', 'https://www.in.gov.br/en/web/dou/-/portaria-n-154-de-14-de-abril-de-2026-699921720', 'Rascunho', 'Existencia conferida em 18/11/2026 na pagina de legislacao do Inep; o conteudo nao foi conferido no Diario Oficial.', '2026-11-18');
-INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao) VALUES (3, 'Portaria Inep n. 161/2026 (Engenharia de Computacao)', 'https://www.in.gov.br/web/dou/-/portaria-n-161-de-14-de-abril-de-2026-699947779', 'Rascunho', 'Existencia conferida em 18/11/2026 na pagina de legislacao do Inep; o conteudo nao foi conferido no Diario Oficial.', '2026-11-18');
+INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao, area) VALUES (1, 'Portaria MEC n. 276/2026 (areas do Enade 2026)', 'https://mecnormas.mec.gov.br/pesquisa/detalhar/9174', 'Vigente', 'Conferida em 18/11/2026: Engenharia de Computacao e a area 31 dos bacharelados.', '2026-11-18', NULL);
+INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao, area) VALUES (2, 'Portaria Inep n. 154/2026 (Formacao Geral)', 'https://www.in.gov.br/en/web/dou/-/portaria-n-154-de-14-de-abril-de-2026-699921720', 'Rascunho', 'Existencia conferida em 18/11/2026 na pagina de legislacao do Inep; o conteudo nao foi conferido no Diario Oficial.', '2026-11-18', NULL);
+INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao, area) VALUES (3, 'Portaria Inep n. 161/2026 (Engenharia de Computacao)', 'https://www.in.gov.br/web/dou/-/portaria-n-161-de-14-de-abril-de-2026-699947779', 'Rascunho', 'Existencia conferida em 18/11/2026 na pagina de legislacao do Inep; o conteudo nao foi conferido no Diario Oficial.', '2026-11-18', 'Engenharia de Computacao');
 INSERT INTO competencias_enade (id, edicao, componente, codigo, descricao, fonte_id) VALUES (1, 2026, 'Formacao Geral', 'FG1', 'Interpretar, produzir e compartilhar conteudos de maneira etica e efetiva', 2);
 INSERT INTO competencias_enade (id, edicao, componente, codigo, descricao, fonte_id) VALUES (2, 2026, 'Formacao Geral', 'FG2', 'Compreender perspectivas diferentes', 2);
 INSERT INTO competencias_enade (id, edicao, componente, codigo, descricao, fonte_id) VALUES (3, 2026, 'Formacao Geral', 'FG3', 'Analisar cenarios complexos', 2);
@@ -518,4 +521,4 @@ INSERT INTO objetos_conhecimento (id, edicao, componente, numero, descricao, fon
 INSERT INTO objetos_conhecimento (id, edicao, componente, numero, descricao, fonte_id) VALUES (30, 2026, 'Componente Especifico', 18, 'Redes de comunicacao e redes de computadores', 3);
 INSERT INTO objetos_conhecimento (id, edicao, componente, numero, descricao, fonte_id) VALUES (31, 2026, 'Componente Especifico', 19, 'Seguranca de sistemas computacionais', 3);
 INSERT INTO objetos_conhecimento (id, edicao, componente, numero, descricao, fonte_id) VALUES (32, 2026, 'Componente Especifico', 20, 'Sistemas distribuidos e processamento paralelo', 3);
-INSERT INTO versao_esquema (versao) VALUES (3);
+INSERT INTO versao_esquema (versao) VALUES (4);
