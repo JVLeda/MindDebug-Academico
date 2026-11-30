@@ -68,6 +68,9 @@ Os códigos são os das provas de BD e ES de cada ator (sufixo J = Administrador
 | NF08 | Aula ligada aos objetos de conhecimento que trabalha | Professor | `TelaAulas`, `AulaController.vincularObjeto`, tabela `aulas_objetos` | `SimuladoEPlanoReforcoSemBancoTest`, `SimuladoEPlanoReforcoIntegracaoTest` |
 | NF09 | Plano de reforço: objeto abaixo de 60% no diagnóstico, plano com aula e grupo, reavaliação com outro simulado e antes x depois | Professor, Monitor | `TelaPlanosReforco`, `PlanoReforcoController`, `PlanoReforco`, `PlanoReforcoDao`, `TelaDashboard` | `SimuladoEPlanoReforcoSemBancoTest`, `SimuladoEPlanoReforcoIntegracaoTest` |
 | NF10 | Indicadores agregados para o administrador, sem resultado individual | Administrador | `TelaPainelAdministrador`, `PainelAdministradorController` | `SimuladoEPlanoReforcoSemBancoTest` |
+| RN06 | Só quem tem vínculo com a disciplina avalia a aula, conversa nos chats e modera conteúdo | Aluno, Monitor, Professor | `ControllerBase.participaDaMateria`, `ControllerBase.atuaNaMateria`, `FeedbackController`, `ChatController`, `MaterialController` | `PermissoesDaDisciplinaSemBancoTest`, CT-23 |
+| RN2A | Acesso recusado pelo controller mostra a tela de sem permissão sem travar a janela | Todos | `JanelaPrincipal.abrir`, `TelaSemPermissao` | `AcessoNegadoNaNavegacaoTest`, CT-24 |
+| NF11 | Aulas, questões e cobertura usam só a matriz ENADE da área do curso e a Formação Geral | Professor | `AulaController.vincularObjeto`, `PainelSimuladoDao.coberturaDaMatriz`, `TelaAulas` | `AulaPorAreaSemBancoTest`, `CoberturaMatrizPorAreaIntegracaoTest`, CT-25 |
 
 ## Uso da matriz
 

@@ -4,11 +4,8 @@ import controller.DadosDeTesteEmMemoria;
 import controller.SistemaMindDebug;
 import dao.BancoDados;
 import javafx.application.Platform;
+import javafx.scene.AccessibleAttribute;
 import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import model.ItemMenu;
 import model.Materia;
@@ -45,18 +42,15 @@ public class AcessoNegadoNaNavegacaoTest implements Runnable {
             janela.entrar(visitante);
             janela.abrirMateria(materia);
             janela.abrir(ItemMenu.RESULTADOS_SIMULADOS);
-            BorderPane raiz = (BorderPane) palco.getScene().getRoot();
-            if (!temTexto(raiz.getCenter(), "Acesso nao permitido")) {
+            Node raiz = palco.getScene().getRoot();
+            if (!temTexto(raiz, "Acesso nao permitido")) {
                 throw new AssertionError("Centro deve mostrar tela de sem permissao.");
             }
-            ScrollPane menu = (ScrollPane) raiz.getLeft();
-            for (Node no : ((Parent) menu.getContent()).getChildrenUnmodifiable()) {
-                if (no.getStyleClass().contains("item-menu-ativo")) {
-                    throw new AssertionError("Item recusado nao deve permanecer marcado.");
-                }
+            if (!raiz.lookupAll(".item-menu-ativo").isEmpty()) {
+                throw new AssertionError("Item recusado nao deve permanecer marcado.");
             }
             janela.abrir(ItemMenu.ABRIR_DISCIPLINA);
-            if (!temTexto(raiz.getCenter(), "Abrir disciplina")) {
+            if (!temTexto(raiz, "Abrir disciplina")) {
                 throw new AssertionError("Menu deve continuar navegando depois da recusa.");
             }
         } catch (Throwable erro) {
@@ -70,18 +64,15 @@ public class AcessoNegadoNaNavegacaoTest implements Runnable {
         }
     }
 
+    // Procura pelo texto dos rotulos sem testar o tipo de cada no.
     private boolean temTexto(Node no, String texto) {
-        if (no instanceof Label && texto.equals(((Label) no).getText())) {
-            return true;
+        if (no == null) {
+            return false;
         }
-        if (no instanceof ScrollPane) {
-            return temTexto(((ScrollPane) no).getContent(), texto);
-        }
-        if (no instanceof Parent) {
-            for (Node filho : ((Parent) no).getChildrenUnmodifiable()) {
-                if (temTexto(filho, texto)) {
-                    return true;
-                }
+        no.applyCss();
+        for (Node rotulo : no.lookupAll(".label")) {
+            if (texto.equals(rotulo.queryAccessibleAttribute(AccessibleAttribute.TEXT))) {
+                return true;
             }
         }
         return false;

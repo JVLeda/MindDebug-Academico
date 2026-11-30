@@ -343,3 +343,45 @@ Cada classe de teste tem um `main`. Use os comandos de compilação e execução
 | Procedimento | Criar a mensagem, validar a hora e comparar sua representação em texto |
 | Dependências | Nenhuma |
 | Automatizado em | `DataHoraTest` |
+
+### CT-23 Ações só dentro da própria disciplina
+
+| Campo | Conteúdo |
+| --- | --- |
+| Requisito | RN06, RN2A, RN01J |
+| Nível e técnica | Integração sem banco; cenário inválido |
+| Aspecto | O controller recusa ações de quem não tem vínculo com a disciplina, mesmo sem passar pela tela |
+| Entradas | Aluno não matriculado, aula nula, aluno no chat da equipe, monitor e professor de outra disciplina, listagem de usuários pedida por não administrador, cadastro de monitor por professor não responsável |
+| Saídas esperadas | `AcessoNegadoException` ou `DadoInvalidoException`; nenhum dado gravado; nenhuma conta de monitor criada |
+| Ambiente | A1 |
+| Procedimento | Chamar diretamente `FeedbackController`, `ChatController`, `MaterialController`, `UsuarioController` e `MonitoresDaMateriaController` com usuários sem vínculo |
+| Dependências | `DadosDeTesteEmMemoria` |
+| Automatizado em | `PermissoesDaDisciplinaSemBancoTest` |
+
+### CT-24 Acesso recusado não trava a janela
+
+| Campo | Conteúdo |
+| --- | --- |
+| Requisito | RN2A; ES 5 (mensagens de erro) |
+| Nível e técnica | Sistema (interface); cenário inválido |
+| Aspecto | Quando o controller recusa a abertura de uma tela, a janela mostra a tela de sem permissão e continua navegável |
+| Entradas | Professor que não é responsável abre Resultados dos simulados de outra disciplina |
+| Saídas esperadas | Centro com "Acesso nao permitido"; nenhum item de menu marcado; o menu continua abrindo outras telas |
+| Ambiente | A1 com JavaFX |
+| Procedimento | Abrir a `JanelaPrincipal`, entrar, abrir a disciplina alheia e o item, depois abrir outra tela |
+| Dependências | `DadosDeTesteEmMemoria` |
+| Automatizado em | `AcessoNegadoNaNavegacaoTest` |
+
+### CT-25 Matriz ENADE da área do curso
+
+| Campo | Conteúdo |
+| --- | --- |
+| Requisito | NF09; matriz por área |
+| Nível e técnica | Unidade e integração com banco; cenário válido e inválido |
+| Aspecto | A aula e a cobertura da matriz só usam objetos de Formação Geral ou da área do curso |
+| Entradas | Objeto de Computação numa aula de Biologia; cobertura de disciplinas de EC e de BIO |
+| Saídas esperadas | `RegraDeNegocioException` no vínculo; 32 objetos por disciplina (12 de Formação Geral e 20 da área) |
+| Ambiente | A1 e A2 |
+| Procedimento | Vincular o objeto pelo `AulaController`; consultar `PainelSimuladoDao.coberturaDaMatriz` em cada disciplina |
+| Dependências | Base de demonstração carregada |
+| Automatizado em | `AulaPorAreaSemBancoTest`, `CoberturaMatrizPorAreaIntegracaoTest` |

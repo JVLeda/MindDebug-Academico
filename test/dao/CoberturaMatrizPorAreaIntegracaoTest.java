@@ -8,6 +8,7 @@ import model.Materia;
 public class CoberturaMatrizPorAreaIntegracaoTest {
     public static void main(String[] args) {
         BancoDados banco = new BancoDao().carregar();
+        // Cada curso ve 12 objetos de Formacao Geral e 20 da propria area.
         boolean ec = false;
         boolean bio = false;
         for (Curso curso : banco.getCursos()) {
@@ -16,7 +17,7 @@ public class CoberturaMatrizPorAreaIntegracaoTest {
                 esperado = 32;
                 ec = true;
             } else if ("BIO".equals(curso.getSigla())) {
-                esperado = 30;
+                esperado = 32;
                 bio = true;
             }
             if (esperado > 0) {
