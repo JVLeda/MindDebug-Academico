@@ -150,6 +150,13 @@ public class TelaDashboard extends TelaBase {
     }
 
     private VBox montarGraficoDeMedias() {
+        VBox caixa = new VBox(8);
+        caixa.getChildren().addAll(criarGraficoDeMedias(getMateriaAberta().getAulas()), montarLegenda());
+        return caixa;
+    }
+
+    // POO 1.2 e 1.8: metodo estatico com parametros e ArrayList; ES 7: teste sem banco.
+    public static BarChart<String, Number> criarGraficoDeMedias(ArrayList<Aula> aulas) {
         CategoryAxis eixoAulas = new CategoryAxis();
         eixoAulas.setAnimated(false);
         NumberAxis eixoMedia = new NumberAxis(0, 10, 2);
@@ -163,10 +170,9 @@ public class TelaDashboard extends TelaBase {
 
         XYChart.Series<String, Number> medias = new XYChart.Series<>();
         ArrayList<XYChart.Data<String, Number>> barras = new ArrayList<>();
-        ArrayList<Aula> aulas = getMateriaAberta().getAulas();
         for (int i = 0; i < aulas.size(); i++) {
             Aula aula = aulas.get(i);
-            XYChart.Data<String, Number> barra = new XYChart.Data<>((i + 1) + ". " + aula.getTitulo(), aula.calcularMedia());
+            XYChart.Data<String, Number> barra = new XYChart.Data<>("A" + (i + 1), aula.calcularMedia());
             medias.getData().add(barra);
             barras.add(barra);
         }
@@ -176,9 +182,7 @@ public class TelaDashboard extends TelaBase {
             barras.get(i).getNode().getStyleClass().add(classeDoStatus(aulas.get(i).getStatusAula()));
         }
 
-        VBox caixa = new VBox(8);
-        caixa.getChildren().addAll(grafico, montarLegenda());
-        return caixa;
+        return grafico;
     }
 
     private PieChart montarGraficoDeStatus() {
@@ -226,14 +230,15 @@ public class TelaDashboard extends TelaBase {
 
         int alunos = getMateriaAberta().getEstudantes().size();
         ArrayList<LinhaAulaDashboard> linhas = new ArrayList<>();
-        for (Aula aula : getMateriaAberta().getAulas()) {
-            linhas.add(new LinhaAulaDashboard(aula, alunos));
+        ArrayList<Aula> aulas = getMateriaAberta().getAulas();
+        for (int i = 0; i < aulas.size(); i++) {
+            linhas.add(new LinhaAulaDashboard(aulas.get(i), alunos, i + 1));
         }
         tabela.setItens(linhas);
         return tabela;
     }
 
-    private String classeDoStatus(StatusAula status) {
+    private static String classeDoStatus(StatusAula status) {
         switch (status) {
             case CRITICO:
                 return "status-critico";

@@ -5,14 +5,16 @@ import model.Aula;
 public class LinhaAulaDashboard {
     private Aula aula;
     private int totalAlunos;
+    private int numero;
 
-    public LinhaAulaDashboard(Aula aula, int totalAlunos) {
+    public LinhaAulaDashboard(Aula aula, int totalAlunos, int numero) {
         this.aula = aula;
         this.totalAlunos = totalAlunos;
+        this.numero = numero;
     }
 
     public String getAula() {
-        return aula.getTitulo();
+        return "A" + numero + " - " + aula.getTitulo();
     }
 
     public String getData() {
