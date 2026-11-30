@@ -54,10 +54,16 @@ public class SimuladoEPlanoReforcoIntegracaoTest {
             sistema.getEnturmacao().enturmar(admin, materia, aluno);
             sistema.getEnturmacao().enturmar(admin, materia, monitor);
 
-            CompetenciaEnade competencia = banco.getMatrizEnade().competenciasDo(ComponenteEnade.ESPECIFICO).get(0);
-            ObjetoConhecimento objeto = banco.getMatrizEnade().objetosDo(ComponenteEnade.ESPECIFICO).get(0);
-            verificar(banco.getMatrizEnade().getObjetos().size() == 32 && banco.getMatrizEnade().getCompetencias().size() == 8,
-                    "matriz ENADE carregada do banco");
+            ArrayList<CompetenciaEnade> competencias = sistema.getBancoDeQuestoes()
+                    .listarCompetencias(materia, ComponenteEnade.ESPECIFICO);
+            ArrayList<ObjetoConhecimento> objetos = sistema.getBancoDeQuestoes()
+                    .listarObjetos(materia, ComponenteEnade.ESPECIFICO);
+            CompetenciaEnade competencia = competencias.get(0);
+            ObjetoConhecimento objeto = objetos.get(0);
+            competencias.addAll(sistema.getBancoDeQuestoes().listarCompetencias(materia, ComponenteEnade.FORMACAO_GERAL));
+            objetos.addAll(sistema.getBancoDeQuestoes().listarObjetos(materia, ComponenteEnade.FORMACAO_GERAL));
+            verificar(objetos.size() == 32 && competencias.size() == 8,
+                    "matriz ENADE de Engenharia de Computacao e Formacao Geral carregada do banco");
 
             Aula aula = sistema.getAulas().criarAula(professor, materia, "Revisao de modelagem", "10/03/2026", "Modelo ER", 7);
             sistema.getAulas().vincularObjeto(professor, materia, aula, objeto);
@@ -92,7 +98,7 @@ public class SimuladoEPlanoReforcoIntegracaoTest {
             RespostaDiscursiva resposta = participacao.buscarRespostaDiscursiva(discursiva);
             sistema.getSimulados().corrigirDiscursiva(professor, materia, diagnostico, resposta, notas(8, 6, 6, 8), "Bom inicio");
 
-            conferirPainel(sistema, monitor, materia, diagnostico, objetiva);
+            conferirPainel(sistema, monitor, materia, diagnostico, objetiva, objetos);
             verificar(sistema.getPlanosReforco().listarObjetosAbaixoDaMeta(diagnostico).contains(objeto),
                     "objeto com 0% de acertos e sugerido para reforco");
             PlanoReforco plano = sistema.getPlanosReforco().abrirPlano(professor, materia, diagnostico, objeto, aula, grupo,
@@ -117,7 +123,7 @@ public class SimuladoEPlanoReforcoIntegracaoTest {
     }
 
     private static void conferirPainel(SistemaMindDebug sistema, Usuario monitor, Materia materia, Simulado simulado,
-            QuestaoObjetiva objetiva) {
+            QuestaoObjetiva objetiva, ArrayList<ObjetoConhecimento> objetosDaArea) {
         ArrayList<IndicadorDesempenho> porObjeto = sistema.getResultadosSimulados().acertosPorObjeto(monitor, materia, simulado);
         verificar(porObjeto.size() == 1 && porObjeto.get(0).getRespostas() == 1 && porObjeto.get(0).getAcertos() == 0,
                 "painel: uma resposta objetiva errada no objeto (COUNT e SUM com GROUP BY)");
@@ -129,13 +135,22 @@ public class SimuladoEPlanoReforcoIntegracaoTest {
         verificar(escolhas.size() == 5 && escolhas.get(0).getRespostas() == 0 && escolhas.get(1).getRespostas() == 1
                 && escolhas.get(2).getAcertos() == 1, "distribuicao: B escolhida, C correta, A com zero (LEFT JOIN)");
         ArrayList<IndicadorDesempenho> cobertura = sistema.getResultadosSimulados().coberturaDaMatriz(monitor, materia);
+        ArrayList<String> descricoesDaArea = new ArrayList<>();
+        for (ObjetoConhecimento objeto : objetosDaArea) {
+            descricoesDaArea.add(objeto.toString());
+        }
+        int objetosDoRecorte = 0;
         int lacunas = 0;
         for (IndicadorDesempenho linha : cobertura) {
-            if (linha.getRespostas() == 0) {
-                lacunas++;
+            if (descricoesDaArea.contains(linha.getDescricao())) {
+                objetosDoRecorte++;
+                if (linha.getRespostas() == 0) {
+                    lacunas++;
+                }
             }
         }
-        verificar(cobertura.size() == 32 && lacunas == 31, "cobertura: 32 objetos, so um com questoes aprovadas");
+        verificar(objetosDoRecorte == 32 && lacunas == 31,
+                "cobertura de EC e Formacao Geral: 32 objetos, so um com questoes aprovadas");
         verificar(sistema.getResultadosSimulados().calcularParticipacao(monitor, materia, simulado) == 100,
                 "participacao da turma");
     }
