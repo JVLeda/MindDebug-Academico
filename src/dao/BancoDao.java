@@ -49,6 +49,7 @@ public class BancoDao extends AcessoBanco {
     private GrupoEstudoDao grupoEstudoDao = new GrupoEstudoDao();
     private PedidoMonitoriaDao pedidoMonitoriaDao = new PedidoMonitoriaDao();
     private QuizDao quizDao = new QuizDao();
+    private PermissaoDao permissaoDao = new PermissaoDao();
 
     public static String mensagemDeEsquemaAntigo() {
         return "O banco " + Conexao.descricao() + " ainda tem as tabelas da versao anterior do MindDebug. "
@@ -80,6 +81,7 @@ public class BancoDao extends AcessoBanco {
             grupoEstudoDao.listar(conexao, materias, aulas, estudantesPorId, monitoresPorId);
             pedidoMonitoriaDao.listar(conexao, materias, aulas, estudantesPorId, monitoresPorId);
             quizDao.listar(conexao, aulas, estudantesPorId);
+            banco.setMatriz(permissaoDao.carregarMatriz());
 
             return banco;
         } catch (SQLException erro) {

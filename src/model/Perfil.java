@@ -26,6 +26,11 @@ public enum Perfil {
         return nome;
     }
 
+    @Override
+    public String toString() {
+        return nome;
+    }
+
     public static Perfil buscarPorCodigo(int codigo) {
         for (Perfil perfil : values()) {
             if (perfil.codigo == codigo) {

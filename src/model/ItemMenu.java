@@ -6,10 +6,13 @@ package model;
  * Os itens gerais ficam sempre no menu; os da materia aparecem depois que uma disciplina e aberta.
  */
 public enum ItemMenu {
-    CURSOS_E_PERIODOS("Cursos e periodos"),
+    PAINEL_ADMINISTRADOR("Painel"),
+    CURSOS("Cursos"),
+    PERIODOS("Periodos letivos"),
     DISCIPLINAS("Gestao de disciplinas"),
     USUARIOS("Usuarios"),
-    SENHAS("Redefinir senhas"),
+    PERMISSOES("Permissoes"),
+    ENTURMACAO("Enturmacao"),
     ABRIR_DISCIPLINA("Abrir disciplina"),
 
     DASHBOARD("Dashboard"),

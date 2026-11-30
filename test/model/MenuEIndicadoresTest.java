@@ -19,7 +19,7 @@ public class MenuEIndicadoresTest {
     private static void testarMenuDoAdministrador() {
         Administrador admin = new Administrador("Admin", "admin", "admin@teste.edu", "1234");
         ArrayList<ItemMenu> gerais = admin.getItensDeMenu();
-        verificar(gerais.contains(ItemMenu.USUARIOS) && gerais.contains(ItemMenu.CURSOS_E_PERIODOS),
+        verificar(gerais.contains(ItemMenu.USUARIOS) && gerais.contains(ItemMenu.CURSOS),
                 "administrador ve a gestao de usuarios e cursos");
         ArrayList<ItemMenu> daMateria = admin.getItensDaMateria();
         verificar(daMateria.contains(ItemMenu.MONITORES), "administrador vincula monitores (enturmacao)");

@@ -4,10 +4,13 @@ import controller.ControllerBase;
 import dao.BancoDados;
 import dao.UsuarioDao;
 import excecao.DadoInvalidoException;
+import excecao.MindDebugException;
 import excecao.RegraDeNegocioException;
 import model.Curso;
 import model.Estudante;
 import model.Monitor;
+import model.Perfil;
+import model.Permissao;
 import model.Professor;
 import model.Usuario;
 
@@ -58,6 +61,7 @@ public class UsuarioController extends ControllerBase {
         Estudante estudante = montarEstudante(nome, email, matricula, senha, curso);
         estudante.setTrocaDeSenhaObrigatoria(true);
         gravar(estudante);
+        registrarAuditoria(usuarioLogado, "Cadastrar usuario", descrever(estudante));
         return estudante;
     }
 
@@ -73,11 +77,13 @@ public class UsuarioController extends ControllerBase {
         );
         professor.setTrocaDeSenhaObrigatoria(true);
         gravar(professor);
+        registrarAuditoria(usuarioLogado, "Cadastrar usuario", descrever(professor));
         return professor;
     }
 
     public Monitor cadastrarMonitor(Usuario usuarioLogado, String nome, String login, String email, String senha, String tipo) {
-        if (usuarioLogado == null || !usuarioLogado.podeCadastrarMonitor()) {
+        if (usuarioLogado == null || !usuarioLogado.podeCadastrarMonitor()
+                || !matrizPermite(usuarioLogado, Permissao.CADASTRAR_MONITOR)) {
             negarAcesso("cadastrar monitor");
         }
         validarLoginLivre(login);
@@ -91,18 +97,73 @@ public class UsuarioController extends ControllerBase {
         );
         monitor.setTrocaDeSenhaObrigatoria(true);
         gravar(monitor);
+        registrarAuditoria(usuarioLogado, "Cadastrar usuario", descrever(monitor));
         return monitor;
     }
 
-    public void cadastrarUsuarioPeloCargo(Usuario usuarioLogado, String nome, String login, String senha, String cargo) {
-        if ("Docente".equals(cargo)) {
-            cadastrarProfessor(usuarioLogado, nome, login, login + "@minddebug.edu.br", senha);
-        } else if ("Monitor".equals(cargo)) {
-            cadastrarMonitor(usuarioLogado, nome, login, login + "@minddebug.edu.br", senha, "Monitor");
-        } else {
-            Curso curso = banco.getCursos().isEmpty() ? null : banco.getCursos().get(0);
-            cadastrarEstudantePeloAdministrador(usuarioLogado, nome, login + "@aluno.edu.br", login, senha, curso);
+    /**
+     * Cadastro pela tela de Gestao de Usuarios (RN02J). Para aluno, o login e a matricula;
+     * para professor e monitor, o login escolhido. Conta de administrador nao e criada pela tela.
+     */
+    public Usuario cadastrarUsuarioPeloAdministrador(Usuario usuarioLogado, Perfil perfil, String nome, String login,
+            String email, String senha, Curso curso) {
+        exigirGestaoDaEstrutura(usuarioLogado, "cadastrar usuario");
+        if (perfil == null) {
+            throw new DadoInvalidoException("Selecione o perfil.");
         }
+        switch (perfil) {
+            case PROFESSOR:
+                return cadastrarProfessor(usuarioLogado, nome, login, email, senha);
+            case MONITOR:
+                return cadastrarMonitor(usuarioLogado, nome, login, email, senha, "Bolsista");
+            case ALUNO:
+                return cadastrarEstudantePeloAdministrador(usuarioLogado, nome, email, login, senha, curso);
+            default:
+                throw new RegraDeNegocioException("Conta de administrador nao e criada por esta tela.");
+        }
+    }
+
+    /**
+     * Altera nome, e-mail e a exigencia de troca de senha. Se o banco recusar, o objeto volta
+     * aos valores anteriores (o usuario e uma subclasse por perfil e nao e copiado).
+     */
+    public void atualizarUsuario(Usuario usuarioLogado, Usuario usuario, String nome, String email, boolean exigirTroca) {
+        exigirGestaoDaEstrutura(usuarioLogado, "alterar usuario");
+        if (usuario == null) {
+            throw new DadoInvalidoException("Selecione um usuario.");
+        }
+        String nomeValidado = validador.texto(nome, "Nome");
+        String emailValidado = validador.email(email);
+        validarEmailLivre(emailValidado, usuario);
+
+        String nomeAnterior = usuario.getNome();
+        String emailAnterior = usuario.getEmail();
+        boolean trocaAnterior = usuario.isTrocaDeSenhaObrigatoria();
+        usuario.setNome(nomeValidado);
+        usuario.setEmail(emailValidado);
+        usuario.setTrocaDeSenhaObrigatoria(exigirTroca);
+        try {
+            usuarioDao.atualizar(usuario);
+        } catch (MindDebugException erro) {
+            usuario.setNome(nomeAnterior);
+            usuario.setEmail(emailAnterior);
+            usuario.setTrocaDeSenhaObrigatoria(trocaAnterior);
+            throw erro;
+        }
+        registrarAuditoria(usuarioLogado, "Alterar usuario", descrever(usuario));
+    }
+
+    public void reativarUsuario(Usuario usuarioLogado, Usuario usuario) {
+        exigirGestaoDaEstrutura(usuarioLogado, "reativar usuario");
+        validarOutroUsuario(usuarioLogado, usuario);
+        usuario.setAtivo(true);
+        try {
+            usuarioDao.atualizar(usuario);
+        } catch (MindDebugException erro) {
+            usuario.setAtivo(false);
+            throw erro;
+        }
+        registrarAuditoria(usuarioLogado, "Reativar usuario", descrever(usuario));
     }
 
     /** Usuario com feedbacks, mensagens ou matriculas nao e apagado; o banco recusa e avisa. */
@@ -111,6 +172,7 @@ public class UsuarioController extends ControllerBase {
         validarOutroUsuario(usuarioLogado, usuario);
         usuarioDao.remover(usuario);
         banco.removerUsuario(usuario);
+        registrarAuditoria(usuarioLogado, "Remover usuario", descrever(usuario));
     }
 
     /** O usuario desativado continua no banco com o historico dele, mas nao entra mais no sistema. */
@@ -119,6 +181,7 @@ public class UsuarioController extends ControllerBase {
         validarOutroUsuario(usuarioLogado, usuario);
         usuarioDao.desativar(usuario);
         usuario.setAtivo(false);
+        registrarAuditoria(usuarioLogado, "Desativar usuario", descrever(usuario));
     }
 
     /** A senha redefinida e provisoria: o usuario troca no proximo acesso. */
@@ -130,6 +193,7 @@ public class UsuarioController extends ControllerBase {
         String senha = validador.senha(novaSenha);
         usuarioDao.atualizarSenha(usuario, senha, true);
         usuario.redefinirSenha(senha);
+        registrarAuditoria(usuarioLogado, "Redefinir senha", descrever(usuario));
     }
 
     private Estudante montarEstudante(String nome, String email, String matricula, String senha, Curso curso) {
@@ -149,6 +213,10 @@ public class UsuarioController extends ControllerBase {
         banco.adicionarUsuario(usuario);
     }
 
+    private String descrever(Usuario usuario) {
+        return usuario.getNome() + " (" + usuario.getLogin() + ", " + usuario.getCargo() + ")";
+    }
+
     private void validarOutroUsuario(Usuario usuarioLogado, Usuario usuario) {
         if (usuario == null) {
             throw new DadoInvalidoException("Selecione um usuario.");
@@ -159,11 +227,16 @@ public class UsuarioController extends ControllerBase {
     }
 
     private void validarEmailLivre(String email) {
+        validarEmailLivre(email, null);
+    }
+
+    /** E-mail nao se repete, sem diferenciar maiusculas; na edicao, o proprio usuario nao conta. */
+    private void validarEmailLivre(String email, Usuario emEdicao) {
         if (email == null) {
             return;
         }
         for (Usuario usuario : banco.getUsuarios()) {
-            if (usuario.getEmail().equalsIgnoreCase(email.trim())) {
+            if (usuario != emEdicao && usuario.getEmail().equalsIgnoreCase(email.trim())) {
                 throw new RegraDeNegocioException("Email ja cadastrado.");
             }
         }

@@ -14,9 +14,12 @@ import javafx.stage.Stage;
 import model.ItemMenu;
 import model.Materia;
 import model.Usuario;
-import view.administrador.TelaCursosPeriodos;
+import view.administrador.TelaCursos;
+import view.administrador.TelaEnturmacao;
 import view.administrador.TelaGestaoDisciplinas;
-import view.administrador.TelaSenhas;
+import view.administrador.TelaPainelAdministrador;
+import view.administrador.TelaPeriodos;
+import view.administrador.TelaPermissoes;
 import view.administrador.TelaUsuarios;
 import view.aluno.TelaFeedback;
 import view.aluno.TelaResponderQuiz;
@@ -142,14 +145,20 @@ public class JanelaPrincipal {
 
     private TelaBase criarTela(ItemMenu item) {
         switch (item) {
-            case CURSOS_E_PERIODOS:
-                return new TelaCursosPeriodos(this);
+            case PAINEL_ADMINISTRADOR:
+                return new TelaPainelAdministrador(this);
+            case CURSOS:
+                return new TelaCursos(this);
+            case PERIODOS:
+                return new TelaPeriodos(this);
             case DISCIPLINAS:
                 return new TelaGestaoDisciplinas(this);
             case USUARIOS:
                 return new TelaUsuarios(this);
-            case SENHAS:
-                return new TelaSenhas(this);
+            case PERMISSOES:
+                return new TelaPermissoes(this);
+            case ENTURMACAO:
+                return new TelaEnturmacao(this);
             case ABRIR_DISCIPLINA:
                 return new TelaEscolherDisciplina(this);
             case DASHBOARD:

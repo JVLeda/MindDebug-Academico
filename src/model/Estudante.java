@@ -34,6 +34,11 @@ public class Estudante extends Usuario {
     }
 
     @Override
+    public boolean podeSerEnturmado() {
+        return true;
+    }
+
+    @Override
     public Perfil getPerfil() {
         return Perfil.ALUNO;
     }

@@ -31,8 +31,7 @@ import model.Usuario;
 /**
  * Confere as permissoes e regras de cada controller por ator, sem usar o banco:
  * todas as recusas testadas acontecem antes de qualquer chamada ao DAO.
- * Os ids montados em memoria sao afastados dos ids do banco real: se uma regra deixar de recusar
- * e a acao chegar ao DAO, nenhuma linha de verdade e alterada.
+ * Os dados vem de DadosDeTesteEmMemoria, com ids afastados dos ids do banco real.
  */
 public class ControllersPorAtorTest {
     private static BancoDados banco;
@@ -44,9 +43,7 @@ public class ControllersPorAtorTest {
     private static Aula aula;
 
     public static void main(String[] args) {
-        banco = new BancoDados();
-        new DadosIniciais().montar(banco);
-        afastarIdsDoBanco(banco);
+        banco = DadosDeTesteEmMemoria.montar();
         admin = banco.buscarUsuarioPorLogin("admin");
         professor = new UsuarioController(banco).listarProfessores().get(0);
         monitor = new UsuarioController(banco).listarMonitores().get(0);
@@ -392,9 +389,7 @@ public class ControllersPorAtorTest {
     }
 
     private static boolean usuarioDesativadoNaoEntra() {
-        BancoDados outroBanco = new BancoDados();
-        new DadosIniciais().montar(outroBanco);
-        afastarIdsDoBanco(outroBanco);
+        BancoDados outroBanco = DadosDeTesteEmMemoria.montar();
         outroBanco.buscarUsuarioPorLogin("2026001").setAtivo(false);
         try {
             new AutenticacaoController(outroBanco).fazerLogin("2026001", "1234");
@@ -404,39 +399,12 @@ public class ControllersPorAtorTest {
         }
     }
 
-    private static void afastarIdsDoBanco(BancoDados dados) {
-        int distancia = 900000;
-        for (Usuario usuario : dados.getUsuarios()) {
-            usuario.setId(usuario.getId() + distancia);
-        }
-        for (Curso curso : dados.getCursos()) {
-            curso.setId(curso.getId() + distancia);
-            for (Periodo periodo : curso.getPeriodos()) {
-                periodo.setId(periodo.getId() + distancia);
-                for (Materia materiaDoPeriodo : periodo.getMaterias()) {
-                    materiaDoPeriodo.setId(materiaDoPeriodo.getId() + distancia);
-                    for (Aula aulaDaMateria : materiaDoPeriodo.getAulas()) {
-                        aulaDaMateria.setId(aulaDaMateria.getId() + distancia);
-                    }
-                    for (Material materialDaMateria : materiaDoPeriodo.getMateriais()) {
-                        materialDaMateria.setId(materialDaMateria.getId() + distancia);
-                    }
-                    afastarIdsDasMensagens(materiaDoPeriodo.getChatGeral(), distancia);
-                    afastarIdsDasMensagens(materiaDoPeriodo.getChatEquipe(), distancia);
-                }
-            }
-        }
-    }
-
-    private static void afastarIdsDasMensagens(Chat chat, int distancia) {
-        for (Mensagem mensagem : chat.getMensagens()) {
-            mensagem.setId(mensagem.getId() + distancia);
-        }
-    }
+    // Cadastros negados usam login e sigla que ja existem em memoria: se a permissao deixar de recusar,
+    // a acao para em "ja cadastrado" antes do DAO e nenhuma conta ou curso e criado no banco real.
 
     private static boolean negouCadastroDeProfessor(UsuarioController usuarios, Usuario usuarioLogado) {
         try {
-            usuarios.cadastrarProfessor(usuarioLogado, "Novo", "novoprof", "novo@minddebug.edu.br", "1234");
+            usuarios.cadastrarProfessor(usuarioLogado, "Novo", "prof", "novo@minddebug.edu.br", "1234");
             return false;
         } catch (AcessoNegadoException esperado) {
             return true;
@@ -445,7 +413,7 @@ public class ControllersPorAtorTest {
 
     private static boolean negouCadastroDeMonitor(UsuarioController usuarios, Usuario usuarioLogado) {
         try {
-            usuarios.cadastrarMonitor(usuarioLogado, "Novo", "novomon", "novomon@minddebug.edu.br", "1234", "Bolsista");
+            usuarios.cadastrarMonitor(usuarioLogado, "Novo", "monitor", "novomon@minddebug.edu.br", "1234", "Bolsista");
             return false;
         } catch (AcessoNegadoException esperado) {
             return true;
@@ -454,7 +422,7 @@ public class ControllersPorAtorTest {
 
     private static boolean negouCriarCurso(EstruturaAcademicaController estrutura, Usuario usuarioLogado) {
         try {
-            estrutura.criarCurso(usuarioLogado, "Novo", "NOVO", "Area", 100, "Coordenador");
+            estrutura.criarCurso(usuarioLogado, "Novo", "EC", "Area", 100, "Coordenador");
             return false;
         } catch (AcessoNegadoException esperado) {
             return true;

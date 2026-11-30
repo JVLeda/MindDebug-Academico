@@ -14,6 +14,11 @@ public enum NivelCurso {
         return nome;
     }
 
+    @Override
+    public String toString() {
+        return nome;
+    }
+
     public static NivelCurso buscarPorNome(String nome) {
         for (NivelCurso nivel : values()) {
             if (nivel.nome.equals(nome)) {

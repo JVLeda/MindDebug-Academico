@@ -1,6 +1,9 @@
 package controller;
 
+import controller.administrador.EnturmacaoController;
 import controller.administrador.EstruturaAcademicaController;
+import controller.administrador.PainelAdministradorController;
+import controller.administrador.PermissaoController;
 import controller.administrador.UsuarioController;
 import controller.aluno.FeedbackController;
 import controller.aluno.MatriculaController;
@@ -32,6 +35,9 @@ public class SistemaMindDebug {
     private ChatController chats;
     private MaterialController materiais;
     private QuizController quizzes;
+    private PermissaoController permissoes;
+    private EnturmacaoController enturmacao;
+    private PainelAdministradorController painelAdministrador;
 
     public SistemaMindDebug(BancoDados banco) {
         new DadosIniciais().gravarSeVazio(banco);
@@ -47,6 +53,9 @@ public class SistemaMindDebug {
         chats = new ChatController(banco);
         materiais = new MaterialController(banco);
         quizzes = new QuizController(banco);
+        permissoes = new PermissaoController(banco);
+        enturmacao = new EnturmacaoController(banco);
+        painelAdministrador = new PainelAdministradorController(banco);
     }
 
     public AutenticacaoController getAutenticacao() {
@@ -95,5 +104,17 @@ public class SistemaMindDebug {
 
     public QuizController getQuizzes() {
         return quizzes;
+    }
+
+    public PermissaoController getPermissoes() {
+        return permissoes;
+    }
+
+    public EnturmacaoController getEnturmacao() {
+        return enturmacao;
+    }
+
+    public PainelAdministradorController getPainelAdministrador() {
+        return painelAdministrador;
     }
 }

@@ -19,6 +19,16 @@ public class Curso extends Entidade {
         this.coordenador = coordenador;
     }
 
+    /** Recebe os dados de outro curso ja gravado no banco (usado na edicao). */
+    public void copiarDadosDe(Curso outro) {
+        nome = outro.nome;
+        sigla = outro.sigla;
+        area = outro.area;
+        cargaHoraria = outro.cargaHoraria;
+        coordenador = outro.coordenador;
+        nivel = outro.nivel;
+    }
+
     public void adicionarPeriodo(Periodo periodo) {
         periodos.add(periodo);
     }

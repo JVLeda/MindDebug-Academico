@@ -23,6 +23,7 @@ public class MonitoresDaMateriaController extends ControllerBase {
         }
         participanteDao.adicionar(materia, monitor);
         materia.adicionarParticipante(monitor);
+        registrarAuditoria(usuarioLogado, "Vincular monitor", monitor.getNome() + " em " + materia.getNome());
     }
 
     public void removerMonitorDaMateria(Usuario usuarioLogado, Materia materia, Monitor monitor) {
@@ -32,5 +33,6 @@ public class MonitoresDaMateriaController extends ControllerBase {
         }
         participanteDao.remover(materia, monitor);
         materia.removerParticipante(monitor);
+        registrarAuditoria(usuarioLogado, "Retirar monitor", monitor.getNome() + " de " + materia.getNome());
     }
 }

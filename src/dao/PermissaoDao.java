@@ -19,11 +19,7 @@ public class PermissaoDao extends AcessoBanco {
     /** Monta a matriz com o que esta no banco. */
     public MatrizPermissoes carregarMatriz() {
         MatrizPermissoes matriz = new MatrizPermissoes();
-        for (Perfil perfil : Perfil.values()) {
-            for (Permissao permissao : matriz.listar(perfil)) {
-                matriz.revogar(perfil, permissao);
-            }
-        }
+        matriz.esvaziar();
 
         Connection conexao = abrirConexao();
         try {

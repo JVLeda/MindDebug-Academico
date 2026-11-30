@@ -69,6 +69,11 @@ public abstract class Usuario extends Entidade {
         return podeAtenderMonitoria();
     }
 
+    /** Quem entra na turma pela enturmacao: aluno e monitor. O professor vem da disciplina. */
+    public boolean podeSerEnturmado() {
+        return false;
+    }
+
     public boolean podeRegistrarFeedback() {
         return false;
     }

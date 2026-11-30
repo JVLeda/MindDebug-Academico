@@ -1,5 +1,8 @@
 package model;
 
+import excecao.RegraDeNegocioException;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -8,7 +11,7 @@ import java.util.HashMap;
  * Nasce com o padrao do sistema; o administrador pode conceder, revogar
  * e voltar ao padrao.
  */
-public class MatrizPermissoes {
+public class MatrizPermissoes implements Serializable {
     private HashMap<Perfil, ArrayList<Permissao>> permissoesPorPerfil = new HashMap<>();
 
     public MatrizPermissoes() {
@@ -38,6 +41,14 @@ public class MatrizPermissoes {
         conceder(Perfil.ALUNO, Permissao.RESPONDER_QUIZ);
     }
 
+    /** Tira todas as permissoes, menos a gestao da estrutura do administrador, que nunca sai. */
+    public void esvaziar() {
+        for (Perfil perfil : Perfil.values()) {
+            permissoesPorPerfil.put(perfil, new ArrayList<Permissao>());
+        }
+        conceder(Perfil.ADMINISTRADOR, Permissao.GERENCIAR_ESTRUTURA);
+    }
+
     public void conceder(Perfil perfil, Permissao permissao) {
         ArrayList<Permissao> permissoes = permissoesPorPerfil.get(perfil);
         if (!permissoes.contains(permissao)) {
@@ -45,12 +56,26 @@ public class MatrizPermissoes {
         }
     }
 
+    /** O administrador nunca perde a gestao da estrutura: sem ela ninguem conseguiria devolver as permissoes. */
     public void revogar(Perfil perfil, Permissao permissao) {
+        if (perfil == Perfil.ADMINISTRADOR && permissao == Permissao.GERENCIAR_ESTRUTURA) {
+            throw new RegraDeNegocioException("O administrador precisa manter a gestao da estrutura; "
+                    + "sem ela ninguem conseguiria devolver as permissoes.");
+        }
         permissoesPorPerfil.get(perfil).remove(permissao);
     }
 
     public boolean permite(Perfil perfil, Permissao permissao) {
         return permissoesPorPerfil.get(perfil).contains(permissao);
+    }
+
+    /** Copia independente: mudar a copia nao muda a matriz vigente ate ela ser gravada. */
+    public MatrizPermissoes copiar() {
+        MatrizPermissoes copia = new MatrizPermissoes();
+        for (Perfil perfil : Perfil.values()) {
+            copia.permissoesPorPerfil.put(perfil, new ArrayList<Permissao>(permissoesPorPerfil.get(perfil)));
+        }
+        return copia;
     }
 
     public ArrayList<Permissao> listar(Perfil perfil) {
