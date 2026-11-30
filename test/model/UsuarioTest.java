@@ -60,6 +60,7 @@ public class UsuarioTest {
         verificar(monitor.getPerfil() == Perfil.MONITOR, "Monitor informa o perfil MONITOR.");
         verificar(aluno.getPerfil() == Perfil.ALUNO, "Estudante informa o perfil ALUNO.");
         verificar("Professor".equals(Perfil.PROFESSOR.getNome()), "O perfil tem um nome para aparecer na tela.");
+        verificar(professor.getCargo().equals(Perfil.PROFESSOR.getNome()), "O cargo exibido deve ser igual ao nome do perfil.");
         verificar(Perfil.values().length == 4, "O sistema tem quatro perfis.");
     }
 

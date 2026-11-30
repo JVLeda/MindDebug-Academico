@@ -14,17 +14,10 @@ import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a tabela materias. O professor da materia fica na coluna professor_id,
- * entao cada materia tem no maximo um professor.
- */
 public class MateriaDao extends AcessoBanco {
     private static final String CONSULTA =
             "SELECT id, periodo_id, nome, codigo, carga_horaria, professor_id FROM materias ";
 
-    // ------------------------------------------------------------------ consultas
-
-    /** Materias do periodo, cada uma com o seu professor. Os participantes ficam com o ParticipanteDao. */
     public ArrayList<Materia> listarDoPeriodo(Periodo periodo) {
         HashMap<Integer, Professor> professores = new UsuarioDao().professoresPorId();
         Connection conexao = abrirConexao();
@@ -40,13 +33,12 @@ public class MateriaDao extends AcessoBanco {
             consulta.close();
             return materias;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar materias: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar disciplinas: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada materia dentro do seu periodo. */
     HashMap<Integer, Materia> listar(Connection conexao, HashMap<Integer, Periodo> periodos,
             HashMap<Integer, Professor> professores) throws SQLException {
         HashMap<Integer, Materia> mapa = new HashMap<>();
@@ -65,18 +57,6 @@ public class MateriaDao extends AcessoBanco {
         return mapa;
     }
 
-    private Materia criarMateria(ResultSet resultado, HashMap<Integer, Professor> professores) throws SQLException {
-        Professor professor = professores.get(resultado.getInt("professor_id"));
-        Materia materia = new Materia(resultado.getString("nome"), professor);
-        materia.setId(resultado.getInt("id"));
-        materia.setCodigo(textoOuVazio(resultado.getString("codigo")));
-        materia.setCargaHoraria(resultado.getInt("carga_horaria"));
-        return materia;
-    }
-
-    // ------------------------------------------------------------------ gravacao
-
-    /** Cadastra a materia e, na mesma transacao, o chat geral e o chat de equipe dela. */
     public void inserir(Periodo periodo, Materia materia) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -105,20 +85,13 @@ public class MateriaDao extends AcessoBanco {
             gravou = true;
             materia.setId(idGerado);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao cadastrar a materia. Nada foi gravado. Detalhe: "
+            throw new PersistenciaException("Erro ao cadastrar a disciplina. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /**
-     * Usado pelo BancoDao, dentro da transacao dele, para regravar a materia com o id que ja tem.
-     * Os chats sao regravados pelo proprio BancoDao.
-     */
     void inserirComId(Connection conexao, Periodo periodo, Materia materia) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO materias (id, periodo_id, nome, codigo, carga_horaria, professor_id) VALUES (?, ?, ?, ?, ?, ?)");
@@ -142,16 +115,15 @@ public class MateriaDao extends AcessoBanco {
             int alteradas = comando.executeUpdate();
             comando.close();
             if (alteradas == 0) {
-                throw new RegraDeNegocioException("Materia nao encontrada no banco.");
+                throw new RegraDeNegocioException("Disciplina nao encontrada no banco.");
             }
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao atualizar a materia: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao atualizar a disciplina: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Troca o professor da materia. Com professor nulo, a materia fica sem professor. */
     public void definirProfessor(Materia materia, Professor professor) {
         Connection conexao = abrirConexao();
         try {
@@ -161,20 +133,16 @@ public class MateriaDao extends AcessoBanco {
             int alteradas = comando.executeUpdate();
             comando.close();
             if (alteradas == 0) {
-                throw new RegraDeNegocioException("Materia nao encontrada no banco.");
+                throw new RegraDeNegocioException("Disciplina nao encontrada no banco.");
             }
             materia.setProfessor(professor);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao definir o professor da materia: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao definir o professor da disciplina: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /**
-     * Apaga a materia, os participantes e os chats dela numa transacao.
-     * Se a materia ja tiver aulas, materiais, mensagens ou outros registros, o banco recusa e nada muda.
-     */
     public void remover(Materia materia) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -194,21 +162,24 @@ public class MateriaDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLIntegrityConstraintViolationException erro) {
-            throw new RegraDeNegocioException("A materia tem aulas, materiais, mensagens ou outros registros "
-                    + "e nao pode ser excluida.");
+            throw new RegraDeNegocioException("A disciplina tem aulas, materiais, mensagens ou outros registros "
+                    + "e nao pode ser removida.");
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao excluir a materia: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao remover a disciplina: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    // ------------------------------------------------------------------ apoio
+    private Materia criarMateria(ResultSet resultado, HashMap<Integer, Professor> professores) throws SQLException {
+        Professor professor = professores.get(resultado.getInt("professor_id"));
+        Materia materia = new Materia(resultado.getString("nome"), professor);
+        materia.setId(resultado.getInt("id"));
+        materia.setCodigo(textoOuVazio(resultado.getString("codigo")));
+        materia.setCargaHoraria(resultado.getInt("carga_horaria"));
+        return materia;
+    }
 
-    /** Preenche nome, codigo, carga horaria e professor a partir da posicao dada. */
     private void preencherMateria(PreparedStatement comando, int inicio, Materia materia) throws SQLException {
         comando.setString(inicio, materia.getNome());
         definirTextoOuNulo(comando, inicio + 1, materia.getCodigo());
@@ -216,7 +187,7 @@ public class MateriaDao extends AcessoBanco {
         definirIdOuNulo(comando, inicio + 3, materia.getProfessor());
     }
 
-    /** O nome e unico dentro do periodo; o codigo, quando informado, e unico no sistema. */
+    // Nome unico no periodo; codigo informado e unico no sistema.
     private void verificarDadosLivres(Connection conexao, Periodo periodo, Materia materia) throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(
                 "SELECT COUNT(*) FROM materias WHERE periodo_id = ? AND nome = ? AND id <> ?");
@@ -224,7 +195,7 @@ public class MateriaDao extends AcessoBanco {
         consulta.setString(2, materia.getNome());
         consulta.setInt(3, materia.getId());
         if (contar(consulta) > 0) {
-            throw new RegraDeNegocioException("Ja existe uma materia com este nome no periodo.");
+            throw new RegraDeNegocioException("Ja existe uma disciplina com este nome no periodo.");
         }
 
         String codigo = materia.getCodigo();
@@ -233,7 +204,7 @@ public class MateriaDao extends AcessoBanco {
             consulta.setString(1, codigo);
             consulta.setInt(2, materia.getId());
             if (contar(consulta) > 0) {
-                throw new RegraDeNegocioException("Ja existe uma materia com este codigo.");
+                throw new RegraDeNegocioException("Ja existe uma disciplina com este codigo.");
             }
         }
     }

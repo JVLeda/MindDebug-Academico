@@ -1,10 +1,5 @@
 package model;
 
-/**
- * Funcionalidades que aparecem no menu lateral. Cada subclasse de Usuario
- * informa quais itens o seu perfil ve (polimorfismo, aula 1.6); a tela so monta os botoes.
- * Os itens gerais ficam sempre no menu; os da materia aparecem depois que uma disciplina e aberta.
- */
 public enum ItemMenu {
     PAINEL_ADMINISTRADOR("Painel"),
     CURSOS("Cursos"),

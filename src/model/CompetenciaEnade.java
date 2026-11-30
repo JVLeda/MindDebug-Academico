@@ -1,6 +1,5 @@
 package model;
 
-/** Competencia da matriz ENADE de uma edicao, com o codigo usado no MindDebug (FG1, CE1...). */
 public class CompetenciaEnade extends Entidade {
     private int edicao;
     private ComponenteEnade componente;

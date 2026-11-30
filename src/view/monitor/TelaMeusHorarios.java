@@ -10,7 +10,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/** Horarios designados ao monitor em todas as disciplinas que ele atende (RF05H). */
 public class TelaMeusHorarios extends TelaBase {
 
     public TelaMeusHorarios(JanelaPrincipal janela) {

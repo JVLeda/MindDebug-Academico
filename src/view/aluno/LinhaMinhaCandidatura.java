@@ -3,7 +3,6 @@ package view.aluno;
 import model.CandidaturaMonitoria;
 import view.Formato;
 
-/** Uma linha da tabela de candidaturas do aluno. */
 public class LinhaMinhaCandidatura {
     private CandidaturaMonitoria candidatura;
 

@@ -11,10 +11,6 @@ import model.Chat;
 import model.Mensagem;
 import view.TelaBase;
 
-/**
- * Mensagens de um chat com o campo de envio. E usado pelo chat geral, pelo chat da equipe
- * e pelo chat de cada aula. Quem pode apagar a mensagem de outra pessoa e decidido no controller.
- */
 public class PainelChat extends VBox {
     private TelaBase tela;
     private Chat chat;
@@ -35,7 +31,7 @@ public class PainelChat extends VBox {
         Button enviar = new Button("Enviar");
         enviar.getStyleClass().add("botao-principal");
         enviar.setOnAction(new AcaoEnviarMensagem(this));
-        Button apagar = new Button("Apagar mensagem selecionada");
+        Button apagar = new Button("Remover mensagem selecionada");
         apagar.setOnAction(new AcaoApagarMensagem(this));
 
         HBox envio = new HBox(8);
@@ -62,7 +58,7 @@ public class PainelChat extends VBox {
             tela.mostrarErro("Escolha uma mensagem na lista.");
             return;
         }
-        tela.pedirConfirmacao("Apagar a mensagem de " + mensagem.getAutor().getNome() + "?",
+        tela.pedirConfirmacao("Remover a mensagem de " + mensagem.getAutor().getNome() + "?",
                 new AcaoConfirmarApagarMensagem(this));
     }
 
@@ -71,7 +67,7 @@ public class PainelChat extends VBox {
             tela.getSistema().getChats().apagarMensagem(chat, tela.getUsuarioLogado(),
                     mensagens.getSelectionModel().getSelectedItem());
             atualizar();
-            tela.mostrarSucesso("Mensagem apagada.");
+            tela.mostrarSucesso("Mensagem removida.");
         } catch (MindDebugException erro) {
             tela.mostrarErro(erro.getMessage());
         }

@@ -21,13 +21,7 @@ import model.Usuario;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-/**
- * Aceite da fase 4 no banco real: o professor planeja a aula com media esperada, designa horario ao monitor,
- * cria grupo, atribui e avalia atividade e responde candidatura; o aluno da feedback, conversa no grupo,
- * entrega a atividade e se candidata; o monitor entra no grupo e conversa. Tudo e conferido depois de
- * carregar o banco de novo. Usa a sigla TESTE15 e logins TESTE15_, apagados no fim.
- */
-public class AceiteFase4IntegracaoTest {
+public class ProfessorAlunoMonitorIntegracaoTest {
     private static final String SIGLA = "TESTE15";
     private static final String[] LOGINS = {"TESTE15_aluno", "TESTE15_monitor", "TESTE15_prof", "TESTE15_admin"};
 
@@ -176,10 +170,6 @@ public class AceiteFase4IntegracaoTest {
         return new SimpleDateFormat("dd/MM/yyyy").format(new Date(milissegundos));
     }
 
-    /**
-     * Ordem: os horarios do monitor, o que depende da disciplina (atividades, grupos com o chat, candidaturas,
-     * feedbacks, aulas), a disciplina, o log e as contas de teste, e por fim o curso.
-     */
     private static void limpar() {
         CursoDao cursoDao = new CursoDao();
         UsuarioDao usuarioDao = new UsuarioDao();

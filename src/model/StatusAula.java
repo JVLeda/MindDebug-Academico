@@ -1,9 +1,5 @@
 package model;
 
-/**
- * Situacao de uma aula, calculada pela media dos feedbacks
- * comparada com a media esperada pelo professor.
- */
 public enum StatusAula {
     SEM_DADOS("Sem dados"),
     CRITICO("Critico"),

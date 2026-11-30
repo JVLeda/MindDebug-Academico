@@ -2,7 +2,6 @@ package view.professor;
 
 import model.ItemAvaliacao;
 
-/** Uma linha da tabela do banco de questoes. */
 public class LinhaQuestao {
     private ItemAvaliacao item;
 

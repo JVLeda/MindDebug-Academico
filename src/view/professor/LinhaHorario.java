@@ -3,7 +3,6 @@ package view.professor;
 import model.HorarioMonitor;
 import model.Monitor;
 
-/** Uma linha da tabela de horarios: o monitor e um horario dele. */
 public class LinhaHorario {
     private Monitor monitor;
     private HorarioMonitor horario;

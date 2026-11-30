@@ -20,10 +20,6 @@ import model.Usuario;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * Simulado ENADE do lado do Aluno: comecar, responder (cada resposta e gravada na hora), finalizar,
- * ver o proprio relatorio e enviar a percepcao anonima. Ninguem ve o resultado individual de outro aluno.
- */
 public class SimuladoAlunoController extends ControllerBase {
     private SimuladoDao simuladoDao = new SimuladoDao();
 
@@ -31,7 +27,6 @@ public class SimuladoAlunoController extends ControllerBase {
         super(banco);
     }
 
-    /** Simulados publicados da disciplina e os encerrados de que o aluno participou. */
     public ArrayList<Simulado> listarSimulados(Usuario usuarioLogado, Materia materia) {
         exigirAlunoDaMateria(usuarioLogado, materia);
         ArrayList<Simulado> lista = new ArrayList<>();
@@ -43,7 +38,6 @@ public class SimuladoAlunoController extends ControllerBase {
         return lista;
     }
 
-    /** Comeca o simulado ou continua de onde o aluno parou. */
     public Participacao iniciar(Usuario usuarioLogado, Materia materia, Simulado simulado) {
         exigirAlunoDaMateria(usuarioLogado, materia);
         if (simulado == null || !materia.getSimulados().contains(simulado)) {
@@ -88,7 +82,7 @@ public class SimuladoAlunoController extends ControllerBase {
         resposta.setId(gravada.getId());
     }
 
-    /** Depois de finalizar, as respostas nao mudam mais e o aluno ve o proprio relatorio. */
+    // Depois de finalizar, as respostas nao mudam e o relatorio e privado.
     public void finalizar(Usuario usuarioLogado, Participacao participacao) {
         exigirDono(usuarioLogado, participacao);
         if (participacao.isFinalizada()) {
@@ -101,10 +95,6 @@ public class SimuladoAlunoController extends ControllerBase {
         participacao.finalizar();
     }
 
-    /**
-     * Percepcao anonima do simulado: dificuldade e preparo de 1 a 5, se o tempo foi suficiente e um comentario.
-     * Fica gravada sem o aluno; a participacao so registra que ele ja respondeu.
-     */
     public void enviarPercepcao(Usuario usuarioLogado, Participacao participacao, int dificuldade, boolean tempoSuficiente,
             int preparo, String comentario) {
         exigirDono(usuarioLogado, participacao);
@@ -114,9 +104,8 @@ public class SimuladoAlunoController extends ControllerBase {
         if (participacao.isPercepcaoEnviada()) {
             throw new RegraDeNegocioException("Voce ja enviou a percepcao deste simulado.");
         }
-        if (dificuldade < 1 || dificuldade > 5 || preparo < 1 || preparo > 5) {
-            throw new DadoInvalidoException("Dificuldade e preparo vao de 1 a 5.");
-        }
+        validador.escala(dificuldade, "Dificuldade");
+        validador.escala(preparo, "Preparo");
         String texto = "";
         if (comentario != null) {
             texto = comentario.trim();
@@ -127,7 +116,7 @@ public class SimuladoAlunoController extends ControllerBase {
         participacao.getSimulado().adicionarPercepcao(percepcao);
     }
 
-    /** O relatorio so existe depois de finalizar, e so para o proprio aluno. */
+    // O relatorio exige finalizacao e so pode ser visto pelo proprio aluno.
     public Participacao buscarRelatorio(Usuario usuarioLogado, Simulado simulado) {
         if (simulado == null) {
             throw new DadoInvalidoException("Escolha um simulado.");

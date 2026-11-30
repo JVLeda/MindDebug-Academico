@@ -16,11 +16,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Cadastro de usuarios, modulo do Administrador. O aluno tambem se cadastra pela tela de entrada
- * e o professor cadastra monitores; as permissoes de cada caso ficam nas subclasses de Usuario.
- * Conta criada por outra pessoa exige troca de senha no primeiro acesso (RN02J).
- */
 public class UsuarioController extends ControllerBase {
     private UsuarioDao usuarioDao = new UsuarioDao();
 
@@ -28,8 +23,9 @@ public class UsuarioController extends ControllerBase {
         super(banco);
     }
 
-    public ArrayList<Usuario> listarUsuarios() {
-        return banco.getUsuarios();
+    public ArrayList<Usuario> listarUsuarios(Usuario usuarioLogado) {
+        exigirGestaoDaEstrutura(usuarioLogado, "listar usuarios");
+        return new ArrayList<Usuario>(banco.getUsuarios());
     }
 
     public ArrayList<Professor> listarProfessores() {
@@ -48,7 +44,6 @@ public class UsuarioController extends ControllerBase {
         return monitores;
     }
 
-    /** Cadastro feito pelo proprio aluno na tela de entrada; a senha ja e dele. */
     public Estudante cadastrarEstudante(String nome, String email, String matricula, String senha, Curso curso) {
         Estudante estudante = montarEstudante(nome, email, matricula, senha, curso);
         gravar(estudante);
@@ -101,15 +96,11 @@ public class UsuarioController extends ControllerBase {
         return monitor;
     }
 
-    /**
-     * Cadastro pela tela de Gestao de Usuarios (RN02J). Para aluno, o login e a matricula;
-     * para professor e monitor, o login escolhido. Conta de administrador nao e criada pela tela.
-     */
     public Usuario cadastrarUsuarioPeloAdministrador(Usuario usuarioLogado, Perfil perfil, String nome, String login,
             String email, String senha, Curso curso) {
         exigirGestaoDaEstrutura(usuarioLogado, "cadastrar usuario");
         if (perfil == null) {
-            throw new DadoInvalidoException("Selecione o perfil.");
+            throw new DadoInvalidoException("Escolha o perfil.");
         }
         switch (perfil) {
             case PROFESSOR:
@@ -123,14 +114,10 @@ public class UsuarioController extends ControllerBase {
         }
     }
 
-    /**
-     * Altera nome, e-mail e a exigencia de troca de senha. Se o banco recusar, o objeto volta
-     * aos valores anteriores (o usuario e uma subclasse por perfil e nao e copiado).
-     */
     public void atualizarUsuario(Usuario usuarioLogado, Usuario usuario, String nome, String email, boolean exigirTroca) {
         exigirGestaoDaEstrutura(usuarioLogado, "alterar usuario");
         if (usuario == null) {
-            throw new DadoInvalidoException("Selecione um usuario.");
+            throw new DadoInvalidoException("Escolha um usuario.");
         }
         String nomeValidado = validador.texto(nome, "Nome");
         String emailValidado = validador.email(email);
@@ -166,7 +153,6 @@ public class UsuarioController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Reativar usuario", descrever(usuario));
     }
 
-    /** Usuario com feedbacks, mensagens ou matriculas nao e apagado; o banco recusa e avisa. */
     public void removerUsuario(Usuario usuarioLogado, Usuario usuario) {
         exigirGestaoDaEstrutura(usuarioLogado, "remover usuario");
         validarOutroUsuario(usuarioLogado, usuario);
@@ -175,7 +161,7 @@ public class UsuarioController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Remover usuario", descrever(usuario));
     }
 
-    /** O usuario desativado continua no banco com o historico dele, mas nao entra mais no sistema. */
+    // Desativar preserva o historico e impede novos acessos.
     public void desativarUsuario(Usuario usuarioLogado, Usuario usuario) {
         exigirGestaoDaEstrutura(usuarioLogado, "desativar usuario");
         validarOutroUsuario(usuarioLogado, usuario);
@@ -184,11 +170,10 @@ public class UsuarioController extends ControllerBase {
         registrarAuditoria(usuarioLogado, "Desativar usuario", descrever(usuario));
     }
 
-    /** A senha redefinida e provisoria: o usuario troca no proximo acesso. */
     public void redefinirSenhaDeUsuario(Usuario usuarioLogado, Usuario usuario, String novaSenha) {
         exigirGestaoDaEstrutura(usuarioLogado, "redefinir senha");
         if (usuario == null) {
-            throw new DadoInvalidoException("Selecione um usuario.");
+            throw new DadoInvalidoException("Escolha um usuario.");
         }
         String senha = validador.senha(novaSenha);
         usuarioDao.atualizarSenha(usuario, senha, true);
@@ -219,7 +204,7 @@ public class UsuarioController extends ControllerBase {
 
     private void validarOutroUsuario(Usuario usuarioLogado, Usuario usuario) {
         if (usuario == null) {
-            throw new DadoInvalidoException("Selecione um usuario.");
+            throw new DadoInvalidoException("Escolha um usuario.");
         }
         if (usuario.ehOMesmoUsuario(usuarioLogado)) {
             throw new RegraDeNegocioException("Voce nao pode remover nem desativar a propria conta.");
@@ -230,14 +215,13 @@ public class UsuarioController extends ControllerBase {
         validarEmailLivre(email, null);
     }
 
-    /** E-mail nao se repete, sem diferenciar maiusculas; na edicao, o proprio usuario nao conta. */
     private void validarEmailLivre(String email, Usuario emEdicao) {
         if (email == null) {
             return;
         }
         for (Usuario usuario : banco.getUsuarios()) {
             if (usuario != emEdicao && usuario.getEmail().equalsIgnoreCase(email.trim())) {
-                throw new RegraDeNegocioException("Email ja cadastrado.");
+                throw new RegraDeNegocioException("E-mail ja cadastrado.");
             }
         }
     }

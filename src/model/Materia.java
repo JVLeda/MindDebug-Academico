@@ -24,7 +24,6 @@ public class Materia extends Entidade {
         setProfessor(professor);
     }
 
-    /** Recebe nome, codigo e carga horaria de outra materia ja gravada no banco (usado na edicao). */
     public void copiarDadosDe(Materia outra) {
         nome = outra.nome;
         setCodigo(outra.getCodigo());
@@ -142,7 +141,6 @@ public class Materia extends Entidade {
         return candidaturas;
     }
 
-    /** Banco de itens da disciplina (questoes dos simulados ENADE). */
     public ArrayList<ItemAvaliacao> getItens() {
         return itens;
     }

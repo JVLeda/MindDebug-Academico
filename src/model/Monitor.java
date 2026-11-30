@@ -25,7 +25,7 @@ public class Monitor extends Usuario implements Moderador {
         return "Monitor";
     }
 
-    /** O monitor ve os proprios horarios em todas as disciplinas, sem abrir uma (RF05H). */
+    // RF05H: monitor consulta os proprios horarios sem abrir uma disciplina.
     @Override
     public ArrayList<ItemMenu> getItensDeMenu() {
         ArrayList<ItemMenu> itens = new ArrayList<>();

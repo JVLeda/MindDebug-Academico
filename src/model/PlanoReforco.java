@@ -4,11 +4,6 @@ import excecao.RegraDeNegocioException;
 
 import java.util.Date;
 
-/**
- * Plano de reforco (nova funcionalidade): nasce de um simulado diagnostico em que a turma foi mal num
- * objeto de conhecimento, junta grupo de estudo e revisao, e termina com um simulado de reavaliacao.
- * O antes x depois compara o percentual de acertos da turma nesse objeto nos dois simulados.
- */
 public class PlanoReforco extends Entidade {
     private ObjetoConhecimento objeto;
     private Aula aula;
@@ -37,19 +32,18 @@ public class PlanoReforco extends Entidade {
         carregarConclusao(simuladoDeReavaliacao, data);
     }
 
-    /** Usado tambem pelo DAO ao carregar um plano ja concluido. */
     public void carregarConclusao(Simulado simuladoDeReavaliacao, Date data) {
         reavaliacao = simuladoDeReavaliacao;
         dataConclusao = data;
         concluido = true;
     }
 
-    /** Percentual de acertos da turma no objeto, no simulado diagnostico; -1 sem dados. */
+    // O percentual e -1 quando nao ha respostas para calcular.
     public double percentualAntes() {
         return diagnostico.mediaNos(diagnostico.itensDoObjeto(objeto));
     }
 
-    /** Percentual de acertos da turma no objeto, no simulado de reavaliacao; -1 sem dados. */
+    // O percentual e -1 quando nao ha respostas para calcular.
     public double percentualDepois() {
         if (reavaliacao == null) {
             return -1;
@@ -61,7 +55,7 @@ public class PlanoReforco extends Entidade {
         return percentualAntes() >= 0 && percentualDepois() >= 0;
     }
 
-    /** Diferenca em pontos percentuais entre depois e antes; so vale com temGanhoMedido(). */
+    // O ganho em pontos percentuais so e valido quando temGanhoMedido() retorna verdadeiro.
     public double calcularGanho() {
         return percentualDepois() - percentualAntes();
     }

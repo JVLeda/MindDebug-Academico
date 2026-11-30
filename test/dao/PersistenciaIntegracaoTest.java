@@ -18,11 +18,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Teste de integracao da persistencia por operacao: faz as acoes pelo controller, como as telas,
- * carrega o banco de novo e confere se tudo foi gravado. Precisa do MySQL com os dados iniciais.
- * Usa o curso de sigla TESTE11 e usuarios com login TESTE11_, apagados no fim.
- */
 public class PersistenciaIntegracaoTest {
     private static final String SIGLA = "TESTE11";
     private static final String[] LOGINS = {"TESTE11_aluno", "TESTE11_monitor", "TESTE11_admin", "TESTE11_prof"};
@@ -71,7 +66,6 @@ public class PersistenciaIntegracaoTest {
                     "12/03/2026", "15:30");
             sistema.getSolicitacoes().aceitarMonitoria(monitor, pedido, null);
 
-
             recusasNaoMudamAMemoria(sistema, admin, periodo, materia, aluno, banco);
             conferirDepoisDeRecarregar(aula, aluno, monitor, professor);
         } finally {
@@ -80,7 +74,6 @@ public class PersistenciaIntegracaoTest {
         verificar(new CursoDao().buscarPorSigla(SIGLA) == null, "dados de teste apagados no fim");
     }
 
-    /** Quando o banco recusa a operacao, os objetos em memoria continuam como estavam. */
     private static void recusasNaoMudamAMemoria(SistemaMindDebug sistema, Usuario admin, Periodo periodo,
             Materia materia, Estudante aluno, BancoDados banco) {
         boolean recusou = false;
@@ -143,7 +136,6 @@ public class PersistenciaIntegracaoTest {
 
     }
 
-    /** As acoes do teste vao para o log de auditoria em nome destas contas, apagadas no fim junto com o log. */
     private static void criarAdministradorEProfessorDeTeste() {
         UsuarioDao usuarioDao = new UsuarioDao();
         usuarioDao.inserir(new Administrador("Administrador de Teste", "TESTE11_admin", "teste11_admin@teste.local", "1234"));

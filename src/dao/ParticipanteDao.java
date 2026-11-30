@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.Materia;
 import model.Usuario;
@@ -12,17 +11,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a tabela participantes: os alunos e monitores enturmados em cada materia.
- * O professor nao entra aqui; ele fica em materias.professor_id.
- */
 public class ParticipanteDao extends AcessoBanco {
 
     public ArrayList<Usuario> listarDaMateria(Materia materia) {
         return new UsuarioDao().listarParticipantesDaMateria(materia.getId());
     }
 
-    /** Usado pelo BancoDao: liga cada participante a sua materia. */
     void listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, Usuario> usuarios)
             throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement("SELECT materia_id, usuario_id FROM participantes");
@@ -38,7 +32,6 @@ public class ParticipanteDao extends AcessoBanco {
         consulta.close();
     }
 
-    /** Enturma o usuario na materia. O mesmo usuario nao entra duas vezes. */
     public void adicionar(Materia materia, Usuario usuario) {
         Connection conexao = abrirConexao();
         try {
@@ -47,17 +40,16 @@ public class ParticipanteDao extends AcessoBanco {
             consulta.setInt(1, materia.getId());
             consulta.setInt(2, usuario.getId());
             if (contar(consulta) > 0) {
-                throw new RegraDeNegocioException("O usuario ja participa desta materia.");
+                throw new RegraDeNegocioException("O usuario ja participa desta disciplina.");
             }
             inserir(conexao, materia, usuario);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao enturmar o usuario: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao enturmar o usuario: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Tambem usado pelo BancoDao, dentro da transacao dele. */
     void inserir(Connection conexao, Materia materia, Usuario usuario) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO participantes (materia_id, usuario_id) VALUES (?, ?)");
@@ -77,7 +69,7 @@ public class ParticipanteDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao retirar o usuario da materia: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao retirar o usuario da disciplina: ", erro);
         } finally {
             fechar(conexao);
         }

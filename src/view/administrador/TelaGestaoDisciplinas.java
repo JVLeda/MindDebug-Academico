@@ -18,10 +18,6 @@ import view.JanelaPrincipal;
 import view.TabelaSimples;
 import view.TelaBase;
 
-/**
- * Gestao de Disciplinas (RF04J): nome, codigo, carga horaria e o professor responsavel,
- * um por vez (prova 2 de ES). O professor de uma disciplina ja cadastrada muda por "Designar".
- */
 public class TelaGestaoDisciplinas extends TelaBase {
     private Validador validador = new Validador();
     private ComboBox<Curso> cursos;
@@ -63,7 +59,7 @@ public class TelaGestaoDisciplinas extends TelaBase {
         editar.setOnAction(new AcaoEditarDisciplina(this));
         Button designar = new Button("Designar o professor escolhido");
         designar.setOnAction(new AcaoDesignarProfessor(this));
-        Button removerProfessor = new Button("Tirar o professor");
+        Button removerProfessor = new Button("Retirar o professor");
         removerProfessor.setOnAction(new AcaoRemoverProfessorDaDisciplina(this));
         Button remover = new Button("Remover");
         remover.setOnAction(new AcaoRemoverDisciplina(this));
@@ -77,34 +73,6 @@ public class TelaGestaoDisciplinas extends TelaBase {
         atualizarPeriodos();
         novo();
         return conteudo;
-    }
-
-    private VBox montarFormulario() {
-        modo = new Label();
-        modo.getStyleClass().add("texto-secundario");
-        modo.setWrapText(true);
-        nome = new TextField();
-        codigo = new TextField();
-        cargaHoraria = new TextField();
-        professores = new ComboBox<>();
-        professores.getItems().setAll(getSistema().getUsuarios().listarProfessores());
-        professores.setMaxWidth(Double.MAX_VALUE);
-        Button limpar = new Button("Nova disciplina");
-        limpar.setOnAction(new AcaoNovaDisciplina(this));
-        Button salvar = new Button("Salvar");
-        salvar.getStyleClass().add("botao-principal");
-        salvar.setOnAction(new AcaoSalvarDisciplina(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Nome", nome);
-        formulario.adicionarCampo("Codigo", codigo);
-        formulario.adicionarCampo("Carga horaria", cargaHoraria);
-        formulario.adicionarCampo("Professor", professores);
-        formulario.adicionarBotoes(limpar, salvar);
-
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(modo, formulario);
-        return caixa;
     }
 
     public void atualizarPeriodos() {
@@ -219,6 +187,34 @@ public class TelaGestaoDisciplinas extends TelaBase {
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }
+    }
+
+    private VBox montarFormulario() {
+        modo = new Label();
+        modo.getStyleClass().add("texto-secundario");
+        modo.setWrapText(true);
+        nome = new TextField();
+        codigo = new TextField();
+        cargaHoraria = new TextField();
+        professores = new ComboBox<>();
+        professores.getItems().setAll(getSistema().getUsuarios().listarProfessores());
+        professores.setMaxWidth(Double.MAX_VALUE);
+        Button limpar = new Button("Nova disciplina");
+        limpar.setOnAction(new AcaoNovaDisciplina(this));
+        Button salvar = new Button("Salvar");
+        salvar.getStyleClass().add("botao-principal");
+        salvar.setOnAction(new AcaoSalvarDisciplina(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Nome", nome);
+        formulario.adicionarCampo("Codigo", codigo);
+        formulario.adicionarCampo("Carga horaria", cargaHoraria);
+        formulario.adicionarCampo("Professor", professores);
+        formulario.adicionarBotoes(limpar, salvar);
+
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(modo, formulario);
+        return caixa;
     }
 
     private Materia disciplinaSelecionada() {

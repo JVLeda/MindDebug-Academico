@@ -24,11 +24,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Dashboard de entendimento da disciplina: indicadores, media por aula, status das aulas e tabela.
- * Os calculos ficam no model (Materia e Aula); a tela so escreve os valores.
- * Feedback e anonimo: so aparecem medias da turma (RN3A).
- */
 public class TelaDashboard extends TelaBase {
 
     public TelaDashboard(JanelaPrincipal janela) {
@@ -43,7 +38,7 @@ public class TelaDashboard extends TelaBase {
     @Override
     protected Node montarConteudo() {
         HBox graficos = ladoALado(cartao("Media por aula", montarGraficoDeMedias()),
-                cartao("Status das aulas", montarGraficoDeStatus()));
+                cartao("Situacao das aulas", montarGraficoDeStatus()));
 
         VBox conteudo = new VBox(16);
         Label alerta = montarAlerta();
@@ -60,7 +55,15 @@ public class TelaDashboard extends TelaBase {
         return conteudo;
     }
 
-    /** RF3A: aulas com media abaixo da esperada aparecem num aviso no topo do dashboard. */
+    public void abrirPlanejamento() {
+        janela.abrir(ItemMenu.AULAS);
+    }
+
+    public void abrirMonitores() {
+        janela.abrir(ItemMenu.MONITORES);
+    }
+
+    // RF3A: destacar aulas com media abaixo da esperada.
     private Label montarAlerta() {
         String aulasAbaixo = "";
         int quantidade = 0;
@@ -84,7 +87,6 @@ public class TelaDashboard extends TelaBase {
         return alerta;
     }
 
-    /** Atalhos da prova 3 de ES, so para quem tem esses itens no menu. */
     private HBox montarAtalhos() {
         HBox atalhos = new HBox(8);
         if (getUsuarioLogado().getItensDaMateria().contains(ItemMenu.AULAS)) {
@@ -115,7 +117,6 @@ public class TelaDashboard extends TelaBase {
         return lista;
     }
 
-    /** Nova funcionalidade: percentual de acertos da turma no objeto, no diagnostico e na reavaliacao. */
     private TabelaSimples<LinhaPlanoReforco> montarPlanos() {
         TabelaSimples<LinhaPlanoReforco> tabela = new TabelaSimples<>();
         tabela.adicionarColuna("Objeto de conhecimento", "objeto");
@@ -130,14 +131,6 @@ public class TelaDashboard extends TelaBase {
         }
         tabela.setItens(linhas);
         return tabela;
-    }
-
-    public void abrirPlanejamento() {
-        janela.abrir(ItemMenu.AULAS);
-    }
-
-    public void abrirMonitores() {
-        janela.abrir(ItemMenu.MONITORES);
     }
 
     private FlowPane montarIndicadores() {
@@ -157,6 +150,13 @@ public class TelaDashboard extends TelaBase {
     }
 
     private VBox montarGraficoDeMedias() {
+        VBox caixa = new VBox(8);
+        caixa.getChildren().addAll(criarGraficoDeMedias(getMateriaAberta().getAulas()), montarLegenda());
+        return caixa;
+    }
+
+    // POO 1.2 e 1.8: metodo estatico com parametros e ArrayList; ES 7: teste sem banco.
+    public static BarChart<String, Number> criarGraficoDeMedias(ArrayList<Aula> aulas) {
         CategoryAxis eixoAulas = new CategoryAxis();
         eixoAulas.setAnimated(false);
         NumberAxis eixoMedia = new NumberAxis(0, 10, 2);
@@ -170,10 +170,9 @@ public class TelaDashboard extends TelaBase {
 
         XYChart.Series<String, Number> medias = new XYChart.Series<>();
         ArrayList<XYChart.Data<String, Number>> barras = new ArrayList<>();
-        ArrayList<Aula> aulas = getMateriaAberta().getAulas();
         for (int i = 0; i < aulas.size(); i++) {
             Aula aula = aulas.get(i);
-            XYChart.Data<String, Number> barra = new XYChart.Data<>((i + 1) + ". " + aula.getTitulo(), aula.calcularMedia());
+            XYChart.Data<String, Number> barra = new XYChart.Data<>("A" + (i + 1), aula.calcularMedia());
             medias.getData().add(barra);
             barras.add(barra);
         }
@@ -183,9 +182,7 @@ public class TelaDashboard extends TelaBase {
             barras.get(i).getNode().getStyleClass().add(classeDoStatus(aulas.get(i).getStatusAula()));
         }
 
-        VBox caixa = new VBox(8);
-        caixa.getChildren().addAll(grafico, montarLegenda());
-        return caixa;
+        return grafico;
     }
 
     private PieChart montarGraficoDeStatus() {
@@ -228,19 +225,20 @@ public class TelaDashboard extends TelaBase {
         tabela.adicionarColuna("Data", "data");
         tabela.adicionarColuna("Participacao", "participacao");
         tabela.adicionarColuna("Media", "media");
-        tabela.adicionarColuna("Status", "status");
+        tabela.adicionarColuna("Situacao", "status");
         tabela.adicionarColuna("Acao pedagogica", "acaoPedagogica");
 
         int alunos = getMateriaAberta().getEstudantes().size();
         ArrayList<LinhaAulaDashboard> linhas = new ArrayList<>();
-        for (Aula aula : getMateriaAberta().getAulas()) {
-            linhas.add(new LinhaAulaDashboard(aula, alunos));
+        ArrayList<Aula> aulas = getMateriaAberta().getAulas();
+        for (int i = 0; i < aulas.size(); i++) {
+            linhas.add(new LinhaAulaDashboard(aulas.get(i), alunos, i + 1));
         }
         tabela.setItens(linhas);
         return tabela;
     }
 
-    private String classeDoStatus(StatusAula status) {
+    private static String classeDoStatus(StatusAula status) {
         switch (status) {
             case CRITICO:
                 return "status-critico";

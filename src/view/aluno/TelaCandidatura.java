@@ -13,10 +13,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Candidatura a monitoria (RF03): o aluno explica por que quer ser monitor da disciplina e acompanha
- * a resposta do professor. Uma candidatura pendente por vez.
- */
 public class TelaCandidatura extends TelaBase {
     private TextArea motivacao;
     private TabelaSimples<LinhaMinhaCandidatura> minhas;
@@ -35,7 +31,7 @@ public class TelaCandidatura extends TelaBase {
         motivacao = new TextArea();
         motivacao.setPrefRowCount(4);
         motivacao.setWrapText(true);
-        motivacao.setPromptText("por que voce quer ser monitor desta disciplina?");
+        motivacao.setPromptText("Por que voce quer ser monitor desta disciplina?");
         Button enviar = new Button("Enviar candidatura");
         enviar.getStyleClass().add("botao-principal");
         enviar.setOnAction(new AcaoEnviarCandidatura(this));

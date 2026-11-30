@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import model.Perfil;
 
 import java.sql.Connection;
@@ -10,10 +9,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a tabela perfis. Os perfis sao fixos (os mesmos do enum Perfil) e sao gravados
- * uma vez, quando as tabelas sao criadas; por isso aqui so ha consultas.
- */
 public class PerfilDao extends AcessoBanco {
 
     public ArrayList<Perfil> listar() {
@@ -32,13 +27,12 @@ public class PerfilDao extends AcessoBanco {
             consulta.close();
             return perfis;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar perfis: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar perfis: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Quantos usuarios cada perfil tem. Perfil sem usuarios aparece com zero (LEFT JOIN). */
     public HashMap<Perfil, Integer> contarUsuariosPorPerfil() {
         Connection conexao = abrirConexao();
         try {
@@ -57,7 +51,7 @@ public class PerfilDao extends AcessoBanco {
             consulta.close();
             return quantidades;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao contar usuarios por perfil: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao contar usuarios por perfil: ", erro);
         } finally {
             fechar(conexao);
         }

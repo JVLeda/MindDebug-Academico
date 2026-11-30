@@ -2,12 +2,9 @@ package model;
 
 import java.util.Date;
 
-/**
- * Documento oficial de onde vem a matriz (portaria do MEC ou do Inep). Guarda o endereco, a situacao
- * e quando e como foi conferido, para que nenhum dado da matriz pareca mais oficial do que e.
- */
 public class FonteNormativa extends Entidade {
     private String titulo;
+    private String area;
     private String url;
     private String situacao;
     private String observacao;
@@ -19,6 +16,21 @@ public class FonteNormativa extends Entidade {
         this.situacao = situacao;
         this.observacao = observacao;
         this.dataVerificacao = dataVerificacao;
+    }
+
+    public String getArea() {
+        return area;
+    }
+
+    public void setArea(String area) {
+        this.area = area;
+    }
+
+    public boolean permiteArea(String areaCurso, ComponenteEnade componente) {
+        if (area == null) {
+            return componente == ComponenteEnade.FORMACAO_GERAL;
+        }
+        return area.equals(areaCurso);
     }
 
     public String getTitulo() {

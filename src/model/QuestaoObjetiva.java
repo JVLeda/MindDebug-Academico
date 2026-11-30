@@ -4,7 +4,6 @@ import excecao.DadoInvalidoException;
 
 import java.util.ArrayList;
 
-/** Questao de multipla escolha com cinco alternativas, A a E, e uma so correta. */
 public class QuestaoObjetiva extends ItemAvaliacao {
     public static final int ALTERNATIVAS = 5;
 
@@ -15,7 +14,7 @@ public class QuestaoObjetiva extends ItemAvaliacao {
         super(autor, competencia, objeto, dificuldade, textoBase, enunciado, fonte);
     }
 
-    /** As alternativas entram em ordem (A, B, C, D, E); a segunda correta e recusada. */
+    // As alternativas seguem A a E e apenas uma pode ser correta.
     @Override
     public void adicionarAlternativa(AlternativaItem alternativa) {
         if (alternativa == null) {

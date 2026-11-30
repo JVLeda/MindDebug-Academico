@@ -3,7 +3,6 @@ package view.professor;
 import model.EntregaAtividade;
 import view.Formato;
 
-/** Uma linha da tabela de entregas de uma atividade. */
 public class LinhaEntrega {
     private EntregaAtividade entrega;
 

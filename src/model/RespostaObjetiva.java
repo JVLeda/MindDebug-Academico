@@ -1,6 +1,5 @@
 package model;
 
-/** A alternativa que o aluno marcou numa questao objetiva. */
 public class RespostaObjetiva {
     private ItemAvaliacao item;
     private AlternativaItem alternativa;

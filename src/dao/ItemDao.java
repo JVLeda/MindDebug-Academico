@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.AlternativaItem;
 import model.CompetenciaEnade;
@@ -18,13 +17,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 
-/**
- * Acesso ao banco de itens (itens_avaliacao e alternativas_item). A questao e as cinco alternativas
- * sao gravadas na mesma transacao: ou entra tudo, ou nada.
- */
 public class ItemDao extends AcessoBanco {
 
-    /** Usado pelo BancoDao: coloca cada questao na sua materia e devolve as questoes pelo id. */
     HashMap<Integer, ItemAvaliacao> listar(Connection conexao, HashMap<Integer, Materia> materias,
             HashMap<Integer, Usuario> usuarios, HashMap<Integer, CompetenciaEnade> competencias,
             HashMap<Integer, ObjetoConhecimento> objetos) throws SQLException {
@@ -51,7 +45,6 @@ public class ItemDao extends AcessoBanco {
         return itens;
     }
 
-    /** Usado pelo BancoDao: coloca as alternativas em cada questao, na ordem A a E, e devolve as alternativas pelo id. */
     HashMap<Integer, AlternativaItem> listarAlternativas(Connection conexao, HashMap<Integer, ItemAvaliacao> itens)
             throws SQLException {
         HashMap<Integer, AlternativaItem> alternativas = new HashMap<>();
@@ -73,7 +66,6 @@ public class ItemDao extends AcessoBanco {
         return alternativas;
     }
 
-    /** Depois das alternativas: marca como aprovadas as questoes que estao assim no banco. */
     void marcarAprovados(Connection conexao, HashMap<Integer, ItemAvaliacao> itens) throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement("SELECT id FROM itens_avaliacao WHERE aprovado = TRUE");
         ResultSet resultado = consulta.executeQuery();
@@ -85,15 +77,6 @@ public class ItemDao extends AcessoBanco {
         }
         resultado.close();
         consulta.close();
-    }
-
-    /** Cria a questao do tipo gravado no banco (objetiva ou discursiva). */
-    private ItemAvaliacao criarItem(String tipo, Usuario autor, CompetenciaEnade competencia, ObjetoConhecimento objeto,
-            Dificuldade dificuldade, String textoBase, String enunciado, String fonte) {
-        if ("Discursiva".equals(tipo)) {
-            return new QuestaoDiscursiva(autor, competencia, objeto, dificuldade, textoBase, enunciado, fonte);
-        }
-        return new QuestaoObjetiva(autor, competencia, objeto, dificuldade, textoBase, enunciado, fonte);
     }
 
     public void inserir(Materia materia, ItemAvaliacao item) {
@@ -118,28 +101,14 @@ public class ItemDao extends AcessoBanco {
             comando.close();
             int idDoItem = lerUltimoId(conexao, "itens_avaliacao");
 
-            for (AlternativaItem alternativa : item.getAlternativas()) {
-                PreparedStatement insercao = conexao.prepareStatement(
-                        "INSERT INTO alternativas_item (item_id, letra, texto, justificativa, correta) VALUES (?, ?, ?, ?, ?)");
-                insercao.setInt(1, idDoItem);
-                insercao.setString(2, String.valueOf(alternativa.getLetra()));
-                insercao.setString(3, alternativa.getTexto());
-                insercao.setString(4, alternativa.getJustificativa());
-                insercao.setBoolean(5, alternativa.isCorreta());
-                insercao.executeUpdate();
-                insercao.close();
-                alternativa.setId(lerUltimoId(conexao, "alternativas_item"));
-            }
+            inserirAlternativas(conexao, item, idDoItem);
             conexao.commit();
             gravou = true;
             item.setId(idDoItem);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao cadastrar a questao. Nada foi gravado. Detalhe: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao cadastrar a questao. Nada foi gravado. Detalhe: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
@@ -154,20 +123,20 @@ public class ItemDao extends AcessoBanco {
             }
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao mudar a situacao da questao: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao mudar a situacao da questao: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Questao que ja esta em algum simulado nao e apagada. */
+    // Questao vinculada a simulado nao pode ser excluida.
     public void remover(ItemAvaliacao item) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
         try {
             conexao.setAutoCommit(false);
             if (contarPorId(conexao, "SELECT COUNT(*) FROM questoes_simulado WHERE item_id = ?", item.getId()) > 0) {
-                throw new RegraDeNegocioException("A questao esta em um simulado e nao pode ser excluida.");
+                throw new RegraDeNegocioException("A questao esta em um simulado e nao pode ser removida.");
             }
             String[] comandos = {"DELETE FROM alternativas_item WHERE item_id = ?", "DELETE FROM itens_avaliacao WHERE id = ?"};
             for (String sql : comandos) {
@@ -179,12 +148,32 @@ public class ItemDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao excluir a questao: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao remover a questao: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
+        }
+    }
+
+    private ItemAvaliacao criarItem(String tipo, Usuario autor, CompetenciaEnade competencia, ObjetoConhecimento objeto,
+            Dificuldade dificuldade, String textoBase, String enunciado, String fonte) {
+        if ("Discursiva".equals(tipo)) {
+            return new QuestaoDiscursiva(autor, competencia, objeto, dificuldade, textoBase, enunciado, fonte);
+        }
+        return new QuestaoObjetiva(autor, competencia, objeto, dificuldade, textoBase, enunciado, fonte);
+    }
+
+    private void inserirAlternativas(Connection conexao, ItemAvaliacao item, int idDoItem) throws SQLException {
+        for (AlternativaItem alternativa : item.getAlternativas()) {
+            PreparedStatement insercao = conexao.prepareStatement(
+                    "INSERT INTO alternativas_item (item_id, letra, texto, justificativa, correta) VALUES (?, ?, ?, ?, ?)");
+            insercao.setInt(1, idDoItem);
+            insercao.setString(2, String.valueOf(alternativa.getLetra()));
+            insercao.setString(3, alternativa.getTexto());
+            insercao.setString(4, alternativa.getJustificativa());
+            insercao.setBoolean(5, alternativa.isCorreta());
+            insercao.executeUpdate();
+            insercao.close();
+            alternativa.setId(lerUltimoId(conexao, "alternativas_item"));
         }
     }
 }

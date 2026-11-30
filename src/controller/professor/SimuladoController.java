@@ -20,10 +20,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 
-/**
- * Simulados ENADE da disciplina, modulo do Professor: montar com questoes aprovadas, publicar,
- * encerrar e corrigir as questoes discursivas pela rubrica.
- */
 public class SimuladoController extends ControllerBase {
     private SimuladoDao simuladoDao = new SimuladoDao();
 
@@ -48,11 +44,11 @@ public class SimuladoController extends ControllerBase {
         return simulado;
     }
 
-    /** Questoes aprovadas do banco da disciplina que ainda nao estao no simulado. */
     public ArrayList<ItemAvaliacao> listarQuestoesDisponiveis(Materia materia, Simulado simulado) {
         ArrayList<ItemAvaliacao> lista = new ArrayList<>();
         for (ItemAvaliacao item : materia.getItens()) {
-            if (item.isAprovado() && !simulado.getItens().contains(item)) {
+            if (item.isAprovado() && !simulado.getItens().contains(item)
+                    && new BancoDeQuestoesController(banco).itemDaArea(materia, item)) {
                 lista.add(item);
             }
         }
@@ -64,6 +60,7 @@ public class SimuladoController extends ControllerBase {
         if (item == null || !materia.getItens().contains(item)) {
             throw new DadoInvalidoException("Escolha uma questao do banco da disciplina.");
         }
+        new BancoDeQuestoesController(banco).exigirArea(materia, item.getCompetencia(), item.getObjeto());
         simulado.adicionarItem(item);
         try {
             simuladoDao.adicionarQuestao(simulado, item);
@@ -85,9 +82,11 @@ public class SimuladoController extends ControllerBase {
         simulado.removerItem(item);
     }
 
-    /** Depois de publicado, os alunos respondem e as questoes e a finalidade ficam fixas. */
     public void publicar(Usuario usuarioLogado, Materia materia, Simulado simulado) {
         exigirSimuladoDaMateria(usuarioLogado, materia, simulado, "publicar simulado");
+        for (ItemAvaliacao item : simulado.getItens()) {
+            new BancoDeQuestoesController(banco).exigirArea(materia, item.getCompetencia(), item.getObjeto());
+        }
         simulado.publicar();
         try {
             simuladoDao.atualizarSituacao(simulado, SituacaoSimulado.PUBLICADO);
@@ -97,7 +96,6 @@ public class SimuladoController extends ControllerBase {
         }
     }
 
-    /** Encerrado, o simulado nao recebe mais respostas; o resultado continua no painel. */
     public void encerrar(Usuario usuarioLogado, Materia materia, Simulado simulado) {
         exigirSimuladoDaMateria(usuarioLogado, materia, simulado, "encerrar simulado");
         simulado.encerrar();
@@ -109,7 +107,6 @@ public class SimuladoController extends ControllerBase {
         }
     }
 
-    /** Respostas discursivas dos alunos que ja finalizaram o simulado, para corrigir. */
     public ArrayList<RespostaDiscursiva> listarDiscursivasParaCorrigir(Usuario usuarioLogado, Materia materia,
             Simulado simulado) {
         exigirSimuladoDaMateria(usuarioLogado, materia, simulado, "corrigir simulado");
@@ -122,7 +119,6 @@ public class SimuladoController extends ControllerBase {
         return lista;
     }
 
-    /** Cada criterio da rubrica recebe nota de 0 a 10; a nota da questao e a media dos criterios. */
     public void corrigirDiscursiva(Usuario usuarioLogado, Materia materia, Simulado simulado, RespostaDiscursiva resposta,
             HashMap<CriterioRubrica, Integer> notas, String comentario) {
         if (!listarDiscursivasParaCorrigir(usuarioLogado, materia, simulado).contains(resposta)) {
@@ -138,10 +134,7 @@ public class SimuladoController extends ControllerBase {
             }
             validador.nota(nota);
         }
-        String texto = "";
-        if (comentario != null) {
-            texto = comentario.trim();
-        }
+        String texto = validador.textoOpcional(comentario);
         simuladoDao.corrigirDiscursiva(resposta, notas, texto);
         resposta.corrigir(notas, texto);
     }

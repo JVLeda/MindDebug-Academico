@@ -8,7 +8,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/** Cada aula tem um chat proprio; a tela mostra o da aula escolhida. */
 public class TelaChatsPorAula extends TelaBase {
     private ComboBox<Aula> aulas;
     private VBox areaDoChat;

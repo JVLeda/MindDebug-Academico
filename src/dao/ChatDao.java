@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.Chat;
@@ -16,19 +15,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso as tabelas chats e mensagens. Cada materia tem um chat GERAL e um de EQUIPE;
- * cada aula tem um chat AULA e cada grupo de estudo um chat GRUPO. Os chats sao criados pelo MateriaDao,
- * pelo AulaDao e pelo GrupoEstudoDao, na mesma transacao do dono.
- */
 public class ChatDao extends AcessoBanco {
     // Trechos de WHERE que escolhem o chat; o parametro e o id da materia ou da aula.
     private static final String CHAT_GERAL = "c.materia_id = ? AND c.tipo = 'GERAL'";
     private static final String CHAT_EQUIPE = "c.materia_id = ? AND c.tipo = 'EQUIPE'";
     private static final String CHAT_DA_AULA = "c.aula_id = ?";
     private static final String CHAT_DO_GRUPO = "c.grupo_id = ?";
-
-    // ------------------------------------------------------------------ consultas
 
     public ArrayList<Mensagem> listarDoChatGeral(Materia materia) {
         return listarMensagens(CHAT_GERAL, materia.getId());
@@ -42,34 +34,6 @@ public class ChatDao extends AcessoBanco {
         return listarMensagens(CHAT_DA_AULA, aula.getId());
     }
 
-    public ArrayList<Mensagem> listarDoChatDoGrupo(GrupoEstudo grupo) {
-        return listarMensagens(CHAT_DO_GRUPO, grupo.getId());
-    }
-
-    private ArrayList<Mensagem> listarMensagens(String filtro, int id) {
-        HashMap<Integer, Usuario> usuarios = new UsuarioDao().usuariosPorId();
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement consulta = conexao.prepareStatement(
-                    "SELECT m.id, m.autor_id, m.texto, m.data_envio, m.hora_envio "
-                            + "FROM mensagens m JOIN chats c ON c.id = m.chat_id WHERE " + filtro + " ORDER BY m.id");
-            consulta.setInt(1, id);
-            ResultSet resultado = consulta.executeQuery();
-            ArrayList<Mensagem> mensagens = new ArrayList<>();
-            while (resultado.next()) {
-                mensagens.add(criarMensagem(resultado, usuarios.get(resultado.getInt("autor_id"))));
-            }
-            resultado.close();
-            consulta.close();
-            return mensagens;
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar mensagens: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    /** Usado pelo BancoDao: devolve, pelo id do chat, o objeto Chat que ja existe na materia, na aula ou no grupo. */
     HashMap<Integer, Chat> listarChats(Connection conexao, HashMap<Integer, Materia> materias,
             HashMap<Integer, Aula> aulas, HashMap<Integer, GrupoEstudo> grupos) throws SQLException {
         HashMap<Integer, Chat> mapa = new HashMap<>();
@@ -99,7 +63,6 @@ public class ChatDao extends AcessoBanco {
         return mapa;
     }
 
-    /** Usado pelo BancoDao: coloca cada mensagem dentro do seu chat. */
     void listarMensagens(Connection conexao, HashMap<Integer, Chat> chats, HashMap<Integer, Usuario> usuarios)
             throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(
@@ -115,19 +78,6 @@ public class ChatDao extends AcessoBanco {
         resultado.close();
         consulta.close();
     }
-
-    private Mensagem criarMensagem(ResultSet resultado, Usuario autor) throws SQLException {
-        Mensagem mensagem = new Mensagem(
-                autor,
-                resultado.getString("texto"),
-                resultado.getDate("data_envio"),
-                resultado.getString("hora_envio")
-        );
-        mensagem.setId(resultado.getInt("id"));
-        return mensagem;
-    }
-
-    // ------------------------------------------------------------------ gravacao
 
     public void enviarNoChatGeral(Materia materia, Mensagem mensagem) {
         enviar(CHAT_GERAL, materia.getId(), mensagem);
@@ -145,7 +95,6 @@ public class ChatDao extends AcessoBanco {
         enviar(CHAT_DO_GRUPO, grupo.getId(), mensagem);
     }
 
-    /** Usado pelo GrupoEstudoDao, na transacao que cria o grupo. */
     void criarChatDoGrupo(Connection conexao, int grupoId) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement("INSERT INTO chats (tipo, grupo_id) VALUES ('GRUPO', ?)");
         comando.setInt(1, grupoId);
@@ -153,7 +102,6 @@ public class ChatDao extends AcessoBanco {
         comando.close();
     }
 
-    /** Usado pelo GrupoEstudoDao, na transacao que exclui o grupo: as mensagens saem antes do chat. */
     void apagarChatDoGrupo(Connection conexao, int grupoId) throws SQLException {
         String[] comandos = {
             "DELETE FROM mensagens WHERE chat_id IN (SELECT id FROM chats WHERE grupo_id = ?)",
@@ -167,28 +115,6 @@ public class ChatDao extends AcessoBanco {
         }
     }
 
-    private void enviar(String filtro, int id, Mensagem mensagem) {
-        Connection conexao = abrirConexao();
-        boolean gravou = false;
-        try {
-            conexao.setAutoCommit(false);
-            int chatId = buscarIdDoChat(conexao, filtro, id);
-            inserirMensagem(conexao, chatId, mensagem, false);
-            int idGerado = lerUltimoId(conexao, "mensagens");
-
-            conexao.commit();
-            gravou = true;
-            mensagem.setId(idGerado);
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao enviar a mensagem. Nada foi gravado. Detalhe: " + erro.getMessage());
-        } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
-        }
-    }
-
     public void removerMensagem(Mensagem mensagem) {
         Connection conexao = abrirConexao();
         try {
@@ -197,16 +123,12 @@ public class ChatDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao apagar a mensagem: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao remover a mensagem: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /**
-     * Usado pelo BancoDao, dentro da transacao dele: regrava todos os chats, com ids em sequencia,
-     * e as mensagens de cada um com o id que ja tem.
-     */
     void inserirTodos(Connection conexao, ArrayList<Materia> materias) throws SQLException {
         int chatId = 1;
         for (Materia materia : materias) {
@@ -222,6 +144,59 @@ public class ChatDao extends AcessoBanco {
                 inserirChat(conexao, chatId, "GRUPO", 0, 0, grupo.getId(), grupo.getChat());
                 chatId++;
             }
+        }
+    }
+
+    private ArrayList<Mensagem> listarMensagens(String filtro, int id) {
+        HashMap<Integer, Usuario> usuarios = new UsuarioDao().usuariosPorId();
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement consulta = conexao.prepareStatement(
+                    "SELECT m.id, m.autor_id, m.texto, m.data_envio, m.hora_envio "
+                            + "FROM mensagens m JOIN chats c ON c.id = m.chat_id WHERE " + filtro + " ORDER BY m.id");
+            consulta.setInt(1, id);
+            ResultSet resultado = consulta.executeQuery();
+            ArrayList<Mensagem> mensagens = new ArrayList<>();
+            while (resultado.next()) {
+                mensagens.add(criarMensagem(resultado, usuarios.get(resultado.getInt("autor_id"))));
+            }
+            resultado.close();
+            consulta.close();
+            return mensagens;
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao consultar mensagens: ", erro);
+        } finally {
+            fechar(conexao);
+        }
+    }
+
+    private Mensagem criarMensagem(ResultSet resultado, Usuario autor) throws SQLException {
+        Mensagem mensagem = new Mensagem(
+                autor,
+                resultado.getString("texto"),
+                resultado.getDate("data_envio"),
+                resultado.getString("hora_envio")
+        );
+        mensagem.setId(resultado.getInt("id"));
+        return mensagem;
+    }
+
+    private void enviar(String filtro, int id, Mensagem mensagem) {
+        Connection conexao = abrirConexao();
+        boolean gravou = false;
+        try {
+            conexao.setAutoCommit(false);
+            int chatId = buscarIdDoChat(conexao, filtro, id);
+            inserirMensagem(conexao, chatId, mensagem, false);
+            int idGerado = lerUltimoId(conexao, "mensagens");
+
+            conexao.commit();
+            gravou = true;
+            mensagem.setId(idGerado);
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao enviar a mensagem. Nada foi gravado. Detalhe: ", erro);
+        } finally {
+            encerrarTransacao(conexao, gravou);
         }
     }
 
@@ -242,7 +217,6 @@ public class ChatDao extends AcessoBanco {
         }
     }
 
-    /** Com comId verdadeiro, grava o id que a mensagem ja tem; senao, o banco gera o id. */
     private void inserirMensagem(Connection conexao, int chatId, Mensagem mensagem, boolean comId) throws SQLException {
         PreparedStatement comando;
         int posicao = 1;

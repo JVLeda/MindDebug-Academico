@@ -19,11 +19,6 @@ import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a tabela usuarios e as tabelas de cada perfil (estudantes, professores e monitores).
- * Toda gravacao que mexe em mais de uma tabela acontece numa transacao:
- * ou tudo e gravado, ou nada muda no banco.
- */
 public class UsuarioDao extends AcessoBanco {
 
     // Os dados do curso vem junto para montar o Estudante sem outra consulta.
@@ -38,8 +33,6 @@ public class UsuarioDao extends AcessoBanco {
                     + "LEFT JOIN cursos c ON c.id = e.curso_id "
                     + "LEFT JOIN professores p ON p.usuario_id = u.id "
                     + "LEFT JOIN monitores m ON m.usuario_id = u.id ";
-
-    // ------------------------------------------------------------------ consultas
 
     public ArrayList<Usuario> listar() {
         return consultar(CONSULTA + "ORDER BY u.id", null, 0);
@@ -57,100 +50,11 @@ public class UsuarioDao extends AcessoBanco {
         return encontrados.get(0);
     }
 
-    /** Roda a consulta com um parametro de texto, um numero maior que zero, ou nenhum dos dois. */
-    private ArrayList<Usuario> consultar(String sql, String texto, int numero) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement consulta = conexao.prepareStatement(sql);
-            if (texto != null) {
-                consulta.setString(1, texto);
-            } else if (numero > 0) {
-                consulta.setInt(1, numero);
-            }
-            ArrayList<Usuario> usuarios = lerUsuarios(consulta, new HashMap<Integer, Curso>());
-            consulta.close();
-            return usuarios;
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar usuarios: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    /**
-     * Usado pelo BancoDao ao carregar tudo: os estudantes recebem os mesmos objetos Curso
-     * que o BancoDao ja leu.
-     */
     ArrayList<Usuario> listar(Connection conexao, HashMap<Integer, Curso> cursos) throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(CONSULTA + "ORDER BY u.id");
         ArrayList<Usuario> usuarios = lerUsuarios(consulta, cursos);
         consulta.close();
         return usuarios;
-    }
-
-    private ArrayList<Usuario> lerUsuarios(PreparedStatement consulta, HashMap<Integer, Curso> cursos)
-            throws SQLException {
-        ArrayList<Usuario> usuarios = new ArrayList<>();
-        ResultSet resultado = consulta.executeQuery();
-        while (resultado.next()) {
-            Usuario usuario = criarUsuario(resultado, cursos);
-            usuario.setId(resultado.getInt("id"));
-            usuario.setMatricula(resultado.getString("matricula"));
-            usuario.setAtivo(resultado.getBoolean("ativo"));
-            usuario.setTrocaDeSenhaObrigatoria(resultado.getBoolean("trocar_senha"));
-            usuarios.add(usuario);
-        }
-        resultado.close();
-        return usuarios;
-    }
-
-    private Usuario criarUsuario(ResultSet resultado, HashMap<Integer, Curso> cursos) throws SQLException {
-        Perfil perfil = Perfil.buscarPorCodigo(resultado.getInt("perfil_id"));
-        if (perfil == null) {
-            throw new PersistenciaException("Usuario com perfil desconhecido: " + resultado.getInt("perfil_id"));
-        }
-
-        String nome = resultado.getString("nome");
-        String login = resultado.getString("login");
-        String email = resultado.getString("email");
-        String senha = resultado.getString("senha");
-
-        switch (perfil) {
-            case ADMINISTRADOR:
-                return new Administrador(nome, login, email, senha);
-            case PROFESSOR:
-                Professor professor = new Professor(nome, login, email, senha);
-                professor.setTitulacao(textoOuVazio(resultado.getString("titulacao")));
-                professor.setAreaAtuacao(textoOuVazio(resultado.getString("area_atuacao")));
-                return professor;
-            case MONITOR:
-                return new Monitor(nome, login, email, senha, resultado.getString("tipo"));
-            default:
-                Curso curso = buscarCurso(resultado, cursos);
-                return new Estudante(nome, email, resultado.getString("matricula"), senha, curso);
-        }
-    }
-
-    /** Reaproveita o curso ja montado; dois estudantes do mesmo curso apontam para o mesmo objeto. */
-    private Curso buscarCurso(ResultSet resultado, HashMap<Integer, Curso> cursos) throws SQLException {
-        int cursoId = resultado.getInt("curso_id");
-        if (cursoId == 0) {
-            return null;
-        }
-        if (cursos.containsKey(cursoId)) {
-            return cursos.get(cursoId);
-        }
-        Curso curso = new Curso(
-                resultado.getString("curso_nome"),
-                resultado.getString("curso_sigla"),
-                resultado.getString("curso_area"),
-                resultado.getInt("curso_carga_horaria"),
-                resultado.getString("curso_coordenador")
-        );
-        curso.setId(cursoId);
-        curso.setNivel(NivelCurso.buscarPorNome(resultado.getString("curso_nivel")));
-        cursos.put(cursoId, curso);
-        return curso;
     }
 
     public HashMap<Integer, Usuario> usuariosPorId() {
@@ -197,15 +101,11 @@ public class UsuarioDao extends AcessoBanco {
         return mapa;
     }
 
-    /** Usado pelo ParticipanteDao: alunos e monitores ligados a materia. */
     ArrayList<Usuario> listarParticipantesDaMateria(int materiaId) {
         return consultar(CONSULTA + "JOIN participantes pa ON pa.usuario_id = u.id WHERE pa.materia_id = ? ORDER BY u.id",
                 null, materiaId);
     }
 
-    // ------------------------------------------------------------------ gravacao
-
-    /** Cadastra o usuario e os dados do perfil dele. O id gerado pelo banco e colocado no objeto. */
     public void inserir(Usuario usuario) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -230,16 +130,10 @@ public class UsuarioDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao cadastrar o usuario. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /**
-     * Usado pelo BancoDao, dentro da transacao dele, para regravar um usuario com o id que ja tem.
-     */
     void inserirComId(Connection conexao, Usuario usuario) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO usuarios (id, nome, login, email, senha, matricula, perfil_id, ativo, trocar_senha) "
@@ -278,14 +172,10 @@ public class UsuarioDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao atualizar o usuario. Nada foi alterado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Grava a senha nova e se o usuario precisa troca-la no proximo acesso. */
     public void atualizarSenha(Usuario usuario, String senha, boolean trocaObrigatoria) {
         Connection conexao = abrirConexao();
         try {
@@ -300,13 +190,12 @@ public class UsuarioDao extends AcessoBanco {
                 throw new RegraDeNegocioException("Usuario nao encontrado no banco.");
             }
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao gravar a senha: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao gravar a senha: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** O usuario continua no banco, com o historico dele, mas nao consegue mais entrar. */
     public void desativar(Usuario usuario) {
         Connection conexao = abrirConexao();
         try {
@@ -319,13 +208,12 @@ public class UsuarioDao extends AcessoBanco {
             }
             usuario.setAtivo(false);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao desativar o usuario: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao desativar o usuario: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Apaga o usuario. Se ele tiver feedbacks, mensagens ou outros registros, o banco recusa. */
     public void remover(Usuario usuario) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -347,21 +235,99 @@ public class UsuarioDao extends AcessoBanco {
             conexao.commit();
             gravou = true;
         } catch (SQLIntegrityConstraintViolationException erro) {
-            throw new RegraDeNegocioException("O usuario tem registros ligados a ele e nao pode ser apagado. "
+            throw new RegraDeNegocioException("O usuario tem registros ligados a ele e nao pode ser removido. "
                     + "Desative o usuario.");
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao remover o usuario: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao remover o usuario: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
+            encerrarTransacao(conexao, gravou);
+        }
+    }
+
+    private ArrayList<Usuario> consultar(String sql, String texto, int numero) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement consulta = conexao.prepareStatement(sql);
+            if (texto != null) {
+                consulta.setString(1, texto);
+            } else if (numero > 0) {
+                consulta.setInt(1, numero);
             }
+            ArrayList<Usuario> usuarios = lerUsuarios(consulta, new HashMap<Integer, Curso>());
+            consulta.close();
+            return usuarios;
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao consultar usuarios: ", erro);
+        } finally {
             fechar(conexao);
         }
     }
 
-    // ------------------------------------------------------------------ apoio
+    private ArrayList<Usuario> lerUsuarios(PreparedStatement consulta, HashMap<Integer, Curso> cursos)
+            throws SQLException {
+        ArrayList<Usuario> usuarios = new ArrayList<>();
+        ResultSet resultado = consulta.executeQuery();
+        while (resultado.next()) {
+            Usuario usuario = criarUsuario(resultado, cursos);
+            usuario.setId(resultado.getInt("id"));
+            usuario.setMatricula(resultado.getString("matricula"));
+            usuario.setAtivo(resultado.getBoolean("ativo"));
+            usuario.setTrocaDeSenhaObrigatoria(resultado.getBoolean("trocar_senha"));
+            usuarios.add(usuario);
+        }
+        resultado.close();
+        return usuarios;
+    }
 
-    /** Preenche nome, login, email, senha, matricula, perfil, ativo e trocar_senha a partir da posicao dada. */
+    private Usuario criarUsuario(ResultSet resultado, HashMap<Integer, Curso> cursos) throws SQLException {
+        Perfil perfil = Perfil.buscarPorCodigo(resultado.getInt("perfil_id"));
+        if (perfil == null) {
+            throw new PersistenciaException("Usuario com perfil desconhecido: " + resultado.getInt("perfil_id"));
+        }
+
+        String nome = resultado.getString("nome");
+        String login = resultado.getString("login");
+        String email = resultado.getString("email");
+        String senha = resultado.getString("senha");
+
+        switch (perfil) {
+            case ADMINISTRADOR:
+                return new Administrador(nome, login, email, senha);
+            case PROFESSOR:
+                Professor professor = new Professor(nome, login, email, senha);
+                professor.setTitulacao(textoOuVazio(resultado.getString("titulacao")));
+                professor.setAreaAtuacao(textoOuVazio(resultado.getString("area_atuacao")));
+                return professor;
+            case MONITOR:
+                return new Monitor(nome, login, email, senha, resultado.getString("tipo"));
+            default:
+                Curso curso = buscarCurso(resultado, cursos);
+                return new Estudante(nome, email, resultado.getString("matricula"), senha, curso);
+        }
+    }
+
+    // Estudantes do mesmo curso compartilham o objeto Curso carregado.
+    private Curso buscarCurso(ResultSet resultado, HashMap<Integer, Curso> cursos) throws SQLException {
+        int cursoId = resultado.getInt("curso_id");
+        if (cursoId == 0) {
+            return null;
+        }
+        if (cursos.containsKey(cursoId)) {
+            return cursos.get(cursoId);
+        }
+        Curso curso = new Curso(
+                resultado.getString("curso_nome"),
+                resultado.getString("curso_sigla"),
+                resultado.getString("curso_area"),
+                resultado.getInt("curso_carga_horaria"),
+                resultado.getString("curso_coordenador")
+        );
+        curso.setId(cursoId);
+        curso.setNivel(NivelCurso.buscarPorNome(resultado.getString("curso_nivel")));
+        cursos.put(cursoId, curso);
+        return curso;
+    }
+
     private void preencherUsuario(PreparedStatement comando, int inicio, Usuario usuario) throws SQLException {
         comando.setString(inicio, usuario.getNome());
         comando.setString(inicio + 1, usuario.getLogin());
@@ -373,16 +339,13 @@ public class UsuarioDao extends AcessoBanco {
         comando.setBoolean(inicio + 7, usuario.isTrocaDeSenhaObrigatoria());
     }
 
-    /**
-     * Login, email e matricula sao UNIQUE no banco. A consulta antes da gravacao
-     * permite mostrar uma mensagem clara. O id informado e ignorado (0 no cadastro).
-     */
+    // A verificacao de duplicidade ignora o id do proprio usuario na atualizacao.
     private void verificarDadosLivres(Connection conexao, Usuario usuario, int idIgnorado) throws SQLException {
         if (existeOutro(conexao, "login", usuario.getLogin(), idIgnorado)) {
             throw new RegraDeNegocioException("Login ja cadastrado.");
         }
         if (existeOutro(conexao, "email", usuario.getEmail(), idIgnorado)) {
-            throw new RegraDeNegocioException("Email ja cadastrado.");
+            throw new RegraDeNegocioException("E-mail ja cadastrado.");
         }
         if (usuario.getMatricula() != null && existeOutro(conexao, "matricula", usuario.getMatricula(), idIgnorado)) {
             throw new RegraDeNegocioException("Matricula ja cadastrada.");
@@ -397,7 +360,7 @@ public class UsuarioDao extends AcessoBanco {
         return contar(consulta) > 0;
     }
 
-    /** Cada usuario entra em uma lista so, a do seu perfil; o administrador nao tem tabela propria. */
+    // Cada usuario entra so na lista do seu perfil; administrador nao tem tabela propria.
     private void inserirDadosDoPerfil(Connection conexao, Usuario usuario, int id) throws SQLException {
         ArrayList<Estudante> estudantes = new ArrayList<>();
         ArrayList<Professor> professores = new ArrayList<>();

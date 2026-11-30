@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import model.IndicadorDesempenho;
 import model.ItemAvaliacao;
 import model.Materia;
@@ -12,17 +11,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-/**
- * Consultas agregadas do painel de resultados dos simulados (JOIN, COUNT, SUM, GROUP BY e LEFT JOIN).
- * So contam participacoes finalizadas. A coluna correta e BOOLEAN; no MySQL, SUM(correta) da o total de acertos.
- */
+// So contam participacoes finalizadas; SUM(correta) soma acertos porque correta e BOOLEAN.
 public class PainelSimuladoDao extends AcessoBanco {
     private static final String RESPOSTAS_DO_SIMULADO = "FROM respostas_objetivas r "
             + "JOIN participacoes_simulado p ON p.id = r.participacao_id "
             + "JOIN itens_avaliacao i ON i.id = r.item_id "
             + "JOIN alternativas_item a ON a.id = r.alternativa_id ";
 
-    /** Acertos por objeto de conhecimento, entre as respostas dadas. */
     public ArrayList<IndicadorDesempenho> acertosPorObjeto(Simulado simulado) {
         return consultar("SELECT o.componente, o.numero, o.descricao, COUNT(*) AS respostas, SUM(a.correta) AS acertos "
                 + RESPOSTAS_DO_SIMULADO + "JOIN objetos_conhecimento o ON o.id = i.objeto_id "
@@ -30,7 +25,6 @@ public class PainelSimuladoDao extends AcessoBanco {
                 + "GROUP BY o.id, o.componente, o.numero, o.descricao ORDER BY o.id", simulado.getId(), true);
     }
 
-    /** Acertos por competencia da matriz, entre as respostas dadas. */
     public ArrayList<IndicadorDesempenho> acertosPorCompetencia(Simulado simulado) {
         return consultar("SELECT c.codigo, c.descricao, COUNT(*) AS respostas, SUM(a.correta) AS acertos "
                 + RESPOSTAS_DO_SIMULADO + "JOIN competencias_enade c ON c.id = i.competencia_id "
@@ -38,10 +32,6 @@ public class PainelSimuladoDao extends AcessoBanco {
                 + "GROUP BY c.id, c.codigo, c.descricao ORDER BY c.id", simulado.getId(), false);
     }
 
-    /**
-     * Quantos alunos escolheram cada alternativa da questao (LEFT JOIN: alternativa que ninguem escolheu aparece com zero).
-     * Em acertos fica 1 na alternativa correta, para a tela destacar.
-     */
     public ArrayList<IndicadorDesempenho> distribuicaoDasAlternativas(Simulado simulado, ItemAvaliacao item) {
         Connection conexao = abrirConexao();
         try {
@@ -67,20 +57,20 @@ public class PainelSimuladoDao extends AcessoBanco {
             consulta.close();
             return linhas;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar as alternativas: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar as alternativas: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /**
-     * Cobertura da matriz no banco de questoes da disciplina: todos os objetos aparecem (LEFT JOIN),
-     * com quantas questoes aprovadas cada um tem. Em acertos fica sempre zero; respostas = questoes.
-     */
     public ArrayList<IndicadorDesempenho> coberturaDaMatriz(Materia materia) {
         return consultar("SELECT o.componente, o.numero, o.descricao, COUNT(i.id) AS respostas, 0 AS acertos "
-                + "FROM objetos_conhecimento o LEFT JOIN itens_avaliacao i ON i.objeto_id = o.id AND i.materia_id = ? "
-                + "AND i.aprovado = TRUE GROUP BY o.id, o.componente, o.numero, o.descricao ORDER BY o.id",
+                + "FROM materias m JOIN periodos p ON p.id = m.periodo_id JOIN cursos c ON c.id = p.curso_id "
+                + "JOIN fontes_normativas f ON f.area IS NULL OR f.area = c.area "
+                + "JOIN objetos_conhecimento o ON o.fonte_id = f.id "
+                + "LEFT JOIN itens_avaliacao i ON i.objeto_id = o.id AND i.materia_id = m.id AND i.aprovado = TRUE "
+                + "WHERE m.id = ? AND ((f.area IS NULL AND o.componente = 'Formacao Geral') OR f.area = c.area) "
+                + "GROUP BY o.id, o.componente, o.numero, o.descricao ORDER BY o.id",
                 materia.getId(), true);
     }
 
@@ -108,7 +98,7 @@ public class PainelSimuladoDao extends AcessoBanco {
             consulta.close();
             return linhas;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar o painel: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar o painel: ", erro);
         } finally {
             fechar(conexao);
         }

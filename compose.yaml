@@ -19,6 +19,8 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
+      # Banco de desenvolvimento: grava o log no disco a cada segundo para acelerar a primeira carga.
+      - --innodb-flush-log-at-trx-commit=2
     ports:
       - "3306:3306"
     volumes:

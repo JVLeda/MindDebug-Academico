@@ -3,7 +3,6 @@ package view.aluno;
 import javafx.event.EventHandler;
 import javafx.scene.input.InputEvent;
 
-/** Ao soltar o controle deslizante (mouse ou teclado), a tela mostra a nota escolhida. */
 public class AcaoMostrarNotaEscolhida implements EventHandler<InputEvent> {
     private TelaFeedback tela;
 

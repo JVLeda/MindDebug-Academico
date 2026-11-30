@@ -6,12 +6,6 @@ import model.Permissao;
 
 import java.util.ArrayList;
 
-/**
- * Esquema do banco do MindDebug.
- * As tabelas estao na ordem de criacao: cada uma so referencia tabelas que vem antes dela.
- * A coluna id das tabelas de dados usa AUTO_INCREMENT; perfis e permissoes tem ids fixos,
- * iguais aos codigos dos enums Perfil e Permissao.
- */
 public final class EsquemaBanco {
     private static final String[][] TABELAS = {
         {"versao_esquema", "CREATE TABLE versao_esquema (versao INT PRIMARY KEY)"},
@@ -29,7 +23,7 @@ public final class EsquemaBanco {
         {"aulas", "CREATE TABLE aulas (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, titulo VARCHAR(100) NOT NULL, data_aula DATE, descricao VARCHAR(500), media_esperada DECIMAL(4,2) NOT NULL DEFAULT 7.00, CHECK (media_esperada BETWEEN 0 AND 10), FOREIGN KEY (materia_id) REFERENCES materias(id))"},
         {"horarios_monitor", "CREATE TABLE horarios_monitor (id INT PRIMARY KEY AUTO_INCREMENT, monitor_id INT NOT NULL, materia_id INT NOT NULL, dia VARCHAR(10) NOT NULL, hora_inicio VARCHAR(5) NOT NULL, hora_fim VARCHAR(5) NOT NULL, CHECK (dia = 'Segunda' OR dia = 'Terca' OR dia = 'Quarta' OR dia = 'Quinta' OR dia = 'Sexta' OR dia = 'Sabado'), CHECK (hora_fim > hora_inicio), FOREIGN KEY (monitor_id) REFERENCES monitores(usuario_id), FOREIGN KEY (materia_id) REFERENCES materias(id))"},
         {"feedbacks", "CREATE TABLE feedbacks (id INT PRIMARY KEY AUTO_INCREMENT, aula_id INT NOT NULL, estudante_id INT NOT NULL, nota INT NOT NULL, comentario VARCHAR(200), UNIQUE (aula_id, estudante_id), CHECK (nota BETWEEN 0 AND 10), FOREIGN KEY (aula_id) REFERENCES aulas(id), FOREIGN KEY (estudante_id) REFERENCES estudantes(usuario_id))"},
-        {"materiais", "CREATE TABLE materiais (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, titulo VARCHAR(100) NOT NULL, tipo VARCHAR(30) NOT NULL, referencia VARCHAR(300) NOT NULL, autor_id INT NOT NULL, FOREIGN KEY (materia_id) REFERENCES materias(id), FOREIGN KEY (autor_id) REFERENCES usuarios(id))"},
+        {"materiais", "CREATE TABLE materiais (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, titulo VARCHAR(100) NOT NULL, tipo VARCHAR(30) NOT NULL, referencia VARCHAR(300) NOT NULL, autor_id INT NOT NULL, aula_id INT, FOREIGN KEY (materia_id) REFERENCES materias(id), FOREIGN KEY (autor_id) REFERENCES usuarios(id), FOREIGN KEY (aula_id) REFERENCES aulas(id))"},
         {"grupos_estudo", "CREATE TABLE grupos_estudo (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, nome VARCHAR(100) NOT NULL, aula_id INT, UNIQUE (materia_id, nome), FOREIGN KEY (materia_id) REFERENCES materias(id), FOREIGN KEY (aula_id) REFERENCES aulas(id))"},
         {"chats", "CREATE TABLE chats (id INT PRIMARY KEY AUTO_INCREMENT, tipo VARCHAR(10) NOT NULL, materia_id INT, aula_id INT UNIQUE, grupo_id INT UNIQUE, UNIQUE (materia_id, tipo), CHECK (((tipo = 'GERAL' OR tipo = 'EQUIPE') AND materia_id IS NOT NULL AND aula_id IS NULL AND grupo_id IS NULL) OR (tipo = 'AULA' AND aula_id IS NOT NULL AND materia_id IS NULL AND grupo_id IS NULL) OR (tipo = 'GRUPO' AND grupo_id IS NOT NULL AND materia_id IS NULL AND aula_id IS NULL)), FOREIGN KEY (materia_id) REFERENCES materias(id), FOREIGN KEY (aula_id) REFERENCES aulas(id), FOREIGN KEY (grupo_id) REFERENCES grupos_estudo(id))"},
         {"mensagens", "CREATE TABLE mensagens (id INT PRIMARY KEY AUTO_INCREMENT, chat_id INT NOT NULL, autor_id INT NOT NULL, texto VARCHAR(500) NOT NULL, data_envio DATE NOT NULL, hora_envio VARCHAR(5) NOT NULL, FOREIGN KEY (chat_id) REFERENCES chats(id), FOREIGN KEY (autor_id) REFERENCES usuarios(id))"},
@@ -40,9 +34,9 @@ public final class EsquemaBanco {
         {"entregas_atividade", "CREATE TABLE entregas_atividade (id INT PRIMARY KEY AUTO_INCREMENT, atividade_id INT NOT NULL, estudante_id INT NOT NULL, resposta VARCHAR(1000) NOT NULL, data_entrega DATE NOT NULL, avaliada BOOLEAN NOT NULL DEFAULT FALSE, nota INT, comentario VARCHAR(300), UNIQUE (atividade_id, estudante_id), CHECK (nota IS NULL OR nota BETWEEN 0 AND 10), FOREIGN KEY (atividade_id) REFERENCES atividades(id), FOREIGN KEY (estudante_id) REFERENCES estudantes(usuario_id))"},
         {"candidaturas_monitoria", "CREATE TABLE candidaturas_monitoria (id INT PRIMARY KEY AUTO_INCREMENT, estudante_id INT NOT NULL, materia_id INT NOT NULL, motivacao VARCHAR(500) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'Pendente', data_candidatura DATE NOT NULL, CHECK (status = 'Pendente' OR status = 'Aprovada' OR status = 'Recusada'), FOREIGN KEY (estudante_id) REFERENCES estudantes(usuario_id), FOREIGN KEY (materia_id) REFERENCES materias(id))"},
         {"log_auditoria", "CREATE TABLE log_auditoria (id INT PRIMARY KEY AUTO_INCREMENT, usuario_id INT NOT NULL, data_registro DATE NOT NULL, hora_registro VARCHAR(5) NOT NULL, acao VARCHAR(100) NOT NULL, detalhes VARCHAR(500), FOREIGN KEY (usuario_id) REFERENCES usuarios(id))"},
-        {"fontes_normativas", "CREATE TABLE fontes_normativas (id INT PRIMARY KEY, titulo VARCHAR(150) NOT NULL, url VARCHAR(300) NOT NULL, situacao VARCHAR(12) NOT NULL, observacao VARCHAR(300), data_verificacao DATE, CHECK (situacao = 'Rascunho' OR situacao = 'Vigente' OR situacao = 'Substituida'))"},
-        {"competencias_enade", "CREATE TABLE competencias_enade (id INT PRIMARY KEY, edicao INT NOT NULL, componente VARCHAR(25) NOT NULL, codigo VARCHAR(10) NOT NULL, descricao VARCHAR(300) NOT NULL, fonte_id INT NOT NULL, UNIQUE (edicao, codigo), CHECK (componente = 'Formacao Geral' OR componente = 'Componente Especifico'), FOREIGN KEY (fonte_id) REFERENCES fontes_normativas(id))"},
-        {"objetos_conhecimento", "CREATE TABLE objetos_conhecimento (id INT PRIMARY KEY, edicao INT NOT NULL, componente VARCHAR(25) NOT NULL, numero INT NOT NULL, descricao VARCHAR(200) NOT NULL, fonte_id INT NOT NULL, UNIQUE (edicao, componente, numero), CHECK (componente = 'Formacao Geral' OR componente = 'Componente Especifico'), FOREIGN KEY (fonte_id) REFERENCES fontes_normativas(id))"},
+        {"fontes_normativas", "CREATE TABLE fontes_normativas (id INT PRIMARY KEY AUTO_INCREMENT, area VARCHAR(100), titulo VARCHAR(150) NOT NULL, url VARCHAR(300) NOT NULL, situacao VARCHAR(12) NOT NULL, observacao VARCHAR(300), data_verificacao DATE, CHECK (situacao = 'Rascunho' OR situacao = 'Vigente' OR situacao = 'Substituida'))"},
+        {"competencias_enade", "CREATE TABLE competencias_enade (id INT PRIMARY KEY AUTO_INCREMENT, edicao INT NOT NULL, componente VARCHAR(25) NOT NULL, codigo VARCHAR(10) NOT NULL, descricao VARCHAR(300) NOT NULL, fonte_id INT NOT NULL, UNIQUE (fonte_id, edicao, codigo), CHECK (componente = 'Formacao Geral' OR componente = 'Componente Especifico'), FOREIGN KEY (fonte_id) REFERENCES fontes_normativas(id))"},
+        {"objetos_conhecimento", "CREATE TABLE objetos_conhecimento (id INT PRIMARY KEY AUTO_INCREMENT, edicao INT NOT NULL, componente VARCHAR(25) NOT NULL, numero INT NOT NULL, descricao VARCHAR(200) NOT NULL, fonte_id INT NOT NULL, UNIQUE (fonte_id, edicao, componente, numero), CHECK (componente = 'Formacao Geral' OR componente = 'Componente Especifico'), FOREIGN KEY (fonte_id) REFERENCES fontes_normativas(id))"},
         {"itens_avaliacao", "CREATE TABLE itens_avaliacao (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, autor_id INT NOT NULL, tipo VARCHAR(10) NOT NULL, competencia_id INT NOT NULL, objeto_id INT NOT NULL, dificuldade VARCHAR(10) NOT NULL, texto_base VARCHAR(1500), enunciado VARCHAR(1000) NOT NULL, fonte VARCHAR(300), aprovado BOOLEAN NOT NULL DEFAULT FALSE, CHECK (tipo = 'Objetiva' OR tipo = 'Discursiva'), CHECK (dificuldade = 'Facil' OR dificuldade = 'Medio' OR dificuldade = 'Dificil'), FOREIGN KEY (materia_id) REFERENCES materias(id), FOREIGN KEY (autor_id) REFERENCES usuarios(id), FOREIGN KEY (competencia_id) REFERENCES competencias_enade(id), FOREIGN KEY (objeto_id) REFERENCES objetos_conhecimento(id))"},
         {"alternativas_item", "CREATE TABLE alternativas_item (id INT PRIMARY KEY AUTO_INCREMENT, item_id INT NOT NULL, letra CHAR(1) NOT NULL, texto VARCHAR(300) NOT NULL, justificativa VARCHAR(500) NOT NULL, correta BOOLEAN NOT NULL, UNIQUE (item_id, letra), CHECK (letra = 'A' OR letra = 'B' OR letra = 'C' OR letra = 'D' OR letra = 'E'), FOREIGN KEY (item_id) REFERENCES itens_avaliacao(id))"},
         {"simulados", "CREATE TABLE simulados (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, titulo VARCHAR(100) NOT NULL, finalidade VARCHAR(20) NOT NULL, situacao VARCHAR(10) NOT NULL DEFAULT 'Rascunho', data_criacao DATE NOT NULL, UNIQUE (materia_id, titulo), CHECK (finalidade = 'Diagnostico' OR finalidade = 'Revisao tematica' OR finalidade = 'Simulado completo' OR finalidade = 'Reavaliacao' OR finalidade = 'Vale nota'), CHECK (situacao = 'Rascunho' OR situacao = 'Publicado' OR situacao = 'Encerrado'), FOREIGN KEY (materia_id) REFERENCES materias(id))"},
@@ -56,27 +50,23 @@ public final class EsquemaBanco {
         {"planos_reforco", "CREATE TABLE planos_reforco (id INT PRIMARY KEY AUTO_INCREMENT, materia_id INT NOT NULL, objeto_id INT NOT NULL, aula_id INT, grupo_id INT, diagnostico_id INT NOT NULL, reavaliacao_id INT, descricao VARCHAR(500) NOT NULL, concluido BOOLEAN NOT NULL DEFAULT FALSE, data_abertura DATE NOT NULL, data_conclusao DATE, CHECK (concluido = FALSE OR (reavaliacao_id IS NOT NULL AND data_conclusao IS NOT NULL)), FOREIGN KEY (materia_id) REFERENCES materias(id), FOREIGN KEY (objeto_id) REFERENCES objetos_conhecimento(id), FOREIGN KEY (aula_id) REFERENCES aulas(id), FOREIGN KEY (grupo_id) REFERENCES grupos_estudo(id), FOREIGN KEY (diagnostico_id) REFERENCES simulados(id), FOREIGN KEY (reavaliacao_id) REFERENCES simulados(id))"},
     };
 
-    /** Versao do esquema. Ao mudar uma tabela que ja existe, aumente o numero: o sistema avisa quem tem o banco antigo. */
-    public static final int VERSAO = 3;
+    public static final int VERSAO = 4;
 
-    /** Edicao do ENADE da matriz cadastrada. */
     public static final int EDICAO_ENADE = 2026;
 
     private static final String DATA_VERIFICACAO = "2026-11-18";
     private static final String NAO_CONFERIDO = "Existencia conferida em 18/11/2026 na pagina de legislacao do Inep; "
             + "o conteudo nao foi conferido no Diario Oficial.";
 
-    /** Fontes da matriz: id, titulo, endereco, situacao e observacao. */
     private static final String[][] FONTES = {
         {"1", "Portaria MEC n. 276/2026 (areas do Enade 2026)", "https://mecnormas.mec.gov.br/pesquisa/detalhar/9174",
-            "Vigente", "Conferida em 18/11/2026: Engenharia de Computacao e a area 31 dos bacharelados."},
+            "Vigente", "Conferida em 18/11/2026: Engenharia de Computacao e a area 31 dos bacharelados.", null},
         {"2", "Portaria Inep n. 154/2026 (Formacao Geral)",
-            "https://www.in.gov.br/en/web/dou/-/portaria-n-154-de-14-de-abril-de-2026-699921720", "Rascunho", NAO_CONFERIDO},
+            "https://www.in.gov.br/en/web/dou/-/portaria-n-154-de-14-de-abril-de-2026-699921720", "Rascunho", NAO_CONFERIDO, null},
         {"3", "Portaria Inep n. 161/2026 (Engenharia de Computacao)",
-            "https://www.in.gov.br/web/dou/-/portaria-n-161-de-14-de-abril-de-2026-699947779", "Rascunho", NAO_CONFERIDO}
+            "https://www.in.gov.br/web/dou/-/portaria-n-161-de-14-de-abril-de-2026-699947779", "Rascunho", NAO_CONFERIDO, "Engenharia de Computacao"}
     };
 
-    /** Competencias: codigo, componente, descricao e id da fonte. */
     private static final String[][] COMPETENCIAS = {
         {"FG1", "Formacao Geral", "Interpretar, produzir e compartilhar conteudos de maneira etica e efetiva", "2"},
         {"FG2", "Formacao Geral", "Compreender perspectivas diferentes", "2"},
@@ -90,7 +80,6 @@ public final class EsquemaBanco {
             + "considerando criterios tecnicos, economicos, sociais, normativos, de seguranca e de viabilidade", "3"}
     };
 
-    /** Temas da Formacao Geral (fonte 2), na ordem da matriz. */
     private static final String[] TEMAS_FORMACAO_GERAL = {
         "Etica, democracia, cidadania e direitos humanos", "Estado, sociedade e trabalho",
         "Educacao e desenvolvimento humano e social", "Mudancas climaticas e questoes socioambientais",
@@ -99,7 +88,6 @@ public final class EsquemaBanco {
         "Territorios, sociodiversidade e diversidade cultural", "Acessibilidade e inclusao social", "Saude e bem-estar"
     };
 
-    /** Objetos de conhecimento de Engenharia de Computacao (fonte 3), na ordem da matriz. */
     private static final String[] OBJETOS_ENGENHARIA = {
         "Matematica e estatistica", "Fisica e ciencia dos materiais", "Matematica discreta e teoria dos grafos",
         "Pesquisa operacional e otimizacao", "Algoritmos, programacao e estruturas de dados",
@@ -130,10 +118,6 @@ public final class EsquemaBanco {
         return comandos;
     }
 
-    /**
-     * Dados que o sistema precisa para funcionar: os perfis, as permissoes, as permissoes padrao de cada perfil,
-     * a matriz ENADE (fontes, competencias e objetos de conhecimento) e a versao do esquema.
-     */
     public static String[] comandosDeDadosFixos() {
         ArrayList<String> comandos = new ArrayList<>();
 
@@ -160,12 +144,15 @@ public final class EsquemaBanco {
         return comandos.toArray(new String[0]);
     }
 
-    /** Fontes, competencias e objetos de conhecimento da matriz ENADE de Engenharia de Computacao. */
     private static void adicionarMatrizEnade(ArrayList<String> comandos) {
         for (String[] fonte : FONTES) {
-            comandos.add("INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao) VALUES ("
+            String area = "NULL";
+            if (fonte[5] != null) {
+                area = "'" + fonte[5] + "'";
+            }
+            comandos.add("INSERT INTO fontes_normativas (id, titulo, url, situacao, observacao, data_verificacao, area) VALUES ("
                     + fonte[0] + ", '" + fonte[1] + "', '" + fonte[2] + "', '" + fonte[3] + "', '" + fonte[4] + "', '"
-                    + DATA_VERIFICACAO + "')");
+                    + DATA_VERIFICACAO + "', " + area + ")");
         }
         for (int i = 0; i < COMPETENCIAS.length; i++) {
             String[] competencia = COMPETENCIAS[i];

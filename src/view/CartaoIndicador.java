@@ -3,7 +3,6 @@ package view;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
-/** Cartao pequeno com o nome de um indicador e o valor em destaque. */
 public class CartaoIndicador extends VBox {
 
     public CartaoIndicador(String titulo, String valor) {

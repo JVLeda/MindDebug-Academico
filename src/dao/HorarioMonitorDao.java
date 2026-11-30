@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.DiaSemana;
 import model.HorarioMonitor;
@@ -14,13 +13,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a tabela horarios_monitor. As horas ficam no formato HH:mm, entao comparar
- * os textos no SQL da o mesmo resultado que comparar as horas.
- */
+// Horas em HH:mm permitem comparar os textos na mesma ordem das horas.
 public class HorarioMonitorDao extends AcessoBanco {
 
-    /** Horarios do monitor. Cada horario traz a materia com id e nome. */
     public ArrayList<HorarioMonitor> listarDoMonitor(Monitor monitor) {
         Connection conexao = abrirConexao();
         try {
@@ -45,13 +40,12 @@ public class HorarioMonitorDao extends AcessoBanco {
             consulta.close();
             return horarios;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar os horarios do monitor: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar os horarios do monitor: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada horario no seu monitor. */
     void listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, Monitor> monitores)
             throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(
@@ -68,18 +62,6 @@ public class HorarioMonitorDao extends AcessoBanco {
         consulta.close();
     }
 
-    private HorarioMonitor criarHorario(ResultSet resultado, Materia materia) throws SQLException {
-        HorarioMonitor horario = new HorarioMonitor(
-                materia,
-                DiaSemana.buscarPorNome(resultado.getString("dia")),
-                resultado.getString("hora_inicio"),
-                resultado.getString("hora_fim")
-        );
-        horario.setId(resultado.getInt("id"));
-        return horario;
-    }
-
-    /** Cadastra o horario se ele nao se sobrepoe a outro horario do mesmo monitor no mesmo dia. */
     public void inserir(Monitor monitor, HorarioMonitor horario) {
         Connection conexao = abrirConexao();
         boolean gravou = false;
@@ -103,16 +85,12 @@ public class HorarioMonitorDao extends AcessoBanco {
             gravou = true;
             horario.setId(idGerado);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao cadastrar o horario. Nada foi gravado. Detalhe: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao cadastrar o horario. Nada foi gravado. Detalhe: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Tambem usado pelo BancoDao, dentro da transacao dele. */
     void inserir(Connection conexao, Monitor monitor, HorarioMonitor horario) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO horarios_monitor (monitor_id, materia_id, dia, hora_inicio, hora_fim) VALUES (?, ?, ?, ?, ?)");
@@ -133,9 +111,20 @@ public class HorarioMonitorDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao remover o horario: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao remover o horario: ", erro);
         } finally {
             fechar(conexao);
         }
+    }
+
+    private HorarioMonitor criarHorario(ResultSet resultado, Materia materia) throws SQLException {
+        HorarioMonitor horario = new HorarioMonitor(
+                materia,
+                DiaSemana.buscarPorNome(resultado.getString("dia")),
+                resultado.getString("hora_inicio"),
+                resultado.getString("hora_fim")
+        );
+        horario.setId(resultado.getInt("id"));
+        return horario;
     }
 }

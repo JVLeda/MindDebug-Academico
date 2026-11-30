@@ -12,9 +12,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/** Acesso a tabela materiais: arquivos e links publicados na materia. */
 public class MaterialDao extends AcessoBanco {
-    private static final String CONSULTA = "SELECT id, materia_id, titulo, tipo, referencia, autor_id FROM materiais ";
+    private static final String CONSULTA = "SELECT id, materia_id, titulo, tipo, referencia, autor_id, aula_id FROM materiais ";
 
     public ArrayList<Material> listarDaMateria(Materia materia) {
         HashMap<Integer, Usuario> usuarios = new UsuarioDao().usuariosPorId();
@@ -25,19 +24,18 @@ public class MaterialDao extends AcessoBanco {
             ResultSet resultado = consulta.executeQuery();
             ArrayList<Material> materiais = new ArrayList<>();
             while (resultado.next()) {
-                materiais.add(criarMaterial(resultado, usuarios.get(resultado.getInt("autor_id"))));
+                materiais.add(criarMaterial(resultado, usuarios.get(resultado.getInt("autor_id")), materia));
             }
             resultado.close();
             consulta.close();
             return materiais;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar materiais: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar materiais: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada material dentro da sua materia. */
     void listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, Usuario> usuarios)
             throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(CONSULTA + "ORDER BY id");
@@ -46,22 +44,11 @@ public class MaterialDao extends AcessoBanco {
             Materia materia = materias.get(resultado.getInt("materia_id"));
             Usuario autor = usuarios.get(resultado.getInt("autor_id"));
             if (materia != null && autor != null) {
-                materia.adicionarMaterial(criarMaterial(resultado, autor));
+                materia.adicionarMaterial(criarMaterial(resultado, autor, materia));
             }
         }
         resultado.close();
         consulta.close();
-    }
-
-    private Material criarMaterial(ResultSet resultado, Usuario autor) throws SQLException {
-        Material material = new Material(
-                resultado.getString("titulo"),
-                resultado.getString("tipo"),
-                resultado.getString("referencia"),
-                autor
-        );
-        material.setId(resultado.getInt("id"));
-        return material;
     }
 
     public void inserir(Materia materia, Material material) {
@@ -70,7 +57,7 @@ public class MaterialDao extends AcessoBanco {
         try {
             conexao.setAutoCommit(false);
             PreparedStatement comando = conexao.prepareStatement(
-                    "INSERT INTO materiais (materia_id, titulo, tipo, referencia, autor_id) VALUES (?, ?, ?, ?, ?)");
+                    "INSERT INTO materiais (materia_id, titulo, tipo, referencia, autor_id, aula_id) VALUES (?, ?, ?, ?, ?, ?)");
             comando.setInt(1, materia.getId());
             preencherMaterial(comando, 2, material);
             comando.executeUpdate();
@@ -84,17 +71,13 @@ public class MaterialDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao publicar o material. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Usado pelo BancoDao, dentro da transacao dele. */
     void inserirComId(Connection conexao, Materia materia, Material material) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
-                "INSERT INTO materiais (id, materia_id, titulo, tipo, referencia, autor_id) VALUES (?, ?, ?, ?, ?, ?)");
+                "INSERT INTO materiais (id, materia_id, titulo, tipo, referencia, autor_id, aula_id) VALUES (?, ?, ?, ?, ?, ?, ?)");
         comando.setInt(1, material.getId());
         comando.setInt(2, materia.getId());
         preencherMaterial(comando, 3, material);
@@ -110,17 +93,33 @@ public class MaterialDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao remover o material: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao remover o material: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Preenche titulo, tipo, referencia e autor a partir da posicao dada. */
+    private Material criarMaterial(ResultSet resultado, Usuario autor, Materia materia) throws SQLException {
+        Material material = new Material(
+                resultado.getString("titulo"),
+                resultado.getString("tipo"),
+                resultado.getString("referencia"),
+                autor
+        );
+        material.setId(resultado.getInt("id"));
+        for (model.Aula aula : materia.getAulas()) {
+            if (aula.getId() == resultado.getInt("aula_id")) {
+                material.setAula(aula);
+            }
+        }
+        return material;
+    }
+
     private void preencherMaterial(PreparedStatement comando, int inicio, Material material) throws SQLException {
         comando.setString(inicio, material.getTitulo());
         comando.setString(inicio + 1, material.getTipo());
         comando.setString(inicio + 2, material.getReferencia());
         comando.setInt(inicio + 3, material.getAutor().getId());
+        definirIdOuNulo(comando, inicio + 4, material.getAula());
     }
 }

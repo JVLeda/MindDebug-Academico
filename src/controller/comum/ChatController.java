@@ -13,11 +13,11 @@ import model.GrupoEstudo;
 import model.Materia;
 import model.Mensagem;
 import model.Periodo;
+import model.Permissao;
 import model.Usuario;
 
 import java.util.ArrayList;
 
-/** Mensagens nos chats da materia (geral e equipe), da aula e do grupo de estudo, usados por todos os atores. */
 public class ChatController extends ControllerBase {
     private ChatDao chatDao = new ChatDao();
 
@@ -33,37 +33,40 @@ public class ChatController extends ControllerBase {
 
     public void apagarMensagem(Chat chat, Usuario usuarioLogado, Mensagem mensagem) {
         if (mensagem == null) {
-            throw new DadoInvalidoException("Selecione uma mensagem.");
+            throw new DadoInvalidoException("Escolha uma mensagem.");
         }
-        if (!podeApagar(usuarioLogado, mensagem.getAutor())) {
-            throw new AcessoNegadoException("Sem permissao para apagar esta mensagem.");
+        if (chat == null || !chat.getMensagens().contains(mensagem)) {
+            throw new DadoInvalidoException("A mensagem nao pertence a este chat.");
+        }
+        if (!podeApagarNaMateria(usuarioLogado, mensagem.getAutor(), buscarMateriaDoChat(chat))) {
+            throw new AcessoNegadoException("Sem permissao para remover esta mensagem.");
         }
         chatDao.removerMensagem(mensagem);
         chat.apagar(mensagem);
     }
 
-    /**
-     * O chat nao sabe a quem pertence; procura a materia, a aula ou o grupo dono dele para gravar no chat certo.
-     * No chat do grupo (RF10A, RF02H) so conversam os integrantes e o professor da disciplina.
-     */
     private void gravarMensagem(Chat chat, Usuario autor, Mensagem mensagem) {
         for (Materia materia : listarTodasAsMaterias()) {
             if (materia.getChatGeral() == chat) {
+                exigirAcessoAoChat(autor, materia, false);
                 chatDao.enviarNoChatGeral(materia, mensagem);
                 return;
             }
             if (materia.getChatEquipe() == chat) {
+                exigirAcessoAoChat(autor, materia, true);
                 chatDao.enviarNoChatEquipe(materia, mensagem);
                 return;
             }
             for (Aula aula : materia.getAulas()) {
                 if (aula.getChat() == chat) {
+                    exigirAcessoAoChat(autor, materia, false);
                     chatDao.enviarNoChatDaAula(aula, mensagem);
                     return;
                 }
             }
             for (GrupoEstudo grupo : materia.getGrupos()) {
                 if (grupo.getChat() == chat) {
+                    exigirAcessoAoChat(autor, materia, false);
                     if (!grupo.temIntegrante(autor) && !autor.podeGerenciarMateria(materia)) {
                         throw new AcessoNegadoException("So os integrantes do grupo e o professor conversam neste chat.");
                     }
@@ -83,5 +86,35 @@ public class ChatController extends ControllerBase {
             }
         }
         return materias;
+    }
+
+    // RN01J: administrador acompanha os chats; os demais precisam de vinculo.
+    private void exigirAcessoAoChat(Usuario usuario, Materia materia, boolean equipe) {
+        if (usuario != null && usuario.podeGerenciarEstrutura()
+                && matrizPermite(usuario, Permissao.GERENCIAR_ESTRUTURA)) {
+            return;
+        }
+        if (equipe ? !atuaNaMateria(usuario, materia) : !participaDaMateria(usuario, materia)) {
+            negarAcesso("enviar mensagem neste chat");
+        }
+    }
+
+    private Materia buscarMateriaDoChat(Chat chat) {
+        for (Materia materia : listarTodasAsMaterias()) {
+            if (materia.getChatGeral() == chat || materia.getChatEquipe() == chat) {
+                return materia;
+            }
+            for (Aula aula : materia.getAulas()) {
+                if (aula.getChat() == chat) {
+                    return materia;
+                }
+            }
+            for (GrupoEstudo grupo : materia.getGrupos()) {
+                if (grupo.getChat() == chat) {
+                    return materia;
+                }
+            }
+        }
+        return null;
     }
 }

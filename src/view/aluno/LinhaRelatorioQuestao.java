@@ -6,7 +6,6 @@ import model.Participacao;
 import model.RespostaDiscursiva;
 import model.RespostaObjetiva;
 
-/** Uma questao no relatorio do aluno: o que ele marcou, a correta e a justificativa. */
 public class LinhaRelatorioQuestao {
     private int numero;
     private ItemAvaliacao item;
@@ -63,7 +62,6 @@ public class LinhaRelatorioQuestao {
         return "Errou";
     }
 
-    /** Justificativa da alternativa marcada (ou da correta, sem resposta); na discursiva, o comentario do professor. */
     public String getJustificativa() {
         if (!item.isObjetiva()) {
             RespostaDiscursiva resposta = participacao.buscarRespostaDiscursiva(item);

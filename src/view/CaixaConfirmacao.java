@@ -6,7 +6,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 
-/** Pergunta de confirmacao dentro da propria tela, com os botoes Confirmar e Cancelar. */
 public class CaixaConfirmacao extends HBox {
 
     public CaixaConfirmacao(TelaBase tela, String pergunta, EventHandler<ActionEvent> acaoConfirmar) {

@@ -10,10 +10,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/**
- * Troca da propria senha. No primeiro acesso (RN02J) a troca e obrigatoria: a tela ocupa a janela
- * e a unica outra opcao e sair. Fora isso, abre pelo botao do cabecalho.
- */
 public class TelaTrocaSenha extends TelaBase {
     private boolean obrigatoria;
     private PasswordField novaSenha;

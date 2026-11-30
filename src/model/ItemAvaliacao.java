@@ -4,10 +4,7 @@ import excecao.RegraDeNegocioException;
 
 import java.util.ArrayList;
 
-/**
- * Questao do banco de itens, ligada a matriz ENADE: componente, competencia e objeto de conhecimento.
- * So entra em simulado depois de aprovada. Cada tipo de questao (objetiva ou discursiva) e uma subclasse.
- */
+// A questao so pode entrar em um simulado depois de aprovada.
 public abstract class ItemAvaliacao extends Entidade {
     private Usuario autor;
     private CompetenciaEnade competencia;
@@ -29,16 +26,12 @@ public abstract class ItemAvaliacao extends Entidade {
         this.fonte = fonte;
     }
 
-    /** "Objetiva" ou "Discursiva". */
     public abstract String getTipo();
 
-    /** As alternativas da questao; a discursiva nao tem. */
     public abstract ArrayList<AlternativaItem> getAlternativas();
 
-    /** Acrescenta a proxima alternativa (A, B, C...); a questao discursiva recusa. */
     public abstract void adicionarAlternativa(AlternativaItem alternativa);
 
-    /** Confere se a questao esta completa para ser aprovada; cada tipo tem a sua regra. */
     protected abstract void validarParaAprovacao();
 
     public boolean isObjetiva() {
@@ -50,7 +43,6 @@ public abstract class ItemAvaliacao extends Entidade {
         aprovado = true;
     }
 
-    /** Usado so pelo DAO, ao carregar uma questao ja aprovada. */
     public void marcarAprovado() {
         aprovado = true;
     }

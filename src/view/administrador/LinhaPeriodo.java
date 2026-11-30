@@ -3,7 +3,6 @@ package view.administrador;
 import model.Periodo;
 import view.Formato;
 
-/** Uma linha da tabela de periodos letivos, com datas e situacao escritas para a tela. */
 public class LinhaPeriodo {
     private Periodo periodo;
 

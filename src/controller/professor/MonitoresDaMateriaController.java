@@ -1,6 +1,7 @@
 package controller.professor;
 
 import controller.ControllerBase;
+import controller.administrador.UsuarioController;
 import dao.BancoDados;
 import dao.ParticipanteDao;
 import excecao.DadoInvalidoException;
@@ -8,12 +9,19 @@ import model.Materia;
 import model.Monitor;
 import model.Usuario;
 
-/** Monitores que atendem a disciplina, modulo do Professor. */
 public class MonitoresDaMateriaController extends ControllerBase {
     private ParticipanteDao participanteDao = new ParticipanteDao();
 
     public MonitoresDaMateriaController(BancoDados banco) {
         super(banco);
+    }
+
+    public Monitor cadastrarEVincularMonitor(Usuario usuarioLogado, Materia materia, String nome,
+            String login, String email, String senha, String tipo) {
+        exigirProfessorDaMateriaOuAdministrador(usuarioLogado, materia, "adicionar monitor");
+        Monitor monitor = new UsuarioController(banco).cadastrarMonitor(usuarioLogado, nome, login, email, senha, tipo);
+        adicionarMonitorNaMateria(usuarioLogado, materia, monitor);
+        return monitor;
     }
 
     public void adicionarMonitorNaMateria(Usuario usuarioLogado, Materia materia, Monitor monitor) {
@@ -27,7 +35,7 @@ public class MonitoresDaMateriaController extends ControllerBase {
     }
 
     public void removerMonitorDaMateria(Usuario usuarioLogado, Materia materia, Monitor monitor) {
-        exigirProfessorDaMateriaOuAdministrador(usuarioLogado, materia, "remover monitor");
+        exigirProfessorDaMateriaOuAdministrador(usuarioLogado, materia, "retirar monitor");
         if (monitor == null) {
             throw new DadoInvalidoException("Escolha um monitor.");
         }

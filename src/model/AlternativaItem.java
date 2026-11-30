@@ -1,6 +1,5 @@
 package model;
 
-/** Uma das cinco alternativas (A a E) de uma questao objetiva, com a justificativa mostrada ao aluno. */
 public class AlternativaItem extends Entidade {
     private char letra;
     private String texto;

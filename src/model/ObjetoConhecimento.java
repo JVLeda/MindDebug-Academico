@@ -1,9 +1,5 @@
 package model;
 
-/**
- * Objeto de conhecimento da matriz ENADE (no Componente Especifico) ou tema (na Formacao Geral).
- * E o que liga as questoes, as aulas e o plano de reforco.
- */
 public class ObjetoConhecimento extends Entidade {
     private int edicao;
     private ComponenteEnade componente;

@@ -14,11 +14,6 @@ import model.Usuario;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * Candidatura a monitoria (RF03 do Aluno): o aluno da disciplina se candidata com uma motivacao;
- * o professor da disciplina (ou o administrador) aprova ou recusa. A conta de monitor da pessoa
- * aprovada e criada pelo administrador na Gestao de Usuarios.
- */
 public class CandidaturaController extends ControllerBase {
     private CandidaturaDao candidaturaDao = new CandidaturaDao();
 

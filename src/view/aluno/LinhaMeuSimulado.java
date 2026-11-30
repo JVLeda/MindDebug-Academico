@@ -4,7 +4,6 @@ import model.Participacao;
 import model.Simulado;
 import view.Formato;
 
-/** Uma linha da tabela de simulados do aluno, com a situacao da participacao dele. */
 public class LinhaMeuSimulado {
     private Simulado simulado;
     private Participacao participacao;

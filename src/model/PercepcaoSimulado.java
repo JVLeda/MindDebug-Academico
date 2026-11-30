@@ -1,9 +1,6 @@
 package model;
 
-/**
- * Percepcao anonima sobre um simulado. Nao guarda quem respondeu: no banco, a tabela nao tem
- * chave estrangeira para o aluno, e o resultado so aparece com cinco ou mais respostas.
- */
+// A percepcao nao identifica o aluno e so e exibida com cinco ou mais respostas.
 public class PercepcaoSimulado extends Entidade {
     private int dificuldade;
     private boolean tempoSuficiente;
@@ -17,7 +14,7 @@ public class PercepcaoSimulado extends Entidade {
         this.comentario = comentario;
     }
 
-    /** 1 (muito facil) a 5 (muito dificil). */
+    // Escala: 1 = muito facil; 5 = muito dificil.
     public int getDificuldade() {
         return dificuldade;
     }
@@ -26,7 +23,7 @@ public class PercepcaoSimulado extends Entidade {
         return tempoSuficiente;
     }
 
-    /** 1 (as aulas nao prepararam) a 5 (prepararam muito bem). */
+    // Escala: 1 = as aulas nao prepararam; 5 = prepararam muito bem.
     public int getPreparo() {
         return preparo;
     }

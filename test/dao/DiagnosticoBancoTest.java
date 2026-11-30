@@ -4,19 +4,19 @@ public class DiagnosticoBancoTest {
     public static void main(String[] args) {
         String mensagem = AcessoBanco.mensagemDeConexaoIndisponivel("Connection refused");
 
-        assertContains(mensagem, "MySQL", "A mensagem deve identificar o servico necessario.");
-        assertContains(mensagem, util.Conexao.descricao(), "A mensagem deve indicar o endereco configurado em Conexao.");
-        assertContains(mensagem, "Connection refused", "A mensagem deve preservar o detalhe tecnico.");
-        assertFalse(mensagem.toLowerCase().contains("senha"), "A mensagem nao deve expor segredo.");
+        verificarContem(mensagem, "MySQL", "A mensagem deve identificar o servico necessario.");
+        verificarContem(mensagem, util.Conexao.descricao(), "A mensagem deve indicar o endereco configurado em Conexao.");
+        verificarContem(mensagem, "Connection refused", "A mensagem deve preservar o detalhe tecnico.");
+        verificarFalso(mensagem.toLowerCase().contains("senha"), "A mensagem nao deve expor segredo.");
     }
 
-    private static void assertContains(String texto, String trecho, String mensagem) {
+    private static void verificarContem(String texto, String trecho, String mensagem) {
         if (!texto.contains(trecho)) {
             throw new AssertionError(mensagem);
         }
     }
 
-    private static void assertFalse(boolean condicao, String mensagem) {
+    private static void verificarFalso(boolean condicao, String mensagem) {
         if (condicao) {
             throw new AssertionError(mensagem);
         }

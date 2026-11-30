@@ -2,7 +2,6 @@ package view.monitor;
 
 import model.HorarioMonitor;
 
-/** Uma linha da tabela de horarios do proprio monitor. */
 public class LinhaMeuHorario {
     private HorarioMonitor horario;
 

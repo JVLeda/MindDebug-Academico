@@ -13,11 +13,6 @@ import util.Validador;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 
-/**
- * Teste de integracao de CursoDao, PeriodoDao, MateriaDao e ParticipanteDao.
- * Precisa do MySQL ativo. Usa o curso de sigla TESTE7 e usuarios com login TESTE7_,
- * apagados no fim mesmo se o teste falhar.
- */
 public class EstruturaAcademicaDaoIntegracaoTest {
     private static final String SIGLA = "TESTE7";
     private static final String[] LOGINS = {"TESTE7_prof1", "TESTE7_prof2", "TESTE7_aluno", "TESTE7_monitor"};

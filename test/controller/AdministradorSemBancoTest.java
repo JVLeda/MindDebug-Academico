@@ -24,11 +24,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Regras da fase 3 (Administrador) conferidas sem o MySQL: todas as recusas acontecem antes do DAO.
- * Cobre a matriz de permissoes (so restringe), a protecao da gestao do administrador, a enturmacao
- * e a edicao de cursos, periodos e usuarios.
- */
 public class AdministradorSemBancoTest {
     private static BancoDados banco;
     private static Usuario admin;

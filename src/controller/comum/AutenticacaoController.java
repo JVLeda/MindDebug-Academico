@@ -8,11 +8,6 @@ import excecao.DadoInvalidoException;
 import excecao.RegraDeNegocioException;
 import model.Usuario;
 
-/**
- * Entrada no sistema e troca da propria senha, comuns aos quatro atores.
- * Usuario desativado nao entra. Quem tem troca de senha obrigatoria (RN02J) precisa
- * trocar a senha antes de usar o sistema; a tela consulta isTrocaDeSenhaObrigatoria().
- */
 public class AutenticacaoController extends ControllerBase {
     private UsuarioDao usuarioDao = new UsuarioDao();
 
@@ -28,7 +23,6 @@ public class AutenticacaoController extends ControllerBase {
         throw new AcessoNegadoException("Login ou senha invalidos.");
     }
 
-    /** Troca com a senha digitada duas vezes, como na tela de troca de senha. */
     public void alterarMinhaSenha(Usuario usuario, String novaSenha, String confirmacao) {
         if (novaSenha == null || !novaSenha.equals(confirmacao)) {
             throw new DadoInvalidoException("A confirmacao nao confere com a nova senha.");

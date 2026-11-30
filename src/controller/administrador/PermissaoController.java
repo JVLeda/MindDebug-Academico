@@ -11,11 +11,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Gestao de Permissoes (RF05J). A matriz so restringe: tirar uma permissao bloqueia a acao mesmo que
- * o perfil possa faze-la pelo codigo; marcar uma permissao que o perfil nao tem no codigo nao libera nada.
- * A mudanca e gravada inteira numa transacao e so depois passa a valer em memoria.
- */
 public class PermissaoController extends ControllerBase {
     private PermissaoDao permissaoDao = new PermissaoDao();
 
@@ -30,7 +25,7 @@ public class PermissaoController extends ControllerBase {
     public void salvarPermissoesDoPerfil(Usuario usuarioLogado, Perfil perfil, ArrayList<Permissao> marcadas) {
         exigirGestaoDaEstrutura(usuarioLogado, "alterar permissoes");
         if (perfil == null || marcadas == null) {
-            throw new DadoInvalidoException("Selecione um perfil.");
+            throw new DadoInvalidoException("Escolha um perfil.");
         }
         // A copia recebe as mudancas; revogar a gestao do administrador e recusado pela propria matriz.
         MatrizPermissoes nova = banco.getMatriz().copiar();

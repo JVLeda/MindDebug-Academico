@@ -3,10 +3,6 @@ package model;
 import excecao.DadoInvalidoException;
 import util.Validador;
 
-/**
- * Horario em que um monitor atende uma materia.
- * As horas ficam no formato HH:mm, por exemplo 14:00.
- */
 public class HorarioMonitor extends Entidade {
     private Materia materia;
     private DiaSemana dia;
@@ -15,7 +11,7 @@ public class HorarioMonitor extends Entidade {
 
     public HorarioMonitor(Materia materia, DiaSemana dia, String horaInicio, String horaFim) {
         if (materia == null) {
-            throw new DadoInvalidoException("Materia do horario obrigatoria.");
+            throw new DadoInvalidoException("Disciplina do horario obrigatoria.");
         }
         if (dia == null) {
             throw new DadoInvalidoException("Dia da semana obrigatorio.");

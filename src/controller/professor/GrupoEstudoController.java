@@ -14,7 +14,6 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/** Grupos de estudo da disciplina, com alunos e monitores, modulo do Professor. */
 public class GrupoEstudoController extends ControllerBase {
     private GrupoEstudoDao grupoEstudoDao = new GrupoEstudoDao();
 
@@ -25,10 +24,10 @@ public class GrupoEstudoController extends ControllerBase {
     public GrupoEstudo criarGrupoEstudo(Usuario usuarioLogado, Materia materia, String nome, Aula aula, Monitor monitor) {
         exigirProfessorDaMateria(usuarioLogado, materia, "criar grupo de estudo");
         if (aula != null && !materia.getAulas().contains(aula)) {
-            throw new RegraDeNegocioException("A aula escolhida nao pertence a esta materia.");
+            throw new RegraDeNegocioException("A aula escolhida nao pertence a esta disciplina.");
         }
         if (monitor != null && !materia.getMonitores().contains(monitor)) {
-            throw new RegraDeNegocioException("O monitor escolhido nao esta cadastrado nesta materia.");
+            throw new RegraDeNegocioException("O monitor escolhido nao esta cadastrado nesta disciplina.");
         }
 
         String nomeValidado = validador.texto(nome, "Nome do grupo");
@@ -44,10 +43,6 @@ public class GrupoEstudoController extends ControllerBase {
         return grupo;
     }
 
-    /**
-     * Grupos que o usuario ve na disciplina: o professor, o administrador e os monitores da disciplina
-     * veem todos; o aluno ve os grupos de que participa.
-     */
     public ArrayList<GrupoEstudo> listarGruposVisiveis(Usuario usuarioLogado, Materia materia) {
         ArrayList<GrupoEstudo> grupos = new ArrayList<>();
         if (usuarioLogado == null || materia == null) {
@@ -63,7 +58,6 @@ public class GrupoEstudoController extends ControllerBase {
         return grupos;
     }
 
-    /** O monitor da disciplina entra no grupo para ajudar (RF04H). */
     public void entrarNoGrupoComoMonitor(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo) {
         if (materia == null || grupo == null || !materia.getGrupos().contains(grupo)) {
             throw new DadoInvalidoException("Escolha um grupo da disciplina.");
@@ -79,15 +73,6 @@ public class GrupoEstudoController extends ControllerBase {
         grupo.adicionarMonitor(monitor);
     }
 
-    private Monitor buscarMonitorDaMateria(Materia materia, Usuario usuario) {
-        for (Monitor monitor : materia.getMonitores()) {
-            if (monitor.ehOMesmoUsuario(usuario)) {
-                return monitor;
-            }
-        }
-        return null;
-    }
-
     public void adicionarAlunoAoGrupo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo, Estudante estudante) {
         exigirProfessorDaMateria(usuarioLogado, materia, "adicionar aluno ao grupo");
         validarGrupoEEstudante(materia, grupo, estudante);
@@ -96,7 +81,7 @@ public class GrupoEstudoController extends ControllerBase {
     }
 
     public void removerAlunoDoGrupo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo, Estudante estudante) {
-        exigirProfessorDaMateria(usuarioLogado, materia, "remover aluno do grupo");
+        exigirProfessorDaMateria(usuarioLogado, materia, "retirar aluno do grupo");
         validarGrupoEEstudante(materia, grupo, estudante);
         grupoEstudoDao.removerAluno(grupo, estudante);
         grupo.removerEstudante(estudante);
@@ -110,7 +95,7 @@ public class GrupoEstudoController extends ControllerBase {
     }
 
     public void removerMonitorDoGrupo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo, Monitor monitor) {
-        exigirProfessorDaMateria(usuarioLogado, materia, "remover monitor do grupo");
+        exigirProfessorDaMateria(usuarioLogado, materia, "retirar monitor do grupo");
         validarGrupoEMonitor(materia, grupo, monitor);
         grupoEstudoDao.removerMonitor(grupo, monitor);
         grupo.removerMonitor(monitor);
@@ -119,39 +104,48 @@ public class GrupoEstudoController extends ControllerBase {
     public void removerGrupoEstudo(Usuario usuarioLogado, Materia materia, GrupoEstudo grupo) {
         exigirProfessorDaMateria(usuarioLogado, materia, "remover grupo de estudo");
         if (grupo == null || !materia.getGrupos().contains(grupo)) {
-            throw new DadoInvalidoException("Selecione um grupo.");
+            throw new DadoInvalidoException("Escolha um grupo.");
         }
         grupoEstudoDao.remover(grupo);
         materia.removerGrupo(grupo);
     }
 
+    private Monitor buscarMonitorDaMateria(Materia materia, Usuario usuario) {
+        for (Monitor monitor : materia.getMonitores()) {
+            if (monitor.ehOMesmoUsuario(usuario)) {
+                return monitor;
+            }
+        }
+        return null;
+    }
+
     private void validarGrupoEEstudante(Materia materia, GrupoEstudo grupo, Estudante estudante) {
         if (grupo == null) {
-            throw new DadoInvalidoException("Selecione um grupo.");
+            throw new DadoInvalidoException("Escolha um grupo.");
         }
         if (estudante == null) {
-            throw new DadoInvalidoException("Selecione um aluno.");
+            throw new DadoInvalidoException("Escolha um aluno.");
         }
         if (!materia.getGrupos().contains(grupo)) {
-            throw new RegraDeNegocioException("O grupo nao pertence a esta materia.");
+            throw new RegraDeNegocioException("O grupo nao pertence a esta disciplina.");
         }
         if (!materia.getEstudantes().contains(estudante)) {
-            throw new RegraDeNegocioException("O aluno nao esta matriculado nesta materia.");
+            throw new RegraDeNegocioException("O aluno nao esta matriculado nesta disciplina.");
         }
     }
 
     private void validarGrupoEMonitor(Materia materia, GrupoEstudo grupo, Monitor monitor) {
         if (grupo == null) {
-            throw new DadoInvalidoException("Selecione um grupo.");
+            throw new DadoInvalidoException("Escolha um grupo.");
         }
         if (monitor == null) {
-            throw new DadoInvalidoException("Selecione um monitor.");
+            throw new DadoInvalidoException("Escolha um monitor.");
         }
         if (!materia.getGrupos().contains(grupo)) {
-            throw new RegraDeNegocioException("O grupo nao pertence a esta materia.");
+            throw new RegraDeNegocioException("O grupo nao pertence a esta disciplina.");
         }
         if (!materia.getMonitores().contains(monitor)) {
-            throw new RegraDeNegocioException("O monitor nao esta cadastrado nesta materia.");
+            throw new RegraDeNegocioException("O monitor nao esta cadastrado nesta disciplina.");
         }
     }
 }

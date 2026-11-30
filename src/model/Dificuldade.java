@@ -1,6 +1,5 @@
 package model;
 
-/** Dificuldade estimada de um item, definida por quem o elabora. */
 public enum Dificuldade {
     FACIL("Facil"),
     MEDIO("Medio"),

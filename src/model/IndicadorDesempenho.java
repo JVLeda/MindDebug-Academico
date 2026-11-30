@@ -1,9 +1,5 @@
 package model;
 
-/**
- * Uma linha do painel de resultados: um grupo (objeto, competencia, alternativa ou componente)
- * com a quantidade de respostas e de acertos, calculada no banco com COUNT, SUM e GROUP BY.
- */
 public class IndicadorDesempenho {
     private String descricao;
     private int respostas;
@@ -27,7 +23,7 @@ public class IndicadorDesempenho {
         return acertos;
     }
 
-    /** Percentual de acertos entre as respostas dadas; -1 sem respostas. */
+    // O percentual e -1 quando nao ha respostas para calcular.
     public double getPercentual() {
         if (respostas == 0) {
             return -1;

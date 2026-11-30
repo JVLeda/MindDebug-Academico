@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import model.LogAuditoria;
 import model.Usuario;
 
@@ -11,10 +10,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/**
- * Acesso a tabela log_auditoria: quem fez cada acao administrativa, quando e o que foi feito.
- * O log so recebe registros novos; nenhuma tela altera ou apaga um registro.
- */
 public class LogAuditoriaDao extends AcessoBanco {
     private static final String CONSULTA =
             "SELECT id, usuario_id, data_registro, hora_registro, acao, detalhes FROM log_auditoria ";
@@ -40,23 +35,33 @@ public class LogAuditoriaDao extends AcessoBanco {
             gravou = true;
             log.setId(idGerado);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao gravar o log de auditoria: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao gravar o log de auditoria: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Todos os registros, do mais novo para o mais antigo. */
     public ArrayList<LogAuditoria> listar() {
         return consultar(CONSULTA + "ORDER BY id DESC", 0);
     }
 
-    /** Registros de um usuario, do mais novo para o mais antigo. */
     public ArrayList<LogAuditoria> listarDoUsuario(Usuario usuario) {
         return consultar(CONSULTA + "WHERE usuario_id = ? ORDER BY id DESC", usuario.getId());
+    }
+
+    // O sistema nao apaga auditoria; a remocao serve apenas a limpeza dos testes.
+    void removerDoUsuario(Usuario usuario) {
+        Connection conexao = abrirConexao();
+        try {
+            PreparedStatement comando = conexao.prepareStatement("DELETE FROM log_auditoria WHERE usuario_id = ?");
+            comando.setInt(1, usuario.getId());
+            comando.executeUpdate();
+            comando.close();
+        } catch (SQLException erro) {
+            throw erroDePersistencia("Erro ao apagar: ", erro);
+        } finally {
+            fechar(conexao);
+        }
     }
 
     private ArrayList<LogAuditoria> consultar(String sql, int usuarioId) {
@@ -84,25 +89,7 @@ public class LogAuditoriaDao extends AcessoBanco {
             consulta.close();
             return registros;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar o log de auditoria: " + erro.getMessage());
-        } finally {
-            fechar(conexao);
-        }
-    }
-
-    /**
-     * Fica restrito ao pacote dao, sem uso pelas telas: o log nao e apagado pelo sistema.
-     * Serve para os testes de integracao limparem o que criaram.
-     */
-    void removerDoUsuario(Usuario usuario) {
-        Connection conexao = abrirConexao();
-        try {
-            PreparedStatement comando = conexao.prepareStatement("DELETE FROM log_auditoria WHERE usuario_id = ?");
-            comando.setInt(1, usuario.getId());
-            comando.executeUpdate();
-            comando.close();
-        } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao apagar: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar o log de auditoria: ", erro);
         } finally {
             fechar(conexao);
         }

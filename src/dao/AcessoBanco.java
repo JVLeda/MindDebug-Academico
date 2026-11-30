@@ -13,10 +13,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-/**
- * Base dos DAOs: abre e fecha a conexao, desfaz transacoes e preenche
- * parametros que podem ficar nulos no banco.
- */
 public abstract class AcessoBanco {
     protected static final String FORMATO_DATA = "dd/MM/yyyy";
 
@@ -47,6 +43,17 @@ public abstract class AcessoBanco {
         } catch (SQLException erro) {
             // Nada a fazer: a conexao ja nao pode ser usada.
         }
+    }
+
+    protected PersistenciaException erroDePersistencia(String mensagem, SQLException erro) {
+        return new PersistenciaException(mensagem + erro.getMessage());
+    }
+
+    protected void encerrarTransacao(Connection conexao, boolean gravou) {
+        if (!gravou) {
+            desfazer(conexao);
+        }
+        fechar(conexao);
     }
 
     protected void definirInteiroOuNulo(PreparedStatement comando, int posicao, int valor) throws SQLException {
@@ -81,10 +88,7 @@ public abstract class AcessoBanco {
         }
     }
 
-    /**
-     * Le o id que o AUTO_INCREMENT acabou de gerar na tabela. A consulta roda na mesma transacao
-     * e na mesma conexao do INSERT, entao o maior id e o da linha que acabou de entrar.
-     */
+    // Consulta o maior id na mesma conexao e transacao do INSERT.
     protected int lerUltimoId(Connection conexao, String tabela) throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement("SELECT MAX(id) FROM " + tabela);
         ResultSet resultado = consulta.executeQuery();
@@ -95,14 +99,12 @@ public abstract class AcessoBanco {
         return id;
     }
 
-    /** Roda um SELECT COUNT(*) cujo unico parametro e um id. */
     protected int contarPorId(Connection conexao, String sql, int id) throws SQLException {
         PreparedStatement consulta = conexao.prepareStatement(sql);
         consulta.setInt(1, id);
         return contar(consulta);
     }
 
-    /** Roda um SELECT COUNT(*) com os parametros ja preenchidos e fecha a consulta. */
     protected int contar(PreparedStatement consulta) throws SQLException {
         ResultSet resultado = consulta.executeQuery();
         resultado.next();
@@ -112,7 +114,7 @@ public abstract class AcessoBanco {
         return quantidade;
     }
 
-    /** Converte a data digitada (dd/mm/aaaa) para gravar numa coluna DATE. Texto vazio vira nulo. */
+    // Texto vazio representa data nula no banco.
     protected Date converterTextoEmData(String texto) {
         if (texto == null || texto.trim().isEmpty()) {
             return null;
@@ -126,7 +128,6 @@ public abstract class AcessoBanco {
         }
     }
 
-    /** Converte a data lida do banco para o texto dd/mm/aaaa usado no modelo. */
     protected String textoDaData(Date data) {
         if (data == null) {
             return "";

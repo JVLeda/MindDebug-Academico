@@ -3,7 +3,6 @@ package view.comum;
 import model.IndicadorDesempenho;
 import view.Formato;
 
-/** Uma linha das tabelas do painel de resultados (objeto, competencia, alternativa ou cobertura). */
 public class LinhaIndicador {
     private IndicadorDesempenho indicador;
 
@@ -27,12 +26,12 @@ public class LinhaIndicador {
         return Formato.percentual(indicador.getPercentual());
     }
 
-    /** Na distribuicao das alternativas, acertos = 1 marca a alternativa correta. */
+    // Na distribuicao, acertos = 1 identifica a alternativa correta.
     public String getCorreta() {
         return Formato.simOuNao(indicador.getAcertos() == 1);
     }
 
-    /** Na cobertura da matriz, objeto sem questao aprovada e uma lacuna do banco. */
+    // Objeto sem questao aprovada indica uma lacuna no banco de questoes.
     public String getCobertura() {
         if (indicador.getRespostas() == 0) {
             return "Lacuna";

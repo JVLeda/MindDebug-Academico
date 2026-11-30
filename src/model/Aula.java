@@ -31,7 +31,6 @@ public class Aula extends Entidade {
         feedbacks.add(novoFeedback);
     }
 
-    /** Recebe titulo, data, descricao e media esperada de outra aula ja gravada no banco (usado na edicao). */
     public void copiarDadosDe(Aula outra) {
         titulo = outra.titulo;
         data = outra.data;
@@ -39,12 +38,10 @@ public class Aula extends Entidade {
         mediaEsperada = outra.mediaEsperada;
     }
 
-    /** Objetos da matriz ENADE trabalhados na aula: ligam o conteudo ministrado ao desempenho no simulado. */
     public ArrayList<ObjetoConhecimento> getObjetos() {
         return objetos;
     }
 
-    /** O feedback do proprio aluno, para ele acompanhar as aulas (ES 2). Sem feedback, devolve null. */
     public Feedback buscarFeedbackDe(Usuario estudante) {
         for (Feedback feedback : feedbacks) {
             if (feedback.getEstudante().ehOMesmoUsuario(estudante)) {

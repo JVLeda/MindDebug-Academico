@@ -13,10 +13,6 @@ import model.PedidoMonitoria;
 import model.Permissao;
 import model.Usuario;
 
-/**
- * Pedidos de monitoria, modulo do Monitor: o aluno solicita, o monitor (ou o professor da materia)
- * aceita ou recusa.
- */
 public class SolicitacaoController extends ControllerBase {
     private PedidoMonitoriaDao pedidoMonitoriaDao = new PedidoMonitoriaDao();
 
@@ -30,19 +26,19 @@ public class SolicitacaoController extends ControllerBase {
             throw new AcessoNegadoException("Somente aluno solicita monitoria.");
         }
         if (materia == null) {
-            throw new DadoInvalidoException("Materia invalida.");
+            throw new DadoInvalidoException("Disciplina invalida.");
         }
         if (aula == null) {
-            throw new DadoInvalidoException("Selecione uma aula.");
+            throw new DadoInvalidoException("Escolha uma aula.");
         }
         if (monitor == null) {
-            throw new DadoInvalidoException("Selecione um monitor.");
+            throw new DadoInvalidoException("Escolha um monitor.");
         }
         if (!materia.getAulas().contains(aula)) {
-            throw new RegraDeNegocioException("A aula escolhida nao pertence a esta materia.");
+            throw new RegraDeNegocioException("A aula escolhida nao pertence a esta disciplina.");
         }
         if (!materia.getMonitores().contains(monitor)) {
-            throw new RegraDeNegocioException("O monitor escolhido nao esta cadastrado nesta materia.");
+            throw new RegraDeNegocioException("O monitor escolhido nao esta cadastrado nesta disciplina.");
         }
 
         PedidoMonitoria pedido = usuarioLogado.criarPedidoMonitoria(
@@ -60,14 +56,14 @@ public class SolicitacaoController extends ControllerBase {
     public void aceitarMonitoria(Usuario usuarioLogado, PedidoMonitoria pedido, Monitor monitor) {
         exigirAtendimentoDeMonitoria(usuarioLogado, "aceitar monitoria");
         if (pedido == null) {
-            throw new DadoInvalidoException("Selecione um pedido.");
+            throw new DadoInvalidoException("Escolha um pedido.");
         }
         if ("Aceito".equals(pedido.getStatus())) {
             throw new RegraDeNegocioException("Este pedido ja foi aceito.");
         }
         monitor = usuarioLogado.escolherMonitorDoAtendimento(monitor);
         if (monitor == null) {
-            throw new DadoInvalidoException("Selecione um monitor.");
+            throw new DadoInvalidoException("Escolha um monitor.");
         }
         pedidoMonitoriaDao.atualizarStatus(pedido, "Aceito", monitor);
         pedido.aceitar(monitor);
@@ -76,7 +72,7 @@ public class SolicitacaoController extends ControllerBase {
     public void recusarMonitoria(Usuario usuarioLogado, PedidoMonitoria pedido) {
         exigirAtendimentoDeMonitoria(usuarioLogado, "recusar monitoria");
         if (pedido == null) {
-            throw new DadoInvalidoException("Selecione um pedido.");
+            throw new DadoInvalidoException("Escolha um pedido.");
         }
         if (!usuarioLogado.podeRecusarPedido(pedido)) {
             throw new AcessoNegadoException("Monitor so pode recusar pedidos direcionados a ele.");

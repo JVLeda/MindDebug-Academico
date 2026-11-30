@@ -13,14 +13,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 
-/** Acesso a tabela periodos. Cada periodo pertence a um curso. */
 public class PeriodoDao extends AcessoBanco {
     private static final String CONSULTA =
             "SELECT id, curso_id, numero, nome, ano, semestre, data_inicio, data_fim, ativo FROM periodos ";
 
-    // ------------------------------------------------------------------ consultas
-
-    /** Periodos do curso, em ordem de numero. As materias ficam com o MateriaDao. */
     public ArrayList<Periodo> listarDoCurso(Curso curso) {
         Connection conexao = abrirConexao();
         try {
@@ -35,13 +31,12 @@ public class PeriodoDao extends AcessoBanco {
             consulta.close();
             return periodos;
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao consultar periodos: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao consultar periodos: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelo BancoDao: coloca cada periodo dentro do seu curso. */
     HashMap<Integer, Periodo> listar(Connection conexao, HashMap<Integer, Curso> cursos) throws SQLException {
         HashMap<Integer, Periodo> mapa = new HashMap<>();
         PreparedStatement consulta = conexao.prepareStatement(CONSULTA + "ORDER BY id");
@@ -58,23 +53,6 @@ public class PeriodoDao extends AcessoBanco {
         consulta.close();
         return mapa;
     }
-
-    private Periodo criarPeriodo(ResultSet resultado) throws SQLException {
-        Periodo periodo = new Periodo(resultado.getInt("numero"), resultado.getString("nome"));
-        periodo.setId(resultado.getInt("id"));
-        periodo.setAno(resultado.getInt("ano"));
-        periodo.setSemestre(resultado.getInt("semestre"));
-        periodo.setAtivo(resultado.getBoolean("ativo"));
-
-        Date inicio = resultado.getDate("data_inicio");
-        Date fim = resultado.getDate("data_fim");
-        if (inicio != null && fim != null) {
-            periodo.definirDatas(inicio, fim);
-        }
-        return periodo;
-    }
-
-    // ------------------------------------------------------------------ gravacao
 
     public void inserir(Curso curso, Periodo periodo) {
         Connection conexao = abrirConexao();
@@ -99,14 +77,10 @@ public class PeriodoDao extends AcessoBanco {
             throw new PersistenciaException("Erro ao cadastrar o periodo. Nada foi gravado. Detalhe: "
                     + erro.getMessage());
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
-    /** Usado pelo BancoDao, dentro da transacao dele, para regravar o periodo com o id que ja tem. */
     void inserirComId(Connection conexao, Curso curso, Periodo periodo) throws SQLException {
         PreparedStatement comando = conexao.prepareStatement(
                 "INSERT INTO periodos (id, curso_id, numero, nome, ano, semestre, data_inicio, data_fim, ativo) "
@@ -133,34 +107,45 @@ public class PeriodoDao extends AcessoBanco {
                 throw new RegraDeNegocioException("Periodo nao encontrado no banco.");
             }
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao atualizar o periodo: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao atualizar o periodo: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Periodo com materias nao pode ser excluido. */
     public void remover(Periodo periodo) {
         Connection conexao = abrirConexao();
         try {
             int materias = contarPorId(conexao, "SELECT COUNT(*) FROM materias WHERE periodo_id = ?", periodo.getId());
             if (materias > 0) {
-                throw new RegraDeNegocioException("O periodo tem materias cadastradas e nao pode ser excluido.");
+                throw new RegraDeNegocioException("O periodo tem disciplinas cadastradas e nao pode ser removido.");
             }
             PreparedStatement comando = conexao.prepareStatement("DELETE FROM periodos WHERE id = ?");
             comando.setInt(1, periodo.getId());
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao excluir o periodo: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao remover o periodo: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    // ------------------------------------------------------------------ apoio
+    private Periodo criarPeriodo(ResultSet resultado) throws SQLException {
+        Periodo periodo = new Periodo(resultado.getInt("numero"), resultado.getString("nome"));
+        periodo.setId(resultado.getInt("id"));
+        periodo.setAno(resultado.getInt("ano"));
+        periodo.setSemestre(resultado.getInt("semestre"));
+        periodo.setAtivo(resultado.getBoolean("ativo"));
 
-    /** Preenche numero, nome, ano, semestre, data de inicio, data de fim e ativo a partir da posicao dada. */
+        Date inicio = resultado.getDate("data_inicio");
+        Date fim = resultado.getDate("data_fim");
+        if (inicio != null && fim != null) {
+            periodo.definirDatas(inicio, fim);
+        }
+        return periodo;
+    }
+
     private void preencherPeriodo(PreparedStatement comando, int inicio, Periodo periodo) throws SQLException {
         comando.setInt(inicio, periodo.getNumero());
         comando.setString(inicio + 1, periodo.getNome());

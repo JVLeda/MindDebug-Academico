@@ -1,6 +1,5 @@
 package model;
 
-/** Para que o simulado serve. E definida antes da aplicacao e mostrada ao aluno; so "Vale nota" conta como avaliacao. */
 public enum FinalidadeSimulado {
     DIAGNOSTICO("Diagnostico", false),
     REVISAO_TEMATICA("Revisao tematica", false),

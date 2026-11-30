@@ -13,11 +13,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 
-/**
- * Teste de integracao de PerfilDao, PermissaoDao e LogAuditoriaDao. Precisa do MySQL ativo.
- * A matriz de permissoes do banco e lida no inicio e regravada igual no fim.
- * O usuario TESTE10_aluno e os registros de log dele sao apagados no fim.
- */
 public class PermissoesEAuditoriaDaoIntegracaoTest {
     private static final String LOGIN = "TESTE10_aluno";
 
@@ -26,7 +21,6 @@ public class PermissoesEAuditoriaDaoIntegracaoTest {
     private static LogAuditoriaDao logDao = new LogAuditoriaDao();
     private static UsuarioDao usuarioDao = new UsuarioDao();
 
-    /** Matriz com defeito: repete uma permissao do aluno, o que a chave primaria da tabela recusa. */
     private static class MatrizComPermissaoRepetida extends MatrizPermissoes {
         @Override
         public ArrayList<Permissao> listar(Perfil perfil) {

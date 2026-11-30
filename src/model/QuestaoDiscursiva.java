@@ -4,7 +4,6 @@ import excecao.RegraDeNegocioException;
 
 import java.util.ArrayList;
 
-/** Questao aberta: o aluno escreve a resposta e o professor corrige pela rubrica. */
 public class QuestaoDiscursiva extends ItemAvaliacao {
 
     public QuestaoDiscursiva(Usuario autor, CompetenciaEnade competencia, ObjetoConhecimento objeto, Dificuldade dificuldade,

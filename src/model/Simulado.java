@@ -5,11 +5,6 @@ import excecao.RegraDeNegocioException;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * Simulado ENADE da disciplina. O professor monta com questoes aprovadas e publica; depois de publicado,
- * as questoes e a finalidade nao mudam. Os resultados sao chamados de "desempenho no simulado",
- * nunca de Conceito Enade.
- */
 public class Simulado extends Entidade {
     public static final int MINIMO_PERCEPCOES = 5;
 
@@ -43,7 +38,6 @@ public class Simulado extends Entidade {
         itens.remove(item);
     }
 
-    /** Usado pelo DAO ao carregar, na ordem gravada. */
     public void carregarItem(ItemAvaliacao item) {
         itens.add(item);
     }
@@ -63,7 +57,6 @@ public class Simulado extends Entidade {
         situacao = SituacaoSimulado.ENCERRADO;
     }
 
-    /** Usado pelo DAO ao carregar. */
     public void definirSituacao(SituacaoSimulado situacao) {
         this.situacao = situacao;
     }
@@ -74,32 +67,6 @@ public class Simulado extends Entidade {
 
     public boolean isRascunho() {
         return situacao == SituacaoSimulado.RASCUNHO;
-    }
-
-    private void exigirRascunho() {
-        if (situacao != SituacaoSimulado.RASCUNHO) {
-            throw new RegraDeNegocioException("O simulado ja foi publicado: as questoes e a finalidade nao mudam mais.");
-        }
-    }
-
-    public ArrayList<ItemAvaliacao> itensDoComponente(ComponenteEnade componente) {
-        ArrayList<ItemAvaliacao> lista = new ArrayList<>();
-        for (ItemAvaliacao item : itens) {
-            if (item.getComponente() == componente) {
-                lista.add(item);
-            }
-        }
-        return lista;
-    }
-
-    public ArrayList<ItemAvaliacao> itensDaCompetencia(CompetenciaEnade competencia) {
-        ArrayList<ItemAvaliacao> lista = new ArrayList<>();
-        for (ItemAvaliacao item : itens) {
-            if (item.getCompetencia() == competencia) {
-                lista.add(item);
-            }
-        }
-        return lista;
     }
 
     public ArrayList<ItemAvaliacao> itensDoObjeto(ObjetoConhecimento objeto) {
@@ -121,7 +88,6 @@ public class Simulado extends Entidade {
         return null;
     }
 
-    /** Media dos percentuais de acerto dos alunos que finalizaram, nas questoes da lista; -1 sem dados. */
     public double mediaNos(ArrayList<ItemAvaliacao> lista) {
         double soma = 0;
         int quantidade = 0;
@@ -148,12 +114,10 @@ public class Simulado extends Entidade {
         return quantidade;
     }
 
-    /** A percepcao da turma so aparece com pelo menos 5 respostas, para nao identificar ninguem. */
     public boolean temPercepcoesSuficientes() {
         return percepcoes.size() >= MINIMO_PERCEPCOES;
     }
 
-    /** Media da dificuldade percebida (1 a 5). */
     public double mediaDaDificuldadePercebida() {
         if (percepcoes.isEmpty()) {
             return -1;
@@ -165,7 +129,6 @@ public class Simulado extends Entidade {
         return soma * 1.0 / percepcoes.size();
     }
 
-    /** Media do preparo que os alunos disseram ter (1 a 5). */
     public double mediaDoPreparoPercebido() {
         if (percepcoes.isEmpty()) {
             return -1;
@@ -177,7 +140,6 @@ public class Simulado extends Entidade {
         return soma * 1.0 / percepcoes.size();
     }
 
-    /** Percentual dos alunos que acharam o tempo suficiente. */
     public double percentualTempoSuficiente() {
         if (percepcoes.isEmpty()) {
             return -1;
@@ -230,5 +192,12 @@ public class Simulado extends Entidade {
     @Override
     public String toString() {
         return titulo + " (" + finalidade.getNome() + ", " + situacao.getNome() + ")";
+    }
+
+    // Depois de publicado, as questoes e a finalidade do simulado ficam fixas.
+    private void exigirRascunho() {
+        if (situacao != SituacaoSimulado.RASCUNHO) {
+            throw new RegraDeNegocioException("O simulado ja foi publicado: as questoes e a finalidade nao mudam mais.");
+        }
     }
 }

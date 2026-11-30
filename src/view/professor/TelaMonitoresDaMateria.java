@@ -19,10 +19,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Monitores que atendem a disciplina (RF4A), sem repetir o mesmo monitor. O professor da disciplina
- * e o administrador (enturmacao, RF05J) podem vincular um monitor existente ou cadastrar um novo.
- */
 public class TelaMonitoresDaMateria extends TelaBase {
     private ListView<Monitor> monitoresDaMateria;
     private ComboBox<Monitor> todosOsMonitores;
@@ -45,7 +41,7 @@ public class TelaMonitoresDaMateria extends TelaBase {
     protected Node montarConteudo() {
         monitoresDaMateria = new ListView<>();
         monitoresDaMateria.setPrefHeight(240);
-        Button remover = new Button("Tirar da disciplina");
+        Button remover = new Button("Retirar da disciplina");
         remover.setOnAction(new AcaoRemoverMonitorDaMateria(this));
         VBox lista = new VBox(10);
         lista.getChildren().addAll(monitoresDaMateria, remover);
@@ -70,7 +66,64 @@ public class TelaMonitoresDaMateria extends TelaBase {
         return conteudo;
     }
 
-    /** RF03 do Aluno: o professor (ou o administrador) responde as candidaturas da disciplina. */
+    public void aprovarCandidatura() {
+        responderCandidatura(true);
+    }
+
+    public void recusarCandidatura() {
+        responderCandidatura(false);
+    }
+
+    public void vincular() {
+        try {
+            Monitor monitor = todosOsMonitores.getValue();
+            if (monitor == null) {
+                mostrarErro("Escolha um monitor.");
+                return;
+            }
+            getSistema().getMonitoresDaMateria().adicionarMonitorNaMateria(getUsuarioLogado(), getMateriaAberta(), monitor);
+            atualizar();
+            mostrarSucesso(monitor.getNome() + " atende esta disciplina.");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+    }
+
+    public void cadastrar() {
+        try {
+            Monitor monitor = getSistema().getMonitoresDaMateria().cadastrarEVincularMonitor(getUsuarioLogado(), getMateriaAberta(), nome.getText(),
+                    login.getText(), login.getText().trim() + "@minddebug.edu.br", senha.getText(), tipo.getText());
+            nome.setText("");
+            login.setText("");
+            senha.setText("");
+            atualizar();
+            mostrarSucesso("Monitor " + monitor.getNome() + " cadastrado e vinculado. Ele troca a senha no primeiro acesso.");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+    }
+
+    public void pedirParaRemover() {
+        Monitor monitor = monitoresDaMateria.getSelectionModel().getSelectedItem();
+        if (monitor == null) {
+            mostrarErro("Escolha um monitor na lista.");
+            return;
+        }
+        pedirConfirmacao("Retirar " + monitor.getNome() + " desta disciplina?", new AcaoConfirmarRemoverMonitor(this));
+    }
+
+    public void remover() {
+        try {
+            getSistema().getMonitoresDaMateria().removerMonitorDaMateria(getUsuarioLogado(), getMateriaAberta(),
+                    monitoresDaMateria.getSelectionModel().getSelectedItem());
+            atualizar();
+            mostrarSucesso("Monitor retirado da disciplina.");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+    }
+
+    // RF03 do Aluno: professor ou administrador responde as candidaturas da disciplina.
     private VBox montarCandidaturas() {
         candidaturas = new TabelaSimples<>();
         candidaturas.adicionarColuna("Aluno", "aluno");
@@ -90,14 +143,6 @@ public class TelaMonitoresDaMateria extends TelaBase {
         VBox caixa = new VBox(10);
         caixa.getChildren().addAll(candidaturas, botoes, explicacao);
         return caixa;
-    }
-
-    public void aprovarCandidatura() {
-        responderCandidatura(true);
-    }
-
-    public void recusarCandidatura() {
-        responderCandidatura(false);
     }
 
     private void responderCandidatura(boolean aprovar) {
@@ -131,56 +176,6 @@ public class TelaMonitoresDaMateria extends TelaBase {
         formulario.adicionarCampo("Tipo", tipo);
         formulario.adicionarBotoes(cadastrar);
         return formulario;
-    }
-
-    public void vincular() {
-        try {
-            Monitor monitor = todosOsMonitores.getValue();
-            if (monitor == null) {
-                mostrarErro("Escolha um monitor.");
-                return;
-            }
-            getSistema().getMonitoresDaMateria().adicionarMonitorNaMateria(getUsuarioLogado(), getMateriaAberta(), monitor);
-            atualizar();
-            mostrarSucesso(monitor.getNome() + " atende esta disciplina.");
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
-    }
-
-    public void cadastrar() {
-        try {
-            Monitor monitor = getSistema().getUsuarios().cadastrarMonitor(getUsuarioLogado(), nome.getText(),
-                    login.getText(), login.getText().trim() + "@minddebug.edu.br", senha.getText(), tipo.getText());
-            getSistema().getMonitoresDaMateria().adicionarMonitorNaMateria(getUsuarioLogado(), getMateriaAberta(), monitor);
-            nome.setText("");
-            login.setText("");
-            senha.setText("");
-            atualizar();
-            mostrarSucesso("Monitor " + monitor.getNome() + " cadastrado e vinculado. Ele troca a senha no primeiro acesso.");
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
-    }
-
-    public void pedirParaRemover() {
-        Monitor monitor = monitoresDaMateria.getSelectionModel().getSelectedItem();
-        if (monitor == null) {
-            mostrarErro("Escolha um monitor na lista.");
-            return;
-        }
-        pedirConfirmacao("Tirar " + monitor.getNome() + " desta disciplina?", new AcaoConfirmarRemoverMonitor(this));
-    }
-
-    public void remover() {
-        try {
-            getSistema().getMonitoresDaMateria().removerMonitorDaMateria(getUsuarioLogado(), getMateriaAberta(),
-                    monitoresDaMateria.getSelectionModel().getSelectedItem());
-            atualizar();
-            mostrarSucesso("Monitor retirado da disciplina.");
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
     }
 
     private void atualizar() {

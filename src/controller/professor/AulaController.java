@@ -11,7 +11,6 @@ import model.Materia;
 import model.ObjetoConhecimento;
 import model.Usuario;
 
-/** Aulas da disciplina, modulo do Professor. */
 public class AulaController extends ControllerBase {
     private AulaDao aulaDao = new AulaDao();
     private MatrizEnadeDao matrizEnadeDao = new MatrizEnadeDao();
@@ -28,10 +27,6 @@ public class AulaController extends ControllerBase {
         return aula;
     }
 
-    /**
-     * Planejar aula (RF2A, RF3A): titulo, data, descricao do conteudo e a media de entendimento esperada.
-     * Abaixo dessa media, a aula aparece no alerta do dashboard.
-     */
     public Aula criarAula(Usuario usuarioLogado, Materia materia, String titulo, String data, String descricao,
             double mediaEsperada) {
         exigirProfessorDaMateria(usuarioLogado, materia, "criar aula");
@@ -41,7 +36,7 @@ public class AulaController extends ControllerBase {
         return aula;
     }
 
-    /** A aula editada vai primeiro para uma copia gravada no banco; o objeto so muda depois. */
+    // A memoria so recebe os novos dados depois de a copia ser gravada no banco.
     public void atualizarAula(Usuario usuarioLogado, Materia materia, Aula aula, String titulo, String data,
             String descricao, double mediaEsperada) {
         exigirProfessorDaMateria(usuarioLogado, materia, "alterar aula");
@@ -52,17 +47,6 @@ public class AulaController extends ControllerBase {
         aula.copiarDadosDe(dados);
     }
 
-    private Aula montarAula(String titulo, String data, String descricao, double mediaEsperada) {
-        String texto = "";
-        if (descricao != null) {
-            texto = descricao.trim();
-        }
-        Aula aula = new Aula(validador.texto(titulo, "Titulo da aula"), validador.textoDeData(data, "Data da aula"), texto);
-        aula.setMediaEsperada(validador.mediaEsperada(mediaEsperada));
-        return aula;
-    }
-
-    /** Aula com feedbacks, mensagens ou outros registros nao e apagada; o banco recusa e avisa. */
     public void removerAula(Usuario usuarioLogado, Materia materia, Aula aula) {
         exigirProfessorDaMateria(usuarioLogado, materia, "remover aula");
         validarAulaDaMateria(materia, aula);
@@ -70,12 +54,14 @@ public class AulaController extends ControllerBase {
         materia.getAulas().remove(aula);
     }
 
-    /** Liga a aula a um objeto da matriz ENADE: o conteudo ministrado fica ligado ao desempenho no simulado. */
     public void vincularObjeto(Usuario usuarioLogado, Materia materia, Aula aula, ObjetoConhecimento objeto) {
         exigirProfessorDaMateria(usuarioLogado, materia, "vincular objeto a aula");
         validarAulaDaMateria(materia, aula);
         if (objeto == null) {
             throw new DadoInvalidoException("Escolha um objeto de conhecimento da matriz.");
+        }
+        if (!new BancoDeQuestoesController(banco).listarObjetos(materia, objeto.getComponente()).contains(objeto)) {
+            throw new RegraDeNegocioException("O objeto deve ser de Formacao Geral ou da area do curso.");
         }
         if (aula.getObjetos().contains(objeto)) {
             throw new RegraDeNegocioException("A aula ja esta ligada a este objeto.");
@@ -92,5 +78,15 @@ public class AulaController extends ControllerBase {
         }
         matrizEnadeDao.desvincularObjeto(aula, objeto);
         aula.getObjetos().remove(objeto);
+    }
+
+    private Aula montarAula(String titulo, String data, String descricao, double mediaEsperada) {
+        String texto = "";
+        if (descricao != null) {
+            texto = descricao.trim();
+        }
+        Aula aula = new Aula(validador.texto(titulo, "Titulo da aula"), validador.textoDeData(data, "Data da aula"), texto);
+        aula.setMediaEsperada(validador.mediaEsperada(mediaEsperada));
+        return aula;
     }
 }

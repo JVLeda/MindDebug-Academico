@@ -21,7 +21,6 @@ import view.TelaBase;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/** Painel inicial do Administrador: indicadores do sistema e as ultimas acoes registradas no log. */
 public class TelaPainelAdministrador extends TelaBase {
     private static final int ACOES_NO_PAINEL = 15;
 
@@ -69,7 +68,6 @@ public class TelaPainelAdministrador extends TelaBase {
         return indicadores;
     }
 
-    /** Antes x depois de todos os planos medidos, em pontos percentuais. */
     private String ganhoMedio(PainelAdministradorController painel) {
         if (painel.contarPlanosComGanhoMedido() == 0) {
             return "Sem dados";

@@ -13,10 +13,6 @@ import model.Monitor;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/**
- * Grupos de estudo e o chat de cada grupo (RF10A, RF02H). O aluno ve os grupos de que participa;
- * professor e monitores da disciplina veem todos, e o monitor pode entrar num grupo para ajudar (RF04H).
- */
 public class TelaGruposEConversas extends TelaBase {
     private ListView<GrupoEstudo> grupos;
     private Label integrantes;
@@ -62,7 +58,6 @@ public class TelaGruposEConversas extends TelaBase {
         return conteudo;
     }
 
-    /** Chamado ao clicar num grupo. */
     public void mostrarGrupo() {
         GrupoEstudo grupo = grupos.getSelectionModel().getSelectedItem();
         if (grupo == null) {

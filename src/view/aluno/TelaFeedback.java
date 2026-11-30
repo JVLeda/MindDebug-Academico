@@ -13,10 +13,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/**
- * Feedback de entendimento da aula, de 0 a 10, com comentario opcional. Se o aluno responder de novo,
- * a nota nova substitui a anterior. O aluno ve so a media da turma, nunca a nota de outro aluno (RN3A).
- */
 public class TelaFeedback extends TelaBase {
     private ComboBox<Aula> aulas;
     private Slider nota;
@@ -56,7 +52,7 @@ public class TelaFeedback extends TelaBase {
         mostrarNotaEscolhida();
 
         comentario = new TextField();
-        comentario.setPromptText("opcional");
+        comentario.setPromptText("Opcional");
 
         Button situacao = new Button("Ver media da turma");
         situacao.setOnAction(new AcaoVerMediaDaTurma(this));

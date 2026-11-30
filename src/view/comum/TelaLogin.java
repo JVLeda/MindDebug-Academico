@@ -13,7 +13,6 @@ import view.Formulario;
 import view.JanelaPrincipal;
 import view.TelaBase;
 
-/** Entrada no sistema, comum aos quatro atores. Erro de login nao apaga o usuario digitado. */
 public class TelaLogin extends TelaBase {
     private TextField campoLogin;
     private PasswordField campoSenha;
@@ -34,7 +33,7 @@ public class TelaLogin extends TelaBase {
         apresentacao.setWrapText(true);
 
         campoLogin = new TextField();
-        campoLogin.setPromptText("login ou matricula");
+        campoLogin.setPromptText("Login ou matricula");
         campoSenha = new PasswordField();
         campoSenha.setOnAction(new AcaoEntrar(this));
 

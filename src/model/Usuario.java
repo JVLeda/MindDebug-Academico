@@ -27,14 +27,12 @@ public abstract class Usuario extends Entidade {
 
     public abstract Perfil getPerfil();
 
-    /** Itens do menu lateral que o perfil ve sempre. O padrao e so abrir uma disciplina. */
     public ArrayList<ItemMenu> getItensDeMenu() {
         ArrayList<ItemMenu> itens = new ArrayList<>();
         itens.add(ItemMenu.ABRIR_DISCIPLINA);
         return itens;
     }
 
-    /** Itens do menu lateral que aparecem depois que uma disciplina e aberta. */
     public abstract ArrayList<ItemMenu> getItensDaMateria();
 
     public boolean autenticar(String login, String senha) {
@@ -70,7 +68,6 @@ public abstract class Usuario extends Entidade {
         return podeAtenderMonitoria();
     }
 
-    /** Quem entra na turma pela enturmacao: aluno e monitor. O professor vem da disciplina. */
     public boolean podeSerEnturmado() {
         return false;
     }
@@ -97,7 +94,6 @@ public abstract class Usuario extends Entidade {
         throw new AcessoNegadoException("Somente aluno registra feedback.");
     }
 
-    /** Cria o feedback deste usuario sem registrar na aula (o controller grava antes de registrar). */
     public Feedback criarFeedback(int nota, String comentario) {
         throw new AcessoNegadoException("Somente aluno registra feedback.");
     }
@@ -106,7 +102,6 @@ public abstract class Usuario extends Entidade {
         throw new AcessoNegadoException("Somente aluno solicita monitoria.");
     }
 
-    /** Comeca a participacao deste usuario num simulado; so o aluno responde simulado. */
     public Participacao criarParticipacao(Simulado simulado, Date dataInicio) {
         throw new AcessoNegadoException("Somente aluno responde simulado.");
     }
@@ -186,10 +181,6 @@ public abstract class Usuario extends Entidade {
         return login;
     }
 
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
     public String getEmail() {
         return email;
     }
@@ -200,10 +191,6 @@ public abstract class Usuario extends Entidade {
 
     public String getSenha() {
         return senha;
-    }
-
-    public void setSenha(String senha) {
-        this.senha = senha;
     }
 
     @Override

@@ -6,20 +6,15 @@ import excecao.AcessoNegadoException;
 import excecao.DadoInvalidoException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
+import model.Curso;
+import model.Periodo;
 import model.LogAuditoria;
 import model.Materia;
 import model.Permissao;
 import model.Usuario;
 import util.Validador;
 
-/**
- * Base dos controllers por ator. Guarda os dados carregados do banco e as verificacoes
- * usadas por mais de um modulo. Cada controller filho recebe as acoes das telas de um modulo,
- * confere permissoes e regras, grava pelo DAO e so depois muda os objetos em memoria.
- *
- * Permissao em duas camadas: a regra do codigo (metodos pode... de cada perfil) diz o que o perfil
- * pode fazer, e a matriz de permissoes do administrador so restringe. Uma acao passa quando as duas permitem.
- */
+// A permissao exige a regra do perfil e a matriz vigente.
 public abstract class ControllerBase {
     protected BancoDados banco;
     protected Validador validador = new Validador();
@@ -29,7 +24,6 @@ public abstract class ControllerBase {
         this.banco = banco;
     }
 
-    /** A matriz vigente libera esta permissao para o perfil do usuario? */
     protected boolean matrizPermite(Usuario usuario, Permissao permissao) {
         return banco.getMatriz().permite(usuario.getPerfil(), permissao);
     }
@@ -41,7 +35,7 @@ public abstract class ControllerBase {
         }
     }
 
-    /** Aulas, grupos de estudo, questoes e simulados: so o professor da materia (RN01J). */
+    // RN01J: so o professor da materia gerencia o conteudo.
     protected void exigirProfessorDaMateria(Usuario usuario, Materia materia, String acao) {
         exigirDados(usuario, materia);
         if (!gerenciaAMateria(usuario, materia)) {
@@ -49,7 +43,7 @@ public abstract class ControllerBase {
         }
     }
 
-    /** Monitores da materia: o professor da materia ou o administrador, que cuida da enturmacao (RF05J). */
+    // RF05J: professor da materia e administrador gerenciam os monitores.
     protected void exigirProfessorDaMateriaOuAdministrador(Usuario usuario, Materia materia, String acao) {
         exigirDados(usuario, materia);
         boolean administrador = usuario.podeGerenciarEstrutura() && matrizPermite(usuario, Permissao.GERENCIAR_ESTRUTURA);
@@ -58,12 +52,57 @@ public abstract class ControllerBase {
         }
     }
 
-    /** O autor sempre apaga o que e dele; o conteudo de outra pessoa exige a permissao de moderar. */
+    // O autor apaga o proprio conteudo; apagar o de outro exige permissao de moderar.
     protected boolean podeApagar(Usuario usuario, Usuario autor) {
         if (usuario == null || !usuario.podeApagarConteudoDe(autor)) {
             return false;
         }
         return usuario.ehOMesmoUsuario(autor) || matrizPermite(usuario, Permissao.MODERAR_CONTEUDO);
+    }
+
+    protected boolean participaDaMateria(Usuario usuario, Materia materia) {
+        if (usuario == null || materia == null) {
+            return false;
+        }
+        for (Usuario participante : materia.getEstudantes()) {
+            if (usuario.ehOMesmoUsuario(participante)) {
+                return true;
+            }
+        }
+        return atuaNaMateria(usuario, materia);
+    }
+
+    protected boolean atuaNaMateria(Usuario usuario, Materia materia) {
+        if (usuario == null || materia == null) {
+            return false;
+        }
+        if (usuario.ehOMesmoUsuario(materia.getProfessor())) {
+            return true;
+        }
+        for (Usuario monitor : materia.getMonitores()) {
+            if (usuario.ehOMesmoUsuario(monitor)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected Materia buscarMateriaDaAula(Aula aula) {
+        for (Curso curso : banco.getCursos()) {
+            for (Periodo periodo : curso.getPeriodos()) {
+                for (Materia materia : periodo.getMaterias()) {
+                    if (materia.getAulas().contains(aula)) {
+                        return materia;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    protected boolean podeApagarNaMateria(Usuario usuario, Usuario autor, Materia materia) {
+        return usuario != null && (usuario.ehOMesmoUsuario(autor)
+                || (atuaNaMateria(usuario, materia) && podeApagar(usuario, autor)));
     }
 
     protected void negarAcesso(String acao) {
@@ -72,11 +111,11 @@ public abstract class ControllerBase {
 
     protected void validarAulaDaMateria(Materia materia, Aula aula) {
         if (materia == null || aula == null || !materia.getAulas().contains(aula)) {
-            throw new RegraDeNegocioException("A aula nao pertence a esta materia.");
+            throw new RegraDeNegocioException("A aula nao pertence a esta disciplina.");
         }
     }
 
-    /** Grava quem fez a acao, quando e o que mudou. Chamado so depois que a acao foi gravada. */
+    // A auditoria so e gravada depois de confirmar a operacao.
     protected void registrarAuditoria(Usuario usuario, String acao, String detalhes) {
         logAuditoriaDao.registrar(new LogAuditoria(usuario, acao, detalhes));
     }

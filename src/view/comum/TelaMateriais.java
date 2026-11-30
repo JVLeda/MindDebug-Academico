@@ -13,7 +13,6 @@ import view.JanelaPrincipal;
 import view.TabelaSimples;
 import view.TelaBase;
 
-/** Materiais da disciplina: links e nomes de arquivos compartilhados com a turma. */
 public class TelaMateriais extends TelaBase {
     private TabelaSimples<Material> materiais;
     private TextField titulo;
@@ -36,7 +35,7 @@ public class TelaMateriais extends TelaBase {
         materiais.adicionarColuna("Tipo", "tipo");
         materiais.adicionarColuna("Endereco ou arquivo", "referencia");
         materiais.adicionarColuna("Enviado por", "autor");
-        Button apagar = new Button("Apagar selecionado");
+        Button apagar = new Button("Remover selecionado");
         apagar.setOnAction(new AcaoApagarMaterial(this));
         VBox lista = new VBox(10);
         lista.getChildren().addAll(materiais, apagar);
@@ -46,7 +45,7 @@ public class TelaMateriais extends TelaBase {
         tipo.getItems().addAll("Link", "Arquivo");
         tipo.getSelectionModel().selectFirst();
         referencia = new TextField();
-        referencia.setPromptText("https://... ou nome do arquivo");
+        referencia.setPromptText("Endereco (https://...) ou nome do arquivo");
         Button adicionar = new Button("Adicionar material");
         adicionar.getStyleClass().add("botao-principal");
         adicionar.setOnAction(new AcaoAdicionarMaterial(this));
@@ -81,14 +80,14 @@ public class TelaMateriais extends TelaBase {
             mostrarErro("Escolha um material na tabela.");
             return;
         }
-        pedirConfirmacao("Apagar o material \"" + material.getTitulo() + "\"?", new AcaoConfirmarApagarMaterial(this));
+        pedirConfirmacao("Remover o material \"" + material.getTitulo() + "\"?", new AcaoConfirmarApagarMaterial(this));
     }
 
     public void apagar() {
         try {
             getSistema().getMateriais().removerMaterial(getMateriaAberta(), getUsuarioLogado(), materiais.getSelecionado());
             atualizar();
-            mostrarSucesso("Material apagado.");
+            mostrarSucesso("Material removido.");
         } catch (MindDebugException erro) {
             mostrarErro(erro.getMessage());
         }

@@ -3,7 +3,6 @@ package view.professor;
 import model.Atividade;
 import view.Formato;
 
-/** Uma linha da tabela de atividades de um grupo. */
 public class LinhaAtividade {
     private Atividade atividade;
 

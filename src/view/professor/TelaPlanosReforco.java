@@ -21,11 +21,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Planos de reforco (nova funcionalidade). O simulado diagnostico mostra os objetos em que a turma ficou
- * abaixo da meta; o professor abre o plano com aula de revisao e grupo de estudo e, depois da reavaliacao,
- * conclui o plano e ve o antes x depois. Os monitores da disciplina acompanham a lista.
- */
 public class TelaPlanosReforco extends TelaBase {
     private TabelaSimples<LinhaPlanoReforco> planos;
     private ComboBox<Simulado> diagnostico;
@@ -73,6 +68,61 @@ public class TelaPlanosReforco extends TelaBase {
         }
         atualizarPlanos();
         return conteudo;
+    }
+
+    public void atualizarPlanos() {
+        ArrayList<LinhaPlanoReforco> linhas = new ArrayList<>();
+        try {
+            for (PlanoReforco plano : getSistema().getPlanosReforco().listarPlanos(getUsuarioLogado(), getMateriaAberta())) {
+                linhas.add(new LinhaPlanoReforco(plano));
+            }
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+        planos.setItens(linhas);
+    }
+
+    public void atualizarSugestao() {
+        ArrayList<ObjetoConhecimento> abaixo = getSistema().getPlanosReforco().listarObjetosAbaixoDaMeta(diagnostico.getValue());
+        objeto.getItems().setAll(abaixo);
+        objeto.getSelectionModel().selectFirst();
+        if (diagnostico.getValue() == null) {
+            sugestao.setText("Publique e aplique um simulado para usar como diagnostico.");
+        } else if (abaixo.isEmpty()) {
+            sugestao.setText("Nenhum objeto ficou abaixo de " + String.format("%.0f", PlanoReforcoController.META_DE_ACERTOS)
+                    + "% de acertos neste simulado (ou ninguem finalizou ainda).");
+        } else {
+            sugestao.setText(abaixo.size() + " objeto(s) abaixo de " + String.format("%.0f", PlanoReforcoController.META_DE_ACERTOS)
+                    + "% de acertos neste simulado.");
+        }
+    }
+
+    public void abrirPlano() {
+        try {
+            PlanoReforco plano = getSistema().getPlanosReforco().abrirPlano(getUsuarioLogado(), getMateriaAberta(),
+                    diagnostico.getValue(), objeto.getValue(), aula.getValue(), grupo.getValue(), descricao.getText());
+            descricao.setText("");
+            atualizarPlanos();
+            mostrarSucesso("Plano de reforco aberto para " + plano.getObjeto() + ".");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
+    }
+
+    public void concluirPlano() {
+        LinhaPlanoReforco linha = planos.getSelecionado();
+        if (linha == null) {
+            mostrarErro("Escolha um plano na tabela.");
+            return;
+        }
+        try {
+            getSistema().getPlanosReforco().concluirPlano(getUsuarioLogado(), getMateriaAberta(), linha.getPlano(),
+                    reavaliacao.getValue());
+            atualizarPlanos();
+            mostrarSucesso("Plano concluido. Antes: " + linha.getAntes() + "; depois: " + linha.getDepois() + ".");
+        } catch (MindDebugException erro) {
+            mostrarErro(erro.getMessage());
+        }
     }
 
     private VBox montarNovoPlano() {
@@ -133,61 +183,5 @@ public class TelaPlanosReforco extends TelaBase {
             }
         }
         return lista;
-    }
-
-    public void atualizarPlanos() {
-        ArrayList<LinhaPlanoReforco> linhas = new ArrayList<>();
-        try {
-            for (PlanoReforco plano : getSistema().getPlanosReforco().listarPlanos(getUsuarioLogado(), getMateriaAberta())) {
-                linhas.add(new LinhaPlanoReforco(plano));
-            }
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
-        planos.setItens(linhas);
-    }
-
-    /** Ao trocar o diagnostico, a lista de objetos mostra so os que ficaram abaixo da meta. */
-    public void atualizarSugestao() {
-        ArrayList<ObjetoConhecimento> abaixo = getSistema().getPlanosReforco().listarObjetosAbaixoDaMeta(diagnostico.getValue());
-        objeto.getItems().setAll(abaixo);
-        objeto.getSelectionModel().selectFirst();
-        if (diagnostico.getValue() == null) {
-            sugestao.setText("Publique e aplique um simulado para usar como diagnostico.");
-        } else if (abaixo.isEmpty()) {
-            sugestao.setText("Nenhum objeto ficou abaixo de " + String.format("%.0f", PlanoReforcoController.META_DE_ACERTOS)
-                    + "% de acertos neste simulado (ou ninguem finalizou ainda).");
-        } else {
-            sugestao.setText(abaixo.size() + " objeto(s) abaixo de " + String.format("%.0f", PlanoReforcoController.META_DE_ACERTOS)
-                    + "% de acertos neste simulado.");
-        }
-    }
-
-    public void abrirPlano() {
-        try {
-            PlanoReforco plano = getSistema().getPlanosReforco().abrirPlano(getUsuarioLogado(), getMateriaAberta(),
-                    diagnostico.getValue(), objeto.getValue(), aula.getValue(), grupo.getValue(), descricao.getText());
-            descricao.setText("");
-            atualizarPlanos();
-            mostrarSucesso("Plano de reforco aberto para " + plano.getObjeto() + ".");
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
-    }
-
-    public void concluirPlano() {
-        LinhaPlanoReforco linha = planos.getSelecionado();
-        if (linha == null) {
-            mostrarErro("Escolha um plano na tabela.");
-            return;
-        }
-        try {
-            getSistema().getPlanosReforco().concluirPlano(getUsuarioLogado(), getMateriaAberta(), linha.getPlano(),
-                    reavaliacao.getValue());
-            atualizarPlanos();
-            mostrarSucesso("Plano concluido. Antes: " + linha.getAntes() + "; depois: " + linha.getDepois() + ".");
-        } catch (MindDebugException erro) {
-            mostrarErro(erro.getMessage());
-        }
     }
 }

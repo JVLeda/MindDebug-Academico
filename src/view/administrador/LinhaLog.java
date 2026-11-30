@@ -3,7 +3,6 @@ package view.administrador;
 import model.LogAuditoria;
 import view.Formato;
 
-/** Uma linha da tabela de ultimas acoes do log de auditoria. */
 public class LinhaLog {
     private LogAuditoria log;
 

@@ -20,11 +20,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Gestao de Usuarios (RF05J): contas, edicao, desativacao e redefinicao de senha. Toda conta criada
- * aqui exige troca de senha no primeiro acesso (RN02J). Usuario com historico nao e removido: o banco
- * recusa e a tela orienta a desativar.
- */
 public class TelaUsuarios extends TelaBase {
     private TabelaComBusca<LinhaUsuario> usuarios;
     private Usuario emEdicao;
@@ -78,52 +73,6 @@ public class TelaUsuarios extends TelaBase {
         return conteudo;
     }
 
-    private VBox montarFormulario() {
-        modo = new Label();
-        modo.getStyleClass().add("texto-secundario");
-        modo.setWrapText(true);
-        modo.setMaxWidth(320);
-        nome = new TextField();
-        login = new TextField();
-        email = new TextField();
-        senha = new PasswordField();
-        perfil = new ComboBox<>();
-        perfil.getItems().addAll(Perfil.PROFESSOR, Perfil.MONITOR, Perfil.ALUNO);
-        curso = new ComboBox<>();
-        curso.getItems().setAll(getSistema().getEstrutura().listarCursos());
-        curso.setPromptText("so para aluno");
-        exigirTroca = new CheckBox("Exigir troca de senha no proximo acesso");
-        Button limpar = new Button("Nova conta");
-        limpar.setOnAction(new AcaoNovaConta(this));
-        Button salvar = new Button("Salvar");
-        salvar.getStyleClass().add("botao-principal");
-        salvar.setOnAction(new AcaoSalvarUsuario(this));
-
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Nome completo", nome);
-        formulario.adicionarCampo("Login ou matricula", login);
-        formulario.adicionarCampo("E-mail", email);
-        formulario.adicionarCampo("Senha provisoria", senha);
-        formulario.adicionarCampo("Perfil", perfil);
-        formulario.adicionarCampo("Curso", curso);
-        formulario.adicionarLinhaInteira(exigirTroca);
-        formulario.adicionarBotoes(limpar, salvar);
-
-        VBox caixa = new VBox(10);
-        caixa.getChildren().addAll(modo, formulario);
-        return caixa;
-    }
-
-    private Formulario montarSenha() {
-        novaSenha = new PasswordField();
-        Button redefinir = new Button("Redefinir senha do selecionado");
-        redefinir.setOnAction(new AcaoRedefinirSenha(this));
-        Formulario formulario = new Formulario();
-        formulario.adicionarCampo("Senha provisoria", novaSenha);
-        formulario.adicionarBotoes(redefinir);
-        return formulario;
-    }
-
     public void salvar() {
         try {
             if (emEdicao == null) {
@@ -171,15 +120,6 @@ public class TelaUsuarios extends TelaBase {
         curso.setValue(null);
         exigirTroca.setSelected(true);
         habilitarCamposDeCadastro(true);
-    }
-
-    /** Na criacao a troca de senha e sempre exigida (RN02J); login, senha, perfil e curso so na criacao. */
-    private void habilitarCamposDeCadastro(boolean criando) {
-        login.setDisable(!criando);
-        senha.setDisable(!criando);
-        perfil.setDisable(!criando);
-        curso.setDisable(!criando);
-        exigirTroca.setDisable(criando);
     }
 
     public void pedirParaDesativar() {
@@ -253,6 +193,61 @@ public class TelaUsuarios extends TelaBase {
         }
     }
 
+    private VBox montarFormulario() {
+        modo = new Label();
+        modo.getStyleClass().add("texto-secundario");
+        modo.setWrapText(true);
+        modo.setMaxWidth(320);
+        nome = new TextField();
+        login = new TextField();
+        email = new TextField();
+        senha = new PasswordField();
+        perfil = new ComboBox<>();
+        perfil.getItems().addAll(Perfil.PROFESSOR, Perfil.MONITOR, Perfil.ALUNO);
+        curso = new ComboBox<>();
+        curso.getItems().setAll(getSistema().getEstrutura().listarCursos());
+        curso.setPromptText("So para aluno");
+        exigirTroca = new CheckBox("Exigir troca de senha no proximo acesso");
+        Button limpar = new Button("Nova conta");
+        limpar.setOnAction(new AcaoNovaConta(this));
+        Button salvar = new Button("Salvar");
+        salvar.getStyleClass().add("botao-principal");
+        salvar.setOnAction(new AcaoSalvarUsuario(this));
+
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Nome completo", nome);
+        formulario.adicionarCampo("Login ou matricula", login);
+        formulario.adicionarCampo("E-mail", email);
+        formulario.adicionarCampo("Senha provisoria", senha);
+        formulario.adicionarCampo("Perfil", perfil);
+        formulario.adicionarCampo("Curso", curso);
+        formulario.adicionarLinhaInteira(exigirTroca);
+        formulario.adicionarBotoes(limpar, salvar);
+
+        VBox caixa = new VBox(10);
+        caixa.getChildren().addAll(modo, formulario);
+        return caixa;
+    }
+
+    private Formulario montarSenha() {
+        novaSenha = new PasswordField();
+        Button redefinir = new Button("Redefinir senha do selecionado");
+        redefinir.setOnAction(new AcaoRedefinirSenha(this));
+        Formulario formulario = new Formulario();
+        formulario.adicionarCampo("Senha provisoria", novaSenha);
+        formulario.adicionarBotoes(redefinir);
+        return formulario;
+    }
+
+    // RN02J: conta criada pelo administrador exige troca de senha no primeiro acesso.
+    private void habilitarCamposDeCadastro(boolean criando) {
+        login.setDisable(!criando);
+        senha.setDisable(!criando);
+        perfil.setDisable(!criando);
+        curso.setDisable(!criando);
+        exigirTroca.setDisable(criando);
+    }
+
     private Usuario usuarioSelecionado() {
         LinhaUsuario linha = usuarios.getSelecionado();
         if (linha == null) {
@@ -264,7 +259,7 @@ public class TelaUsuarios extends TelaBase {
 
     private void atualizar() {
         ArrayList<LinhaUsuario> linhas = new ArrayList<>();
-        for (Usuario usuario : getSistema().getUsuarios().listarUsuarios()) {
+        for (Usuario usuario : getSistema().getUsuarios().listarUsuarios(getUsuarioLogado())) {
             linhas.add(new LinhaUsuario(usuario));
         }
         usuarios.setItens(linhas);

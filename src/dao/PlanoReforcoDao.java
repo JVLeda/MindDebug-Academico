@@ -1,6 +1,5 @@
 package dao;
 
-import excecao.PersistenciaException;
 import excecao.RegraDeNegocioException;
 import model.Aula;
 import model.GrupoEstudo;
@@ -16,10 +15,8 @@ import java.sql.SQLException;
 import java.util.Date;
 import java.util.HashMap;
 
-/** Acesso a tabela planos_reforco. */
 public class PlanoReforcoDao extends AcessoBanco {
 
-    /** Usado pelo BancoDao: coloca cada plano na sua materia. */
     void listar(Connection conexao, HashMap<Integer, Materia> materias, HashMap<Integer, ObjetoConhecimento> objetos,
             HashMap<Integer, Aula> aulas, HashMap<Integer, GrupoEstudo> grupos, HashMap<Integer, Simulado> simulados)
             throws SQLException {
@@ -67,12 +64,9 @@ public class PlanoReforcoDao extends AcessoBanco {
             gravou = true;
             plano.setId(idGerado);
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao abrir o plano de reforco. Nada foi gravado. Detalhe: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao abrir o plano de reforco. Nada foi gravado. Detalhe: ", erro);
         } finally {
-            if (!gravou) {
-                desfazer(conexao);
-            }
-            fechar(conexao);
+            encerrarTransacao(conexao, gravou);
         }
     }
 
@@ -89,13 +83,12 @@ public class PlanoReforcoDao extends AcessoBanco {
             }
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao concluir o plano: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao concluir o plano: ", erro);
         } finally {
             fechar(conexao);
         }
     }
 
-    /** Usado pelos testes de integracao. */
     void removerDaMateria(Materia materia) {
         Connection conexao = abrirConexao();
         try {
@@ -104,7 +97,7 @@ public class PlanoReforcoDao extends AcessoBanco {
             comando.executeUpdate();
             comando.close();
         } catch (SQLException erro) {
-            throw new PersistenciaException("Erro ao apagar os planos: " + erro.getMessage());
+            throw erroDePersistencia("Erro ao apagar os planos: ", erro);
         } finally {
             fechar(conexao);
         }

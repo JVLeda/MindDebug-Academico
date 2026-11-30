@@ -11,16 +11,15 @@ import model.Usuario;
 
 import java.util.ArrayList;
 
-/**
- * Teste de integracao: precisa do MySQL ativo e grava no banco configurado em util.Conexao.
- * Os usuarios do teste tem login comecando com TESTE_ e sao apagados no fim, mesmo se o teste falhar.
- */
 public class UsuarioDaoIntegracaoTest {
     private static final String[] LOGINS_DE_TESTE = {"TESTE_prof", "TESTE_monitor", "TESTE_aluno", "TESTE_falha"};
 
     public static void main(String[] args) {
         BancoDados banco = new BancoDao().carregar(); // garante que as tabelas existem
-        Curso curso = banco.getCursos().isEmpty() ? null : banco.getCursos().get(0);
+        Curso curso = null;
+        if (!banco.getCursos().isEmpty()) {
+            curso = banco.getCursos().get(0);
+        }
         UsuarioDao dao = new UsuarioDao();
 
         apagarUsuariosDeTeste(dao);
@@ -85,7 +84,7 @@ public class UsuarioDaoIntegracaoTest {
         verificar(recusouPorRegra(dao, loginRepetido, "Login ja cadastrado."), "login repetido recusado");
 
         Professor emailRepetido = new Professor("Outro", "TESTE_outro", "teste_prof@teste.local", "1234");
-        verificar(recusouPorRegra(dao, emailRepetido, "Email ja cadastrado."), "email repetido recusado");
+        verificar(recusouPorRegra(dao, emailRepetido, "E-mail ja cadastrado."), "email repetido recusado");
 
         verificar(dao.listar().size() == antes, "nada gravado depois das recusas");
         verificar(loginRepetido.getId() == 0 && emailRepetido.getId() == 0, "objetos recusados ficam sem id");

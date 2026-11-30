@@ -15,10 +15,6 @@ import view.TelaBase;
 
 import java.util.ArrayList;
 
-/**
- * Atividades do aluno (RF04): as atividades dos grupos de que ele participa. Clique numa atividade,
- * escreva a resposta e entregue ate o prazo; a resposta pode mudar ate a entrega ser avaliada.
- */
 public class TelaMinhasAtividades extends TelaBase {
     private TabelaSimples<LinhaMinhaAtividade> atividades;
     private Label detalhes;
@@ -49,7 +45,7 @@ public class TelaMinhasAtividades extends TelaBase {
         resposta = new TextArea();
         resposta.setPrefRowCount(5);
         resposta.setWrapText(true);
-        resposta.setPromptText("sua resposta");
+        resposta.setPromptText("Sua resposta");
         avaliacao = new Label();
         avaliacao.setWrapText(true);
         avaliacao.getStyleClass().add("texto-secundario");
@@ -66,7 +62,6 @@ public class TelaMinhasAtividades extends TelaBase {
         return conteudo;
     }
 
-    /** Chamado ao clicar numa atividade: mostra o enunciado, a resposta ja enviada e a avaliacao. */
     public void mostrarAtividade() {
         LinhaMinhaAtividade linha = atividades.getSelecionado();
         if (linha == null) {
